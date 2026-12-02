@@ -84,29 +84,44 @@ ExitPlayerPC:
 	ret
 
 PlayerPCDeposit:
-	xor a
-	ld [wCurrentMenuItem], a
-	ld [wListScrollOffset], a
-	ld a, [wNumBagItems]
-	and a
-	jr nz, .loop
+	farcall IsPackEmpty
+	jr nc, .loop
 	ld hl, NothingToDepositText
 	rst _PrintText
 	jp PlayerPCMenu
 .loop
-	ld hl, WhatToDepositText
-	rst _PrintText
-	ld hl, wNumBagItems
-	ld a, l
-	ld [wListPointer], a
-	ld a, h
-	ld [wListPointer + 1], a
+	farcall ClearPackSelection
+	farcall LoadCurrentPackPocket
+
 	xor a
 	ld [wPrintItemPrices], a
+
 	ld a, ITEMLISTMENU
 	ld [wListMenuID], a
+
+	ld a, 2
+	ld [wPackMenuActive], a
+
+	farcall RestorePackPocketPosition
+
+	call ClearSprites
+	call DelayFrame
+	call ClearScreen
+	farcall LoadPackGraphics
+
 	call DisplayListMenuID
-	jp c, PlayerPCMenu
+
+	push af
+	farcall SavePackPocketPosition
+
+	xor a
+	ld [wPackMenuActive], a
+
+	pop af
+	jp c, .exitPack
+
+	farcall SavePackSelection
+	jp nc, .loop
 	call IsKeyItem
 	ld a, 1
 	ld [wItemQuantity], a
@@ -120,6 +135,14 @@ PlayerPCDeposit:
 	cp $ff
 	jp z, .loop
 .next
+	; Validate the selected PACK item and quantity.
+	farcall ValidatePackTransfer
+	jp nc, .loop
+
+	; Back up PC storage before modifying it.
+	farcall BackupPCInventory
+
+	; Attempt to add the item to PC storage.
 	ld hl, wNumBoxItems
 	call AddItemToInventory
 	jr c, .roomAvailable
@@ -127,8 +150,10 @@ PlayerPCDeposit:
 	rst _PrintText
 	jp .loop
 .roomAvailable
-	ld hl, wNumBagItems
-	call RemoveItemFromInventory
+	; Remove the transferred items from the PACK.
+	farcall RemoveSelectedPackItem
+	jp nc, .transferFailed
+
 	call WaitForSoundToFinish
 	ld a, SFX_WITHDRAW_DEPOSIT
 	rst _PlaySound
@@ -136,6 +161,22 @@ PlayerPCDeposit:
 	ld hl, ItemWasStoredText
 	rst _PrintText
 	jp .loop
+.transferFailed
+	farcall RestorePCInventory
+	farcall ClearPackSelection
+	jp .loop
+.exitPack
+	farcall ClearPackSelection
+
+	xor a
+	ld [wPackMenuActive], a
+
+	call LoadScreenTilesFromBuffer2
+	call ReloadMapData
+	call LoadTextBoxTilePatterns
+	call UpdateSprites
+
+	jp PlayerPCMenu
 
 PlayerPCWithdraw:
 	xor a

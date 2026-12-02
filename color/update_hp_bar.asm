@@ -41,22 +41,17 @@ DrawHPBarWithColor:
 
 .inMenu
 	ld a, [hl]
-	push af
+
+	; Preserve the HP palette number in D.
+	inc a
+	ld d, a
+
 	ld hl, W2_TilesetPaletteMap
-	ld bc, SCREEN_WIDTH * 2 ; 2 rows for each pokemon in the menu
+	ld bc, SCREEN_WIDTH * 2
 	ld a, [wLastMenuItem]
 	call AddNTimes
 
-	pop af ; Get palette #
-	inc a
-	ld d, a
-
 	; Update the HP palette without overwriting indicator colours.
-	ld b, SCREEN_WIDTH * 2
-
-	pop af
-	inc a
-	ld d, a
 	ld b, SCREEN_WIDTH * 2
 
 .updatePartyRow

@@ -31,36 +31,55 @@ DisplayPokemartDialogue_::
 	jp z, .done
 
 .sellMenu
-	ld a, INIT_BAG_ITEM_LIST
-	ld [wInitListType], a
-	callfar InitList
-
-	ld a, [wNumBagItems]
-	and a
-	jp z, .bagEmpty
+	farcall IsPackEmpty
+	jp c, .bagEmpty
 	ld hl, PokemonSellingGreetingText
 	rst _PrintText
 	call SaveScreenTilesToBuffer1
 
 .sellMenuLoop
-	call LoadScreenTilesFromBuffer1
-	ld a, MONEY_BOX
-	ld [wTextBoxID], a
-	call DisplayTextBoxID
+	; Clear any previous item selection.
+	farcall ClearPackSelection
 
-	ld hl, wNumBagItems
-	ld a, l
-	ld [wListPointer], a
-	ld a, h
-	ld [wListPointer + 1], a
+	; Load the currently selected pocket.
+	farcall LoadCurrentPackPocket
 
 	xor a
 	ld [wPrintItemPrices], a
-	ld [wCurrentMenuItem], a
+
 	ld a, ITEMLISTMENU
 	ld [wListMenuID], a
+
+	; Enable extended PACK mode.
+	ld a, 2
+	ld [wPackMenuActive], a
+
+	; Restore the current pocket position.
+	farcall RestorePackPocketPosition
+
+	; Prepare the PACK graphics.
+	call ClearSprites
+	call DelayFrame
+	call ClearScreen
+	farcall LoadPackGraphics
+
+	; Display the six-pocket inventory.
 	call DisplayListMenuID
+
+	; Preserve the menu result while saving
+	; the current pocket position.
+	push af
+	farcall SavePackPocketPosition
+
+	xor a
+	ld [wPackMenuActive], a
+
+	pop af
 	jp c, .returnToMainPokemartMenu
+
+	; Remember the selected inventory stack.
+	farcall SavePackSelection
+	jp nc, .sellMenuLoop
 
 .confirmItemSale
 	call IsKeyItem
@@ -88,22 +107,26 @@ DisplayPokemartDialogue_::
 
 	ld a, [wMenuExitMethod]
 	cp CHOSE_SECOND_ITEM
-	jr z, .sellMenuLoop
+	jp z, .sellMenuLoop
 	ld a, [wChosenMenuItem]
 	dec a
-	jr z, .sellMenuLoop
+	jp z, .sellMenuLoop
 
 ; sell item
+	; Remove the selected quantity first.
+	farcall RemoveSelectedPackItem
+	jp nc, .sellMenuLoop
+
+	; Only pay the player if removal succeeded.
 	ld a, [wBoughtOrSoldItemInMart]
 	and a
 	jr nz, .skipSettingFlag1
 	inc a
 	ld [wBoughtOrSoldItemInMart], a
+
 .skipSettingFlag1
 	call AddAmountSoldToMoney
-	ld hl, wNumBagItems
-	call RemoveItemFromInventory
-	jr .sellMenuLoop
+	jp .sellMenuLoop
 
 .unsellableItem
 	ld hl, PokemartUnsellableItemText
@@ -198,10 +221,19 @@ DisplayPokemartDialogue_::
 	jp .buyMenuLoop
 
 .returnToMainPokemartMenu
+	farcall ClearPackSelection
+	xor a
+	ld [wPackMenuActive], a
+
 	call LoadScreenTilesFromBuffer1
+	call ReloadMapData
+	call LoadTextBoxTilePatterns
+	call UpdateSprites
+
 	ld a, MONEY_BOX
 	ld [wTextBoxID], a
 	call DisplayTextBoxID
+
 	ld hl, PokemartAnythingElseText
 	rst _PrintText
 	jp .loop

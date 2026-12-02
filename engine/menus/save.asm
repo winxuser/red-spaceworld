@@ -80,6 +80,9 @@ LoadMainData:
 	ld bc, wBoxDataEnd - wBoxDataStart
 	rst _CopyData
 
+	farcall LoadPackSave
+	jp c, CheckSumFailed
+
 	and a
 	jp GoodCheckSum
 
@@ -238,6 +241,9 @@ SaveMainData:
 	ld bc, sGameDataEnd - sGameData
 	call CalcCheckSum
 	ld [sMainDataCheckSum], a
+
+	farcall SavePackData
+
 	xor a
 	ld [rBMODE], a
 	ld [rRAMG], a

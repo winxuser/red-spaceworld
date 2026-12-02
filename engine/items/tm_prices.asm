@@ -2,8 +2,8 @@ GetMachinePrice::
 ; Input:  [wCurItem] = Item ID of a TM
 ; Output: Stores the TM price at hItemPrice
 	ld a, [wCurItem]
-	sub TM01 ; underflows below 0 for HM items (before TM items)
-	ret c ; HMs are priceless
+	sub TM01
+	jr c, .noPrice
 	ld d, a
 	ld hl, TechnicalMachinePrices
 	srl a
@@ -19,6 +19,12 @@ GetMachinePrice::
 	ldh [hItemPrice + 1], a
 	xor a
 	ldh [hItemPrice], a
+	ldh [hItemPrice + 2], a
+	ret
+.noPrice
+	xor a
+	ldh [hItemPrice], a
+	ldh [hItemPrice + 1], a
 	ldh [hItemPrice + 2], a
 	ret
 

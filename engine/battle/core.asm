@@ -2357,7 +2357,7 @@ DisplayBattleMenu::
 .throwSafariBallWasSelected
 	ld a, SAFARI_BALL
 	ld [wCurItem], a
-	jr UseBagItem
+	jp UseBagItem
 
 .upperLeftMenuItemWasNotSelected ; a menu item other than the upper left item was selected
 	cp $2
@@ -2382,7 +2382,7 @@ DisplayBattleMenu::
 ; bait was selected
 	ld a, SAFARI_BAIT
 	ld [wCurItem], a
-	jr UseBagItem
+	jp UseBagItem
 
 BagWasSelected:
 	call LoadScreenTilesFromBuffer1
@@ -2401,7 +2401,7 @@ BagWasSelected:
 	ld [wListPointer], a
 	ld a, h
 	ld [wListPointer + 1], a
-	jr DisplayBagMenu
+	jp DisplayBagMenu
 
 OldManItemList:
 	db 1 ; # items
@@ -2409,12 +2409,68 @@ OldManItemList:
 	db -1 ; end
 
 DisplayPlayerBag:
-	; get the pointer to player's bag when in a normal battle
-	ld hl, wNumBagItems
-	ld a, l
-	ld [wListPointer], a
-	ld a, h
-	ld [wListPointer + 1], a
+	farcall ClearPackSelection
+	farcall LoadCurrentPackPocket
+
+	xor a
+	ld [wPrintItemPrices], a
+
+	ld a, ITEMLISTMENU
+	ld [wListMenuID], a
+
+	; Enable extended PACK mode.
+	ld a, 2
+	ld [wPackMenuActive], a
+
+	farcall RestorePackPocketPosition
+
+	call ClearSprites
+	call DelayFrame
+	call ClearScreen
+	farcall LoadPackGraphics
+
+	call DisplayListMenuID
+
+	; Preserve the menu result.
+	push af
+	farcall SavePackPocketPosition
+
+	xor a
+	ld [wPackMenuActive], a
+	ld [wMenuWatchMovingOutOfBounds], a
+	ld [wMenuItemToSwap], a
+
+	pop af
+	jp c, BattlePackCancelled
+
+	; Store the selected item and stack.
+	farcall SavePackSelection
+	jp nc, DisplayPlayerBag
+
+	jp BattlePackCancelled
+
+BattlePackCancelled:
+	farcall ClearPackSelection
+
+	call ClearSprites
+	call GBPalWhiteOut
+
+	; Reload the player's Pokémon back sprite.
+	ld a, [wBattleMonSpecies2]
+	ld [wCurSpecies], a
+	call GetMonHeader
+	predef LoadMonBackPic
+
+	; Restore the battle screen.
+	call LoadHudTilePatterns
+	call LoadScreenTilesFromBuffer1
+	call DrawHUDsAndHPBars
+
+	; Restore the battle palettes.
+	call RunDefaultPaletteCommand
+	call GBPalNormal
+
+	jp DisplayBattleMenu
 
 DisplayBagMenu:
 	xor a

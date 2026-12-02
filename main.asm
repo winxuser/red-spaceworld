@@ -24,7 +24,6 @@ INCLUDE "engine/menus/naming_screen.asm"
 INCLUDE "engine/movie/oak_speech/oak_speech2.asm"
 INCLUDE "engine/items/subtract_paid_money.asm"
 INCLUDE "engine/menus/swap_items.asm"
-INCLUDE "engine/events/pokemart.asm"
 INCLUDE "engine/pokemon/learn_move.asm"
 INCLUDE "engine/events/pokecenter.asm"
 INCLUDE "engine/events/set_blackout_map.asm"
@@ -45,6 +44,11 @@ INCLUDE "color/oak_intro.asm"
 IF GEN_2_GRAPHICS
 INCLUDE "color/load_hp_and_exp_bar.asm"
 ENDC
+
+
+SECTION "Pokemart Engine", ROMX
+
+INCLUDE "engine/events/pokemart.asm"
 
 
 SECTION "bank3", ROMX
@@ -436,4 +440,15 @@ SECTION "Spaceworld Trainer Card Engine", ROMX
 
 INCLUDE "engine/menus/spaceworld_trainer_card.asm"
 INCLUDE "engine/overworld/spaceworld_location_popup.asm"
+
+
+SECTION "Extended Inventory Engine", ROMX
+
+INCLUDE "engine/items/extended_inventory.asm"
+INCLUDE "engine/items/pockets.asm"
+
+
+SECTION "Quantity Menu Engine", ROMX
+
+INCLUDE "engine/menus/choose_quantity.asm"
 

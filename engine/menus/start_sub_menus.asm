@@ -339,20 +339,20 @@ StartMenu_Item::
 	rst _PrintText
 	jr .exitMenu
 .notInCableClubRoom
-	ld bc, wNumBagItems
-	ld hl, wListPointer
-	ld a, c
-	ld [hli], a
-	ld [hl], b
+	farcall ClearPackSelection
+	farcall LoadCurrentPackPocket
 	xor a
 	ld [wPrintItemPrices], a
 	ld a, ITEMLISTMENU
 	ld [wListMenuID], a
 	ld a, [wBagSavedMenuItem]
 	ld [wCurrentMenuItem], a
-    ; Enable the PACK-specific menu layout.
-    ld a, 1
-    ld [wPackMenuActive], a
+	; Enable the extended PACK layout.
+	ld a, 2
+	ld [wPackMenuActive], a
+
+	; Restore the selected pocket's cursor and scroll.
+	farcall RestorePackPocketPosition
 	; Hide overworld sprites during the PACK transition.
     call ClearSprites
     call DelayFrame
@@ -360,16 +360,20 @@ StartMenu_Item::
     call ClearScreen
     ; Load the original PACK icon graphics.
     callfar LoadPackGraphics
-    call DisplayListMenuID
-	; Preserve the menu's return flags while
-	; disabling the PACK-specific layout.
+	call DisplayListMenuID
+
+	; Remember the current pocket's position.
 	push af
+	farcall SavePackPocketPosition
+
+	; Disable the PACK-specific layout.
 	xor a
 	ld [wPackMenuActive], a
 	pop af
 	ld a, [wCurrentMenuItem]
 	ld [wBagSavedMenuItem], a
 	jr nc, .choseItem
+
 .exitMenu
 	call LoadScreenTilesFromBuffer2
 	call LoadTextBoxTilePatterns
@@ -377,6 +381,10 @@ StartMenu_Item::
 	call ReloadMapData
 	jp RedisplayStartMenu
 .choseItem
+	; Preserve the selected pocket and stack.
+	farcall SavePackSelection
+	jp nc, StartMenu_Item
+
 	ld a, ' '
 	ldcoord_a 1, 4
 	ldcoord_a 1, 6
@@ -385,14 +393,13 @@ StartMenu_Item::
 	call PlaceUnfilledArrowMenuCursor
 	xor a
 	ld [wMenuItemToSwap], a
-	ld a, [wCurItem]
-	cp BICYCLE
-	jp z, .useOrTossItem
-	cp SKATEBOARD
-	jp z, .useOrTossItem
 	ld a, USE_TOSS_MENU_TEMPLATE
 	ld [wTextBoxID], a
 	call DisplayTextBoxID
+
+	; Restore the PACK item and navigation graphics.
+	callfar LoadPackGraphics
+
 	ld hl, wTopMenuItemY
 	ld a, 11
 	ld [hli], a
@@ -408,10 +415,20 @@ StartMenu_Item::
 	xor a
 	ld [hl], a
 	call HandleMenuInput
-	call PlaceUnfilledArrowMenuCursor
+
+	; B cancels the submenu.
 	bit B_PAD_B, a
-	jr z, .useOrTossItem
-	jp ItemMenuLoop
+	jr nz, .cancelPackAction
+
+	; USE or TOSS.
+	ld a, [wCurrentMenuItem]
+	and a
+	jp z, .useOrTossItem
+	jp .tossItem
+
+.cancelPackAction
+	farcall ClearPackSelection
+	jp StartMenu_Item
 .useOrTossItem
 	ld a, [wCurItem]
 	ld [wNamedObjectIndex], a
@@ -491,8 +508,10 @@ StartMenu_Item::
 .skipAskingQuantity
 	ld hl, wNumBagItems
 	call TossItem
+
 .tossZeroItems
-	jp ItemMenuLoop
+	farcall ClearPackSelection
+	jp StartMenu_Item
 
 CannotUseItemsHereText: text_far _CannotUseItemsHereText
 	text_end

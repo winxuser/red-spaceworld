@@ -32,6 +32,27 @@ RemoveItemFromInventory::
 ; [wItemQuantity] = item quantity
 ; sets carry flag if successful, unsets carry flag if unsuccessful
 AddItemToInventory::
+	; Check whether the destination is the player's PACK.
+	ld a, l
+	cp LOW(wNumBagItems)
+	jr nz, .originalInventory
+
+	ld a, h
+	cp HIGH(wNumBagItems)
+	jr nz, .originalInventory
+
+	; Route items into the extended PACK.
+	push bc
+	push de
+	push hl
+	farcall AddItemToPack
+	pop hl
+	pop de
+	pop bc
+	ret
+
+.originalInventory
+	; Retain the original PC inventory system.
 	push bc
 	homecall_sf AddItemToInventory_
 	pop bc

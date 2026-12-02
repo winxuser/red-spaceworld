@@ -23,7 +23,6 @@ GetItemDescription::
     ld de, UnknownItemDescription
     ret
 
-
 PrintItemDescription::
     ; Check for HM01-HM05.
     cp HM01
@@ -63,11 +62,19 @@ PrintMachineDescription::
     ld a, [wTempTMHM]
     push af
 
-    ; Save the current named object.
-    ld a, [wNamedObjectIndex]
-    push af
+	; Save the current named object.
+	ld a, [wNamedObjectIndex]
+	push af
 
-    ; Convert machine number to move ID.
+	; Preserve the shared naming state.
+	ld a, [wNameListIndex]
+	push af
+	ld a, [wNameListType]
+	push af
+	ld a, [wPredefBank]
+	push af
+
+	; Convert machine number to move ID.
     ld a, c
     ld [wTempTMHM], a
     predef TMToMove
@@ -86,9 +93,17 @@ PrintMachineDescription::
     pop af
     ld [wNamedObjectIndex], a
 
-    ; Restore the temporary machine value.
-    pop af
-    ld [wTempTMHM], a
+	; Restore the shared naming state.
+	pop af
+	ld [wPredefBank], a
+	pop af
+	ld [wNameListType], a
+	pop af
+	ld [wNameListIndex], a
+
+	; Restore the original named object.
+	pop af
+	ld [wNamedObjectIndex], a
 
     ; Print the first description line.
     pop hl
@@ -113,7 +128,6 @@ UpdateItemDescription::
     hlcoord 1, 14
     call PrintItemDescription
     ret
-
 
 DrawPackDescription::
     ; Clear the entire screen tilemap.
@@ -168,8 +182,8 @@ DrawPackDescription::
     ld b, 0
     add hl, bc
 
-    ; Read the selected item's ID.
-    ld a, [hl]
+	; Read the selected item's ID.
+	call ReadInventoryListByteHL
     cp $ff
     jr z, .emptyDescription
 
@@ -236,8 +250,8 @@ DrawPackItemIcons::
     ld b, 4
 
 .loop
-    ; Stop at CANCEL.
-    ld a, [de]
+	; Stop at CANCEL.
+	call ReadInventoryListByteDE
     cp $ff
     ret z
 
@@ -400,10 +414,6 @@ PackItemIconTableEnd::
 ASSERT PackItemIconTableEnd - PackItemIconTable == NUM_ITEMS
 
 DrawPackFrame::
-    ; Full-width PACK item list.
-    ; Rows 2-12, sharing the bottom border
-    ; with the description panel.
-
     hlcoord 0, 2
     ld b, 9
     ld c, 18
@@ -411,28 +421,128 @@ DrawPackFrame::
     ret
 
 DrawPackTitle::
-    ld a, 'P'
-    ldcoord_a 6, 1
-    ld a, 'A'
-    ldcoord_a 7, 1
-    ld a, 'C'
-    ldcoord_a 8, 1
-    ld a, 'K'
-    ldcoord_a 9, 1
-    ret
+	; Read the currently selected pocket.
+	ld hl, wPackCurrentPocket
+	call ReadInventoryListByteHL
+
+	; Validate the pocket number.
+	cp NUM_POCKETS
+	jr c, .validPocket
+	xor a
+
+.validPocket
+	; Each table entry contains a screen
+	; destination and a text pointer.
+	add a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, PackPocketTitles
+	add hl, de
+
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a
+
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+
+	ld h, b
+	ld l, c
+	call PlaceString
+
+	call DrawPackNavigation
+	ret
+
+DrawPackNavigation::
+	; Draw the left navigation arrow.
+	ld a, $4f
+	ldcoord_a 1, 1
+
+	; Draw the right navigation arrow.
+	ld a, $50
+	ldcoord_a 18, 1
+
+	; Draw all six inactive pocket indicators.
+	hlcoord 7, 0
+	ld b, NUM_POCKETS
+	ld a, $51
+
+.loop
+	ld [hli], a
+	dec b
+	jr nz, .loop
+
+	; Read the currently selected pocket.
+	ld hl, wPackCurrentPocket
+	call ReadInventoryListByteHL
+
+	cp NUM_POCKETS
+	jr c, .validPocket
+	xor a
+
+.validPocket
+	; Highlight the active pocket indicator.
+	ld e, a
+	ld d, 0
+	hlcoord 7, 0
+	add hl, de
+	ld [hl], $52
+	ret
+
+PackPocketTitles:
+	dw wTileMap + SCREEN_WIDTH + 7, .items
+	dw wTileMap + SCREEN_WIDTH + 6, .medicine
+	dw wTileMap + SCREEN_WIDTH + 5, .balls
+	dw wTileMap + SCREEN_WIDTH + 7, .machines
+	dw wTileMap + SCREEN_WIDTH + 6, .berries
+	dw wTileMap + SCREEN_WIDTH + 5, .keyItems
+
+.items
+	db "ITEMS@"
+
+.medicine
+	db "MEDICINE@"
+
+.balls
+	db "POKé BALLS@"
+
+.machines
+	db "TM/HM@"
+
+.berries
+	db "BERRIES@"
+
+.keyItems
+	db "KEY ITEMS@"
 
 
 INCLUDE "data/items/descriptions.asm"
 
 LoadPackGraphics::
-    ld de, PackIconGFX
-    ld hl, vChars2 tile $40
-    lb bc, BANK(PackIconGFX), 15
-    jp CopyVideoData
+	; Load the original PACK item icons.
+	ld de, PackIconGFX
+	ld hl, vChars2 tile $40
+	lb bc, BANK(PackIconGFX), 15
+	call CopyVideoData
+
+	; Load the pocket navigation graphics.
+	ld de, PackNavigationGFX
+	ld hl, vChars2 tile $4f
+	lb bc, BANK(PackNavigationGFX), 4
+	jp CopyVideoData
 
 PackIconGFX::
     INCBIN "gfx/pack/pack_icons.2bpp"
 PackIconGFXEnd::
+
+PackNavigationGFX::
+	INCBIN "gfx/pack/pocket_navigation.2bpp"
+PackNavigationGFXEnd::
+
+ASSERT PackNavigationGFXEnd - PackNavigationGFX == 4 * TILE_SIZE
 
 PackCursorGFX::
     INCBIN "gfx/pack/black_tile_cursor.1bpp"

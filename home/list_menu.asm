@@ -24,7 +24,7 @@ DisplayListMenuID::
 	ld l, a
 	ld a, [wListPointer + 1]
 	ld h, a ; hl = address of the list
-	ld a, [hl] ; the first byte is the number of entries in the list
+	call ReadInventoryListByteHL
 	ld [wListCount], a
 	ld a, LIST_MENU_BOX
 	ld [wTextBoxID], a
@@ -129,7 +129,7 @@ DisplayListMenuIDLoop::
 	inc hl ; hl = beginning of list entries
 	ld b, 0
 	add hl, bc
-	ld a, [hl]
+	call ReadInventoryListByteHL
 	ld [wCurListMenuItem], a
 	ld a, [wListMenuID]
 	and a ; PCPOKEMONLISTMENU?
@@ -143,14 +143,12 @@ DisplayListMenuIDLoop::
 	cp ITEMLISTMENU
 	jr nz, .skipGettingQuantity
 	inc hl
-	ld a, [hl] ; a = item quantity
+	call ReadInventoryListByteHL
 	ld [wMaxItemQuantity], a
 .skipGettingQuantity
 	ld a, [wCurItem]
-	ld [wNameListIndex], a
-	ld a, BANK(ItemNames)
-	ld [wPredefBank], a
-	call GetName
+	ld [wNamedObjectIndex], a
+	call GetItemName
 	jr .storeChosenEntry
 .pokemonList
 	ASSERT wCurListMenuItem == wCurPartySpecies
@@ -177,9 +175,53 @@ DisplayListMenuIDLoop::
 	jp BankswitchBack
 .checkOtherKeys ; check B, SELECT, Up, and Down keys
 	bit B_PAD_B, a
-	jp nz, ExitListMenu ; if so, exit the menu
+	jp nz, ExitListMenu
+
+	; Check for extended PACK navigation.
+	push af
+	ld a, [wPackMenuActive]
+	cp 2
+	jr z, .packNavigation
+
+	pop af
+	jr .normalListKeys
+
+.packNavigation
+	pop af
+	bit B_PAD_LEFT, a
+	jr nz, .previousPocket
+
+	bit B_PAD_RIGHT, a
+	jr nz, .nextPocket
+
+	jr .normalListKeys
+
+.previousPocket
+	farcall PreviousPackPocket
+	jp DisplayListMenuIDLoop
+
+.nextPocket
+	farcall NextPackPocket
+	jp DisplayListMenuIDLoop
+
+.normalListKeys
 	bit B_PAD_SELECT, a
-	jp nz, HandleItemListSwapping ; if so, allow the player to swap menu entries
+	jr z, .notSelect
+
+	push af
+	ld a, [wPackMenuActive]
+	cp 2
+	jr z, .ignorePackSelect
+
+	pop af
+	jp HandleItemListSwapping
+
+.ignorePackSelect
+	pop af
+	farcall HandlePackItemSwapping
+	jp DisplayListMenuIDLoop
+
+.notSelect
 	ld b, a
 	bit B_PAD_DOWN, b
 	ld hl, wListScrollOffset
@@ -201,129 +243,9 @@ DisplayListMenuIDLoop::
 	jp DisplayListMenuIDLoop
 
 DisplayChooseQuantityMenu::
-; text box dimensions/coordinates for just quantity
-	hlcoord 15, 9
-	ld b, 1 ; height
-	ld c, 3 ; width
-	ld a, [wListMenuID]
-	cp PRICEDITEMLISTMENU
-	jr nz, .drawTextBox
-; text box dimensions/coordinates for quantity and price
-	hlcoord 7, 9
-	ld b, 1  ; height
-	ld c, 11 ; width
-.drawTextBox
-	call TextBoxBorder
-	hlcoord 16, 10
-	ld a, [wListMenuID]
-	cp PRICEDITEMLISTMENU
-	jr nz, .printInitialQuantity
-	hlcoord 8, 10
-.printInitialQuantity
-	ld de, InitialQuantityText
-	call PlaceString
-	xor a
-	ld [wItemQuantity], a ; initialize current quantity to 0
-	jp .incrementQuantity
-.waitForKeyPressLoop
-	call JoypadLowSensitivity
-	ldh a, [hJoyPressed] ; newly pressed buttons
-	bit B_PAD_A, a
-	jp nz, .buttonAPressed
-	bit B_PAD_B, a
-	jp nz, .buttonBPressed
-	bit B_PAD_UP, a
-	jr nz, .incrementQuantity
-	bit B_PAD_DOWN, a
-	jr nz, .decrementQuantity
-	jr .waitForKeyPressLoop
-.incrementQuantity
-	ld a, [wMaxItemQuantity]
-	inc a
-	ld b, a
-	ld hl, wItemQuantity ; current quantity
-	inc [hl]
-	ld a, [hl]
-	cp b
-	jr nz, .handleNewQuantity
-; wrap to 1 if the player goes above the max quantity
-	ld a, 1
-	ld [hl], a
-	jr .handleNewQuantity
-.decrementQuantity
-	ld hl, wItemQuantity ; current quantity
-	dec [hl]
-	jr nz, .handleNewQuantity
-; wrap to the max quantity if the player goes below 1
-	ld a, [wMaxItemQuantity]
-	ld [hl], a
-.handleNewQuantity
-	hlcoord 17, 10
-	ld a, [wListMenuID]
-	cp PRICEDITEMLISTMENU
-	jr nz, .printQuantity
-.printPrice
-	ld c, $03
-	ld a, [wItemQuantity]
-	ld b, a
-	ld hl, hMoney ; total price
-; initialize total price to 0
-	xor a
-	ld [hli], a
-	ld [hli], a
-	ld [hl], a
-.addLoop ; loop to multiply the individual price by the quantity to get the total price
-	ld de, hMoney + 2
-	ld hl, hItemPrice + 2
-	push bc
-	predef AddBCDPredef ; add the individual price to the current sum
-	pop bc
-	dec b
-	jr nz, .addLoop
-	ldh a, [hHalveItemPrices]
-	and a ; should the price be halved (for selling items)?
-	jr z, .skipHalvingPrice
-	xor a
-	ldh [hDivideBCDDivisor], a
-	ldh [hDivideBCDDivisor + 1], a
-	ld a, $02
-	ldh [hDivideBCDDivisor + 2], a
-	predef DivideBCDPredef3 ; halves the price
-; store the halved price
-	ldh a, [hDivideBCDQuotient]
-	ldh [hMoney], a
-	ldh a, [hDivideBCDQuotient + 1]
-	ldh [hMoney + 1], a
-	ldh a, [hDivideBCDQuotient + 2]
-	ldh [hMoney + 2], a
-.skipHalvingPrice
-	hlcoord 12, 10
-	ld de, SpacesBetweenQuantityAndPriceText
-	call PlaceString
-	ld de, hMoney ; total price
-	ld c, 3 | LEADING_ZEROES | MONEY_SIGN
-	call PrintBCDNumber
-	hlcoord 9, 10
-.printQuantity
-	ld de, wItemQuantity ; current quantity
-	lb bc, LEADING_ZEROES | 1, 2 ; 1 byte, 2 digits
-	call PrintNumber
-	jp .waitForKeyPressLoop
-.buttonAPressed ; the player chose to make the transaction
-	xor a
-	ld [wMenuItemToSwap], a ; 0 means no item is currently being swapped
+	farcall DisplayChooseQuantityMenu_
+	ld a, e
 	ret
-.buttonBPressed ; the player chose to cancel the transaction
-	xor a
-	ld [wMenuItemToSwap], a ; 0 means no item is currently being swapped
-	ld a, $ff
-	ret
-
-InitialQuantityText::
-	db "×01@"
-
-SpacesBetweenQuantityAndPriceText::
-	db "      @"
 
 ExitListMenu::
 	ld a, [wCurrentMenuItem]
@@ -372,7 +294,7 @@ PrintListMenuEntries::
 .loop
 	ld a, b
 	ld [wWhichPokemon], a
-	ld a, [de]
+	call ReadInventoryListByteDE
 	ld [wNamedObjectIndex], a
 	cp $ff
 	jp z, .printCancelMenuItem
@@ -419,7 +341,7 @@ PrintListMenuEntries::
 	jr z, .skipPrintingItemPrice
 ; print item price
 	push hl
-	ld a, [de]
+	call ReadInventoryListByteDE
 	ld de, ItemPrices
 	ld [wCurItem], a
 	call GetItemPrice
@@ -488,7 +410,7 @@ PrintListMenuEntries::
 	ld [hli], a
 	ld a, [wNamedObjectIndex]
 	push af
-	ld a, [de]
+	call ReadInventoryListByteDE
 	ld [wMaxItemQuantity], a
 	push de
 	ld de, wTempByteValue
@@ -532,3 +454,41 @@ PrintListMenuEntries::
 
 ListMenuCancelText::
 	db "CANCEL@"
+
+ReadInventoryListByteDE::
+	push hl
+	ld h, d
+	ld l, e
+	call ReadInventoryListByteHL
+	pop hl
+	ret
+
+ReadInventoryListByteHL::
+	ld a, [wPackMenuActive]
+	cp 2
+	jr z, .extendedPack
+
+	ld a, [hl]
+	ret
+
+.extendedPack
+	push bc
+
+	ldh a, [rIE]
+	ld b, a
+	xor a
+	ldh [rIE], a
+
+	ld a, 3
+	ldh [rWBK], a
+	ld c, [hl]
+
+	xor a
+	ldh [rWBK], a
+
+	ld a, b
+	ldh [rIE], a
+
+	ld a, c
+	pop bc
+	ret

@@ -18,7 +18,7 @@ PackHandleMenuInput::
     ; Temporarily watch UP and DOWN as well.
     ld a, [wMenuWatchedKeys]
     push af
-    or PAD_UP | PAD_DOWN
+    or PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT
     ld [wMenuWatchedKeys], a
 
     call HandleMenuInput

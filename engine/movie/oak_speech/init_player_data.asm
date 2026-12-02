@@ -7,8 +7,8 @@ InitPlayerData2:
 	call Random
 	ld [wPlayerID + 1], a
 
-	ld a, $ff
-	ld [wUnusedPlayerDataByte], a
+	ld a, PACK_FORMAT_EXTENDED
+	ld [wPackSaveFormat], a
 
 	ld hl, wPartyCount
 	call InitializeEmptyList
@@ -18,6 +18,8 @@ InitPlayerData2:
 	call InitializeEmptyList
 	ld hl, wNumBoxItems
 	call InitializeEmptyList
+
+	farcall InitializePackData
 
 DEF START_MONEY EQU $3000
 	ld hl, wPlayerMoney + 1

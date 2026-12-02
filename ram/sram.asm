@@ -22,7 +22,21 @@ sCurBoxData::  ds wBoxDataEnd - wBoxDataStart
 sTileAnimations:: db
 sGameDataEnd::
 sMainDataCheckSum:: db
+; Extended PACK save data.
+; Kept outside the original main data checksum.
 
+sPackSaveStart::
+
+sPackSignature:: ds 2
+sPackSaveVersion:: db
+
+sPackData:: ds PACK_DATA_SIZE
+
+sPackCheckSum:: dw
+
+sPackSaveEnd::
+
+ASSERT sPackSaveEnd <= $c000
 
 ; The PC boxes will not fit into one SRAM bank,
 ; so they use multiple SECTIONs

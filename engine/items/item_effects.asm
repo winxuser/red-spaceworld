@@ -559,14 +559,11 @@ ItemUseBall:
 
 .done
 	ld a, [wBattleType]
-	and a ; is this the old man battle?
-	ret nz ; if so, don't remove a ball from the bag
+	and a
+	ret nz
 
-; Remove a ball from the bag.
-	ld hl, wNumBagItems
-	inc a
-	ld [wItemQuantity], a
-	jp RemoveItemFromInventory
+	; Remove one ball from the selected PACK stack.
+	jp RemoveUsedItem
 
 ItemUseBallText00:
 ;"It dodged the thrown ball!"
@@ -805,10 +802,9 @@ ItemUseEvoStone:
 	jr z, .noEffect
 	pop af
 	ld [wWhichPokemon], a
-	ld hl, wNumBagItems
 	ld a, 1 ; remove 1 stone
 	ld [wItemQuantity], a
-	jp RemoveItemFromInventory
+	farjp RemoveSelectedPackItem
 .noEffect
 	call ItemUseNoEffect
 .canceledItemUse
@@ -2305,10 +2301,18 @@ PrintItemUseTextAndRemoveItem:
 	call WaitForTextScrollButtonPress ; wait for button press
 
 RemoveUsedItem:
-	ld hl, wNumBagItems
-	ld a, 1 ; one item
+	push bc
+	push de
+	push hl
+
+	ld a, 1
 	ld [wItemQuantity], a
-	jp RemoveItemFromInventory
+	farcall RemoveSelectedPackItem
+
+	pop hl
+	pop de
+	pop bc
+	ret
 
 ItemUseNoEffect:
 	ld hl, ItemUseNoEffectText
@@ -2608,8 +2612,27 @@ TossItem_::
 	ret z ; return if the player chose No
 ; if the player chose Yes
 	push hl
+
+	; Determine whether we are tossing from the PACK.
+	ld a, l
+	cp LOW(wNumBagItems)
+	jr nz, .originalInventory
+
+	ld a, h
+	cp HIGH(wNumBagItems)
+	jr nz, .originalInventory
+
+	; Remove from the selected extended PACK stack.
+	farcall RemoveSelectedPackItem
+	jr nc, .packRemovalFailed
+	jr .itemRemoved
+
+.originalInventory
+	; Retain the original PC removal behaviour.
 	ld a, [wWhichPokemon]
 	call RemoveItemFromInventory
+
+.itemRemoved
 	ld a, [wCurItem]
 	ld [wNamedObjectIndex], a
 	call GetItemName
@@ -2619,6 +2642,12 @@ TossItem_::
 	pop hl
 	and a
 	ret
+
+.packRemovalFailed
+	pop hl
+	scf
+	ret
+
 .tooImportantToToss
 	push hl
 	ld hl, TooImportantToTossText
