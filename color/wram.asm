@@ -15,6 +15,15 @@ DEF W2_SpritePaletteMap            EQU $d400
 
 ; Palette calculations for wTileMap are stored here before vblank.
 DEF W2_ScreenPalettesBuffer        EQU $d500 ; 32x6 bytes (DMA-able), $d500-$d5c0
+; Prepared overworld scrolling attributes.
+DEF W2_RedrawRowOrColumnSrcAttributes EQU $d600
+DEF W2_RedrawRowOrColumnSrcAttributesEnd EQU W2_RedrawRowOrColumnSrcAttributes + SCREEN_WIDTH * 2
+
+; Nonzero when prepared overworld attributes are available.
+DEF W2_RedrawAttributesValid EQU $d628
+
+ASSERT W2_RedrawRowOrColumnSrcAttributesEnd <= W2_RedrawAttributesValid
+ASSERT W2_RedrawAttributesValid < $d700
 
 DEF W2_TownMapLoaded               EQU $d700
 DEF W2_TileBasedPalettes           EQU $d701
@@ -53,3 +62,22 @@ DEF W2_VBCOPYBGNUMROWS             EQU $d78d
 
 ; In bank 1, the stack starts at $dfff. So, that's also the stack here when bank 2 is
 ; loaded. Don't use anything too close to there.
+
+; Original overworld tile IDs and their corresponding attributes.
+; Used when menus and dialogue are displayed over the overworld.
+
+DEF W2_OverworldTiles EQU $da00
+DEF W2_OverworldTilesEnd EQU W2_OverworldTiles + SCREEN_AREA
+
+DEF W2_OverworldAttributes EQU W2_OverworldTilesEnd
+DEF W2_OverworldAttributesEnd EQU W2_OverworldAttributes + SCREEN_AREA
+
+DEF W2_OverworldAttributesValid EQU W2_OverworldAttributesEnd
+DEF W2_OverworldSnapshotEnd EQU W2_OverworldAttributesValid + 1
+
+ASSERT W2_OverworldSnapshotEnd <= $df00
+
+ASSERT W2_ShinyPaletteBackup + $40 <= W2_OverworldTiles
+ASSERT W2_OverworldTilesEnd == W2_OverworldAttributes
+ASSERT W2_OverworldAttributesEnd == W2_OverworldAttributesValid
+ASSERT SCREEN_AREA % 2 == 0

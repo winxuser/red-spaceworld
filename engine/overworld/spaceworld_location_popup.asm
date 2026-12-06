@@ -168,6 +168,15 @@ SpaceworldLocation_IsEligible::
     and a
     ret
 
+; Ensure the bank 1 font does not overlap the extended tileset.
+ASSERT vFont + (FontGraphicsEnd - FontGraphics) * 2 <= vTileset
+
+; Ensure the extended tileset does not overlap textbox graphics.
+ASSERT vTileset + MAP_TILESET_BANK1_SIZE tiles <= vChars2 tile $60
+
+; Ensure textbox graphics do not overlap the background map.
+ASSERT vChars2 tile $60 + (TextBoxGraphicsEnd - TextBoxGraphics) <= vBGMap0
+
 SpaceworldLocation_LoadFont::
     ; Select VRAM bank 1.
     ld a, 1

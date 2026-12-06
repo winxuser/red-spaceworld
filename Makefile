@@ -183,6 +183,7 @@ gfx/slots/red_slots_1.2bpp: tools/gfx += --trim-whitespace
 gfx/slots/blue_slots_1.2bpp: tools/gfx += --trim-whitespace
 
 gfx/tilesets/%.2bpp: tools/gfx += --trim-whitespace
+gfx/tilesets/%_bank1.2bpp: tools/gfx :=
 gfx/tilesets/reds_house.2bpp: tools/gfx += --preserve=0x48
 
 gfx/trade/game_boy.2bpp: tools/gfx += --remove-duplicates
@@ -229,6 +230,8 @@ $(filter %main.o,$(all_objs)): data/pokemon/custom_icon_pointers.asm $(CUSTOM_PA
 
 ### File extensions that are never generated and should be manually created
 
+### File extensions that are never generated and should be manually created
+
 %.asm: ;
 %.inc: ;
 %.png: ;
@@ -236,4 +239,5 @@ $(filter %main.o,$(all_objs)): data/pokemon/custom_icon_pointers.asm $(CUSTOM_PA
 %.bin: ;
 %.blk: ;
 %.bst: ;
+%.attr: ;
 %.rle: ;

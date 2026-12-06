@@ -231,9 +231,26 @@ RefreshWindowPalettesPreVBlank:
 	dec b
 	jr nz, .drawRow_Pal
 
-	jr .palettesDone
-
+	jp .palettesDone
 .tileBasedPalettes: ; Palettes are loaded based on the tile at that location
+    ; Check whether an overworld snapshot is available.
+    ld a, [W2_OverworldAttributesValid]
+    and a
+    jr z, .legacyTileBasedPalettes
+
+    ; Only use the snapshot for the window tilemap.
+    ldh a, [hAutoBGTransferDest + 1]
+    cp HIGH(vBGMap1)
+    jr nz, .legacyTileBasedPalettes
+
+    ldh a, [hAutoBGTransferDest]
+    and a
+    jr nz, .legacyTileBasedPalettes
+
+    call PrepareOverworldWindowAttributes
+    jp .palettesDone
+
+.legacyTileBasedPalettes
 	push hl
 	ld h, d
 	ld l, e
@@ -404,3 +421,89 @@ SetWhiteColor:
 	dec c
 	jr nz, .loop
 	ret
+
+; Prepare six rows of window attributes.
+;
+; Preserve custom attributes where current tile IDs
+; match the saved overworld tile IDs.
+;
+; INPUT:
+;   de = current screen tile IDs
+;
+; Requires WRAM bank 2.
+
+PrepareOverworldWindowAttributes::
+    ; Calculate the corresponding snapshot address.
+    ld h, d
+    ld l, e
+    ld bc, W2_OverworldTiles - wTileMap
+    add hl, bc
+
+    ; HL = original tile IDs
+    ; DE = current tile IDs
+    ; BC = destination attribute buffer
+
+    ld bc, W2_ScreenPalettesBuffer
+
+    ld a, SCREEN_HEIGHT / 3
+
+.rowLoop
+    push af
+
+    ld a, SCREEN_WIDTH
+
+.columnLoop
+    push af
+
+    ld a, [de]
+    cp [hl]
+    jr nz, .legacyAttribute
+
+    ; Unchanged overworld tile.
+    push hl
+    push de
+
+    ld de, W2_OverworldAttributes - W2_OverworldTiles
+    add hl, de
+
+    ld a, [hl]
+
+    pop de
+    pop hl
+
+    jr .writeAttribute
+
+.legacyAttribute
+    ; Menu or dialogue tile.
+    push hl
+
+    ld l, a
+    ld h, HIGH(W2_TilesetPaletteMap)
+    ld a, [hl]
+
+    pop hl
+
+.writeAttribute
+    ld [bc], a
+
+    inc bc
+    inc de
+    inc hl
+
+    pop af
+    dec a
+    jr nz, .columnLoop
+
+    ; Skip unused tiles in the VRAM row.
+    ld a, c
+    add TILEMAP_WIDTH - SCREEN_WIDTH
+    ld c, a
+    jr nc, .nextRow
+    inc b
+
+.nextRow
+    pop af
+    dec a
+    jr nz, .rowLoop
+
+    ret

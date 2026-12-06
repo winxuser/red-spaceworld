@@ -39,6 +39,7 @@ ROM0
 	"LoadMonFrontSprite"
 	org $1dd9
 	"JpPoint"
+	"Tile Attribute Home"
 ROMX $1
 	"bank1"
 ROMX $2
@@ -232,11 +233,16 @@ ROMX $42
 ROMX $43
 	"Pics 18"
 ROMX $44
+    "Tile Attribute Pointers"
+    "Tile Attribute Engine"
 ROMX $45
+    "Tile Attributes 1"
 ROMX $46
+    "Tile Attributes 2"
 ROMX $47
-
+    "Tile Attributes 3"
 ROMX $48
+    "Extended Tileset Graphics 1"
 ROMX $49
 ROMX $4A
 ROMX $4B
@@ -320,6 +326,8 @@ WRAMX $1
     "Stack"
 WRAMX $3
     "Extended WRAM Bank 3"
+WRAMX $4
+    "Extended WRAM Bank 4"
 VRAM $0
 	"VRAM"
 SRAM $0

@@ -1,5 +1,3 @@
-DEF MAP_TILESET_SIZE EQU $60 ; tiles
-
 ; tileset ids
 ; Tilesets indexes (see data/tilesets/tileset_headers.asm)
 	const_def
@@ -39,3 +37,9 @@ DEF MAP_TILESET_SIZE EQU $60 ; tiles
 	const TOWER
 	const TRADITIONAL_HOUSE
 DEF NUM_TILESETS EQU const_value
+
+DEF MAP_TILESET_SIZE EQU $60 ; tiles
+
+; Extended GBC tileset graphics.
+DEF MAP_TILESET_BANK1_SIZE EQU $60
+DEF MAP_TILESET_TOTAL_SIZE EQU MAP_TILESET_SIZE + MAP_TILESET_BANK1_SIZE

@@ -1,7 +1,9 @@
 ; function that performs initialization for DisplayTextID
 DisplayTextIDInit::
-	xor a
-	ld [wListMenuID], a
+    farcall SaveOverworldAttributeSnapshot
+
+    xor a
+    ld [wListMenuID], a
 	ld a, [wAutoTextBoxDrawingControl]
 	bit BIT_NO_AUTO_TEXT_BOX, a
 	jr nz, .skipDrawingTextBoxBorder
@@ -70,11 +72,21 @@ DisplayTextIDInit::
 	add hl, de
 	dec c
 	jr nz, .spriteStandStillLoop
-	ld b, HIGH(vBGMap1)
-	call CopyScreenTileBufferToVRAM ; transfer background in WRAM to VRAM
-	xor a
-	ldh [hWY], a ; put the window on the screen
-	call LoadFontTilePatterns
-	ld a, $01
-	ldh [hAutoBGTransferEnabled], a ; enable continuous WRAM to VRAM transfer each V-blank
-	ret
+    ld b, HIGH(vBGMap1)
+    call CopyScreenTileBufferToVRAM
+
+    ; Load font graphics while the window is hidden.
+    call LoadFontTilePatterns
+
+    ; Start automatic window transfers.
+    ld a, 1
+    ldh [hAutoBGTransferEnabled], a
+
+    ; Allow the new attribute renderer to update
+    ; all three portions before revealing the window.
+    call Delay3
+
+    ; Reveal the completed window.
+    xor a
+    ldh [hWY], a
+    ret

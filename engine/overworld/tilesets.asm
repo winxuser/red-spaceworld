@@ -51,7 +51,18 @@ LoadTilesetHeader:
 	and $1
 	ld [wXBlockCoord], a
 .done
-	ret
+    push af
+    push bc
+    push de
+    push hl
+
+    farcall LoadTilesetAttributes
+
+    pop hl
+    pop de
+    pop bc
+    pop af
+    ret
 
 INCLUDE "data/tilesets/dungeon_tilesets.asm"
 

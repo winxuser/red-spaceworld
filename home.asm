@@ -215,3 +215,5 @@ DelayFrameHook:
 	pop de
 	pop bc
 	ret
+
+INCLUDE "home/tile_attributes.asm"

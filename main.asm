@@ -452,3 +452,7 @@ SECTION "Quantity Menu Engine", ROMX
 
 INCLUDE "engine/menus/choose_quantity.asm"
 
+
+SECTION "Tile Attribute Engine", ROMX
+
+INCLUDE "engine/overworld/tile_attributes.asm"

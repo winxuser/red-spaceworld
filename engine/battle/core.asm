@@ -15,6 +15,20 @@ SlidePlayerAndEnemySilhouettesOnScreen:
 	lb bc, 3, 7
 	call ClearScreenArea
 	call DisableLCD
+
+	; Clear leftover overworld attributes.
+	ld a, 1
+	ldh [rVBK], a
+
+	ld hl, vBGMap0
+	ld bc, TILEMAP_AREA
+	xor a
+	call FillMemory
+
+	; Restore VRAM bank 0 for battle graphics.
+	xor a
+	ldh [rVBK], a
+
 	call LoadFontTilePatterns
 	call LoadHudAndHpBarAndStatusTilePatterns
 	ld hl, vBGMap0

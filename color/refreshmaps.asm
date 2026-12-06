@@ -1,49 +1,100 @@
 ; Most of the functions here are called during vblank, maybe they belong in vblank.asm...
 
+; Called when a map is loaded.
+; Loads tile IDs and their corresponding attributes.
+; LCD must be disabled on entry.
+; Requires WRAM bank 1 on entry.
 
-; Called when a map is loaded. Loads tilemap and tile attributes.
-; LCD is disabled, so we have free reign over vram.
 LoadMapVramAndColors::
-	ld a, $02
-	ldh [rWBK], a
+    ; Preserve the interrupt enable mask.
+    ldh a, [rIE]
+    push af
 
-	hlcoord 0, 0
-	ld de, vBGMap0
-	ld b, SCREEN_HEIGHT
-.vramCopyLoop
-	ld c, SCREEN_WIDTH
-.vramCopyInnerLoop
-	ld a, $01
-	ldh [rVBK], a
-	ld a, [hl]
-	push hl
-	ld h, W2_TilesetPaletteMap >> 8
-	ld l, a
-	ld a, [hl]
-	ld [de], a
-	pop hl
-	xor a
-	ldh [rVBK], a
-	ld a, [hli]
-	ld [de], a
-	inc e
+    xor a
+    ldh [rIE], a
 
-	dec c
-	jr nz, .vramCopyInnerLoop
-	ld a, TILEMAP_WIDTH - SCREEN_WIDTH
-	add e
-	ld e, a
-	jr nc, .noCarry
-	inc d
-.noCarry
-	dec b
-	jr nz, .vramCopyLoop
+    ; Discard any pending scrolling attribute data
+    ; when loading a complete map.
+    ld a, 2
+    ldh [rWBK], a
 
-	xor a
-	ldh [rWBK], a
-	ret
+    xor a
+    ld [W2_RedrawAttributesValid], a
+    ldh [rWBK], a
 
+    ; Select VRAM bank 0 for tile IDs.
+    ldh [rVBK], a
 
+    hlcoord 0, 0
+    ld de, vBGMap0
+    ld b, SCREEN_HEIGHT
+
+.tileRowLoop
+    ld c, SCREEN_WIDTH
+
+.tileColumnLoop
+    ld a, [hli]
+    ld [de], a
+    inc de
+
+    dec c
+    jr nz, .tileColumnLoop
+
+    ; Advance to the next VRAM row.
+    ld a, TILEMAP_WIDTH - SCREEN_WIDTH
+    add e
+    ld e, a
+    jr nc, .nextTileRow
+    inc d
+
+.nextTileRow
+    dec b
+    jr nz, .tileRowLoop
+
+    ; Select WRAM bank 4 for attribute data.
+    ld a, 4
+    ldh [rWBK], a
+
+    ; Select VRAM bank 1 for tile attributes.
+    ld a, 1
+    ldh [rVBK], a
+
+    ld hl, wOverworldAttributes
+    ld de, vBGMap0
+    ld b, SCREEN_HEIGHT
+
+.attributeRowLoop
+    ld c, SCREEN_WIDTH
+
+.attributeColumnLoop
+    ld a, [hli]
+    ld [de], a
+    inc de
+
+    dec c
+    jr nz, .attributeColumnLoop
+
+    ; Advance to the next VRAM row.
+    ld a, TILEMAP_WIDTH - SCREEN_WIDTH
+    add e
+    ld e, a
+    jr nc, .nextAttributeRow
+    inc d
+
+.nextAttributeRow
+    dec b
+    jr nz, .attributeRowLoop
+
+    ; Restore normal VRAM and WRAM banks.
+    xor a
+    ldh [rVBK], a
+    ldh [rWBK], a
+
+    ; Restore interrupts after restoring WRAM.
+    pop af
+    ldh [rIE], a
+
+    ret
 
 ; Refresh 1/3 of the window each frame. Called during vblank.
 RefreshWindow::
@@ -291,10 +342,17 @@ DrawMapRow::
 	ld e, a
 	call .drawHalf ; draw lower half
 
-	; Start drawing palettes
-	ld a, 1
-	ldh [rVBK], a
-	ld hl, wRedrawRowOrColumnSrcTiles
+    ; Start drawing attributes.
+    ld a, 1
+    ldh [rVBK], a
+
+    ; Check for prepared overworld attributes.
+    ld a, [W2_RedrawAttributesValid]
+    and a
+    jr nz, .drawPreparedAttributes
+
+    ; Fall back to the original palette lookup.
+    ld hl, wRedrawRowOrColumnSrcTiles
 	ldh a, [hRedrawRowOrColumnDest]
 	ld e, a
 	ldh a, [hRedrawRowOrColumnDest + 1]
@@ -306,12 +364,48 @@ DrawMapRow::
 	ld a, TILEMAP_WIDTH
 	add e
 	ld e, a
-	call .drawHalfPalette ; draw lower half
+    call .drawHalfPalette ; draw lower half
+    jp .finish
 
-	xor a
-	ldh [rWBK], a
-	ldh [rVBK], a
-	ret
+.drawPreparedAttributes
+    ; Consume the prepared attribute data.
+    xor a
+    ld [W2_RedrawAttributesValid], a
+
+    ld hl, W2_RedrawRowOrColumnSrcAttributes
+
+    ldh a, [hRedrawRowOrColumnDest]
+    ld e, a
+    ldh a, [hRedrawRowOrColumnDest + 1]
+    ld d, a
+
+    ; Draw the upper row.
+    push de
+    call .drawHalf
+    pop de
+
+    ; Advance to the lower row.
+    ld a, TILEMAP_WIDTH
+    add e
+    ld e, a
+    jr nc, .drawLowerAttributeRow
+    inc d
+
+.drawLowerAttributeRow
+    ; Wrap around the VRAM background map.
+    ld a, d
+    and HIGH(TILEMAP_AREA - 1)
+    or HIGH(vBGMap0)
+    ld d, a
+
+    ; Draw the lower row.
+    call .drawHalf
+
+.finish
+    xor a
+    ldh [rWBK], a
+    ldh [rVBK], a
+    ret
 
 .drawHalf
 	ld c, SCREEN_WIDTH / 2
@@ -394,12 +488,17 @@ DrawMapColumn::
 	dec c
 	jr nz, .loop1
 
-; =======================
-	; Draw palettes
-	ld a, 1
-	ldh [rVBK], a
+    ; Draw attributes.
+    ld a, 1
+    ldh [rVBK], a
 
-	ld hl, wRedrawRowOrColumnSrcTiles
+    ; Check for prepared overworld attributes.
+    ld a, [W2_RedrawAttributesValid]
+    and a
+    jp nz, .drawPreparedAttributes
+
+    ; Fall back to the original palette lookup.
+    ld hl, wRedrawRowOrColumnSrcTiles
 	ldh a, [hRedrawRowOrColumnDest]
 	ld e, a
 	ldh a, [hRedrawRowOrColumnDest + 1]
@@ -428,8 +527,52 @@ REPT SCREEN_HEIGHT
 	ld d, a
 ENDR
 
-	xor a
-	ldh [hRedrawRowOrColumnMode], a
-	ldh [rVBK], a
-	ldh [rWBK], a
-	ret
+    jr .finish
+
+.drawPreparedAttributes
+    ; Consume the prepared attribute data.
+    xor a
+    ld [W2_RedrawAttributesValid], a
+
+    ld hl, W2_RedrawRowOrColumnSrcAttributes
+
+    ldh a, [hRedrawRowOrColumnDest]
+    ld e, a
+    ldh a, [hRedrawRowOrColumnDest + 1]
+    ld d, a
+
+    ld c, SCREEN_HEIGHT
+
+.attributeLoop
+    ; Copy the two adjacent attributes.
+    ld a, [hli]
+    ld [de], a
+    inc de
+
+    ld a, [hli]
+    ld [de], a
+
+    ; Advance to the next VRAM row.
+    ld a, TILEMAP_WIDTH - 1
+    add e
+    ld e, a
+    jr nc, .attributeNoCarry
+    inc d
+
+.attributeNoCarry
+    ; Wrap from the bottom of the BG map
+    ; back to the top.
+    ld a, d
+    and HIGH(TILEMAP_AREA - 1)
+    or HIGH(vBGMap0)
+    ld d, a
+
+    dec c
+    jr nz, .attributeLoop
+
+.finish
+    xor a
+    ldh [hRedrawRowOrColumnMode], a
+    ldh [rVBK], a
+    ldh [rWBK], a
+    ret

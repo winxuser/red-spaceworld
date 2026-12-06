@@ -889,7 +889,7 @@ LoadTilesetTilePatternData::
 	ld de, vTileset
 	ld bc, MAP_TILESET_SIZE tiles
 	ld a, [wTilesetBank]
-	jp FarCopyData2
+    jp LoadTilesetGraphicsHome
 
 ; this loads the current map's complete tile map (which references blocks, not individual tiles) to wOverworldMap
 ; it can also load partial tile maps of connected maps into a border of length 3 around the current map
@@ -1533,12 +1533,14 @@ LoadCurrentMapView::
 	jr nc, .noCarry3
 	inc h
 .noCarry3
-	dec b
-	jr nz, .rowLoop2
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+    dec b
+    jr nz, .rowLoop2
+
+    pop af
+    ldh [hLoadedROMBank], a
+    ld [rROMB], a
+
+    jp GenerateMapAttributesHome
 
 AdvancePlayerSprite::
 	ld a, [wSpritePlayerStateData1YStepVector]
@@ -1678,31 +1680,9 @@ AdvancePlayerSprite::
 	ld a, [wCurMapWidth]
 	call MoveTileBlockMapPointerNorth
 .updateMapView
-	call LoadCurrentMapView
-	ld a, [wSpritePlayerStateData1YStepVector]
-	cp $01
-	jr nz, .checkIfMovingNorth2
-; if moving south
-	call ScheduleSouthRowRedraw
-	jr .scrollBackgroundAndSprites
-.checkIfMovingNorth2
-	cp $ff
-	jr nz, .checkIfMovingEast2
-; if moving north
-	call ScheduleNorthRowRedraw
-	jr .scrollBackgroundAndSprites
-.checkIfMovingEast2
-	ld a, [wSpritePlayerStateData1XStepVector]
-	cp $01
-	jr nz, .checkIfMovingWest2
-; if moving east
-	call ScheduleEastColumnRedraw
-	jr .scrollBackgroundAndSprites
-.checkIfMovingWest2
-	cp $ff
-	jr nz, .scrollBackgroundAndSprites
-; if moving west
-	call ScheduleWestColumnRedraw
+    call LoadCurrentMapView
+    farcall ScheduleOverworldAttributeRedraw
+
 .scrollBackgroundAndSprites
 	ld a, [wSpritePlayerStateData1YStepVector]
 	ld b, a

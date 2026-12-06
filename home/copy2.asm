@@ -226,3 +226,33 @@ ClearScreen::
 	dec b
 	jr nz, .loop
 	jp Delay3
+
+; Copy ROM data into WRAM bank 4.
+;
+; INPUT:
+;   a = source ROM bank
+;   hl = source ROM address
+;   de = destination WRAM4 address
+;   bc = number of bytes (nonzero)
+;
+; Requires WRAM bank 1 on entry.
+; Restores ROM bank and interrupt enable mask.
+; Clobbers AF, BC, DE and HL.
+
+CopyROMToAttributeRAM::
+    push af
+    ldh a, [hLoadedROMBank]
+    push af
+
+    ldh a, [rIE]
+    push af
+
+    ; Disable interrupts before changing WRAM.
+    xor a
+    ldh [rIE], a
+
+    ; Retrieve source ROM bank from the stack.
+    ld hl, sp + 5
+    ld a, [hl]
+
+    ; Source pointer must be preserved separately.

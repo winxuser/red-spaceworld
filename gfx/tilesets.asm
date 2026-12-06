@@ -96,3 +96,8 @@ Tower_GFX::	        INCBIN "gfx/tilesets/tower.2bpp"
 Tower_Block::       INCBIN "gfx/blocksets/tower.bst"
 TraditionalHouse_GFX::INCBIN "gfx/tilesets/traditional_house.2bpp"
 TraditionalHouse_Block::INCBIN "gfx/blocksets/traditional_house.bst"
+
+INCLUDE "gfx/tile_attributes.asm"
+
+
+INCLUDE "gfx/tileset_bank1.asm"
