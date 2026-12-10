@@ -84,7 +84,9 @@ Init::
 
 	ld a, BANK(WriteDMACodeToHRAM)
 	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld [$2000], a
+	xor a
+	ld [$3000], a
 	call WriteDMACodeToHRAM
 
 	xor a
