@@ -1,6 +1,8 @@
 MACRO tileset
 	; Tileset headers store the graphics bank in one byte.
 	; Do not silently truncate banks $100-$1ff until this format is upgraded.
+	; MBC5 has a nine-bit ROM bank register: valid banks are $000-$1ff.
+	ASSERT BANK(\1_GFX) < $200, "Tileset graphics exceed MBC5 ROM bank range"
 	ASSERT BANK(\1_GFX) < $100, "Tileset graphics require nine-bit bank metadata"
 	; Map block drawing uses the graphics bank to read the blockset too.
 	; Keep both assets together until separate block-bank metadata exists.
