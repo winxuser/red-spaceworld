@@ -49,3 +49,11 @@ MACRO homecall_sf ; homecall but save flags by popping into bc instead of af
 	ld a, b
 	call SetRomBank
 ENDM
+
+; Explicit 9-bit MBC5 far call. Use for new content in banks $100-$1ff.
+; The existing 8-bit farcall remains unchanged for legacy content.
+MACRO farcall9
+	ld bc, BANK(\1)
+	ld hl, \1
+	call Bankswitch9
+ENDM
