@@ -30,13 +30,20 @@ MACRO jpfar
 ENDM
 
 MACRO homecall
+	; Preserve both MBC5 bank bytes across the home-bank call.
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(\1)
 	call SetRomBank
 	call \1
 	pop af
-	call SetRomBank
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
 ENDM
 
 MACRO homecall_sf ; homecall but save flags by popping into bc instead of af
