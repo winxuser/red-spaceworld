@@ -2144,7 +2144,16 @@ LoadMapHeader::
     ld a, BANK(Region2MapHeaderPointers)
     call SetRomBank
     call GetMapHeaderPointerByGroup
-    ; hl = base of map header in the selected bank
+    ; The pointer table is in ROM0 or bank 3, but Nihon map headers
+    ; reside in their own map banks. Select that bank before dereferencing HL.
+    ; Region 2's pointer table is currently empty; its map bank metadata
+    ; must be populated before Region 2 headers can be loaded.
+    ld a, [wCurMapGroup]
+    cp MAPGROUP_REGION_2
+    jr z, .headerBankSelected
+    ldh a, [hMapROMBank]
+    call SetRomBank
+.headerBankSelected
 	ld de, wCurMapHeader
 	ld c, wCurMapHeaderEnd - wCurMapHeader
 .copyFixedHeaderLoop
