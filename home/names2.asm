@@ -105,7 +105,23 @@ GetName::
 	pop de
 	pop bc
 	pop hl
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	; The saved low and high bank bytes are still on the stack.
+	; Restore the full bank without clobbering the returned BC, DE or HL.
+	push bc
+	push de
+	push hl
+	ld hl, sp + 6
+	ld a, [hli] ; low bank's saved flags
+	ld a, [hli] ; low bank byte
+	ld c, a
+	inc hl ; high bank's saved flags
+	ld a, [hl] ; high bank byte
+	ld b, a
+	ld a, c
+	call SetRomBank9
+	pop hl
+	pop de
+	pop bc
+	pop af ; discard saved low bank
+	pop af ; discard saved high bank
 	ret
