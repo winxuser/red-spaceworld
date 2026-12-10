@@ -1,24 +1,3 @@
-BankswitchHome::
-; Switch to an 8-bit bank while remembering the full caller bank.
-; Do not leave stack data behind: this routine returns through SetRomBank.
-	push af
-	ldh a, [hLoadedROMBankHigh]
-	ld [wBankswitchHomeTemp], a
-	ldh a, [hLoadedROMBank]
-	ld [wBankswitchHomeSavedROMBank], a
-	pop af
-	jp SetRomBank
-
-BankswitchBack::
-; Restore the caller's complete MBC5 bank without modifying the stack.
-	ld a, [wBankswitchHomeTemp]
-	push bc
-	ld b, a
-	ld a, [wBankswitchHomeSavedROMBank]
-	call SetRomBank9
-	pop bc
-	ret
-
 Bankswitch::
 ; self-contained legacy 8-bit far call.
 ; Preserve the complete calling bank, including MBC5 bit 8.
