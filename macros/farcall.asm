@@ -6,30 +6,35 @@
 ; The same goes for `farjp` and `jpfar`.
 
 MACRO farcall
+	ASSERT BANK(\1) < $100, "Use a 9-bit bank interface for ROM banks $100-$1ff"
 	ld b, BANK(\1)
 	ld hl, \1
 	rst _Bankswitch
 ENDM
 
 MACRO callfar
+	ASSERT BANK(\1) < $100, "Use a 9-bit bank interface for ROM banks $100-$1ff"
 	ld hl, \1
 	ld b, BANK(\1)
 	rst _Bankswitch
 ENDM
 
 MACRO farjp
+	ASSERT BANK(\1) < $100, "Use a 9-bit bank interface for ROM banks $100-$1ff"
 	ld b, BANK(\1)
 	ld hl, \1
 	jp Bankswitch
 ENDM
 
 MACRO jpfar
+	ASSERT BANK(\1) < $100, "Use a 9-bit bank interface for ROM banks $100-$1ff"
 	ld hl, \1
 	ld b, BANK(\1)
 	jp Bankswitch
 ENDM
 
 MACRO homecall
+	ASSERT BANK(\1) < $100, "Use a 9-bit bank interface for ROM banks $100-$1ff"
 	; Preserve both MBC5 bank bytes across the home-bank call.
 	ldh a, [hLoadedROMBankHigh]
 	push af
@@ -47,6 +52,7 @@ MACRO homecall
 ENDM
 
 MACRO homecall_sf ; preserve callee AF while restoring all nine ROM bank bits
+	ASSERT BANK(\1) < $100, "Use a 9-bit bank interface for ROM banks $100-$1ff"
 	push de
 	ldh a, [hLoadedROMBankHigh]
 	push af
