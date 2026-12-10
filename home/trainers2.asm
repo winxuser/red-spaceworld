@@ -3,8 +3,13 @@ GetTrainerInformation::
 	ld a, [wLinkState]
 	and a
 	jr nz, .linkBattle
+	; Save both halves on the stack so nested bank switches cannot overwrite them.
+	ldh a, [hLoadedROMBankHigh]
+	push af
+	ldh a, [hLoadedROMBank]
+	push af
 	ld a, BANK(TrainerPicAndMoneyPointers)
-	call BankswitchHome
+	call SetRomBank
 	ld a, [wTrainerClass]
 	dec a
 	ld hl, TrainerPicAndMoneyPointers
@@ -22,7 +27,12 @@ GetTrainerInformation::
 	inc de
 	ld a, [hli]
 	ld [de], a
-	jp BankswitchBack
+	pop af
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 .linkBattle
 	ld hl, wTrainerPicPointer
 	ld de, RedPicFront
