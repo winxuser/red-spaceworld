@@ -135,15 +135,9 @@ OakSpeech:
 	ld hl, OakSpeechText3
 	rst _PrintText
 .next
-	ldh a, [hLoadedROMBank]
-	push af
 	ld a, SFX_SHRINK
 	rst _PlaySound
-	pop af
-; bug: switching ROM Bank should not happen outside of Home Bank
-; This code does nothing, as PlaySound does all necessary Bank switch
-; It looks like a leftover from an early development stage
-	; Restore both MBC5 bank registers from the tracked HRAM state.
+	; PlaySound handles its own bank switching. Resync both MBC5 bank registers.
 	call RestoreRomBank9
 	ld c, 4
 	rst _DelayFrames
@@ -167,20 +161,11 @@ OakSpeech:
 	lb bc, BANK(ShrinkPic2), $00
 	call IntroDisplayPicCenteredOrUpperRight
 	call ResetPlayerSpriteData
-	ldh a, [hLoadedROMBank]
-	push af
-;	ld a, 0 ; BANK(Music_PalletTown)
-;	ld [wAudioROMBank], a
-;	ld [wAudioSavedROMBank], a
-
 	ld a, 10
 	ld [wMusicFade], a
 	xor a
 	ld [wMusicFadeID], a
-
-	pop af
-; bug: switching ROM Bank should not happen outside of Home Bank
-	; Restore both MBC5 bank registers from the tracked HRAM state.
+	; Keep the hardware bank synchronized with the tracked MBC5 bank.
 	call RestoreRomBank9
 	ld c, 20
 	rst _DelayFrames
