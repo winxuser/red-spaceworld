@@ -2370,11 +2370,12 @@ LoadMapHeader::
 	ld a, [wCurMap]
 	ld c, a
 	ld b, $00
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(MapSongBanks)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	; Select the music table using the current map group.
 	call GetMapSongByGroup
 	ld a, [hli]
@@ -2386,9 +2387,11 @@ LoadMapHeader::
 
 	ld [wMapMusicROMBank], a ; music 2
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 ; function to copy map connection data from ROM to WRAM
 ; Input: hl = source, de = destination
