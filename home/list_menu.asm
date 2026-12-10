@@ -14,7 +14,14 @@ DisplayListMenuID::
 .specialBattleType ; Old Man battle
 	ld a, BANK(DisplayBattleMenu)
 .bankswitch
-	call BankswitchHome
+	; Save the full caller bank in this menu's stack frame.
+	ld b, a
+	ldh a, [hLoadedROMBankHigh]
+	push af
+	ldh a, [hLoadedROMBank]
+	push af
+	ld a, b
+	call SetRomBank
 	ld hl, wStatusFlags5
 	set BIT_NO_TEXT_DELAY, [hl]
 	xor a
@@ -172,7 +179,12 @@ DisplayListMenuIDLoop::
 	ldh [hJoy7], a ; joypad state update flag
 	ld hl, wStatusFlags5
 	res BIT_NO_TEXT_DELAY, [hl]
-	jp BankswitchBack
+	pop af
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 .checkOtherKeys ; check B, SELECT, Up, and Down keys
 	bit B_PAD_B, a
 	jp nz, ExitListMenu
@@ -257,9 +269,15 @@ ExitListMenu::
 	ldh [hJoy7], a
 	ld hl, wStatusFlags5
 	res BIT_NO_TEXT_DELAY, [hl]
-	call BankswitchBack
+	; Clear menu state before restoring the caller's bank.
 	xor a
 	ld [wMenuItemToSwap], a ; 0 means no item is currently being swapped
+	pop af
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
 	scf
 	ret
 
