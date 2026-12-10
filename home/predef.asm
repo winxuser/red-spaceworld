@@ -11,16 +11,18 @@ Predef::
 	ldh a, [hLoadedROMBank]
 	ld [wPredefParentBank], a
 
+	; Preserve both halves of the current MBC5 ROM bank.
+	ldh a, [hLoadedROMBankHigh]
+	push af
+	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(GetPredefPointer)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	call GetPredefPointer
 
 	ld a, [wPredefBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld de, .done
 	push de
@@ -28,9 +30,11 @@ Predef::
 .done
 
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 GetPredefRegisters::
 ; Restore the contents of register pairs
