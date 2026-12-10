@@ -10,6 +10,8 @@ Predef::
 	; See LoadTilesetHeader (predef $19).
 	ldh a, [hLoadedROMBank]
 	ld [wPredefParentBank], a
+	ldh a, [hLoadedROMBankHigh]
+	ld [wPredefParentBankHigh], a
 
 	; Preserve both halves of the current MBC5 ROM bank.
 	ldh a, [hLoadedROMBankHigh]
