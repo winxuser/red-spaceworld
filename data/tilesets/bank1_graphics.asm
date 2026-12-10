@@ -105,3 +105,47 @@ TilesetBank1GraphicsPointers::
     db BANK(TraditionalHouse_Bank1_GFX)
     dw TraditionalHouse_Bank1_GFX
 TilesetBank1GraphicsPointersEnd::
+
+; Parallel high-bank metadata, in tileset ID order.
+; The three-byte pointer table above retains its existing layout.
+; The VRAM1 loader still requires the <$100 guards until converted.
+TilesetBank1GraphicsBankHighBytes::
+    table_width 1
+    db BANK(Overworld_Bank1_GFX) >> 8
+    db BANK(RedsHouse_Bank1_GFX) >> 8
+    db BANK(Mart_Bank1_GFX) >> 8
+    db BANK(Forest_Bank1_GFX) >> 8
+    db BANK(RedsHouse_Bank1_GFX) >> 8
+    db BANK(Gym_Bank1_GFX) >> 8
+    db BANK(Pokecenter_Bank1_GFX) >> 8
+    db BANK(Gym_Bank1_GFX) >> 8
+    db BANK(House_Bank1_GFX) >> 8
+    db BANK(Gate_Bank1_GFX) >> 8
+    db BANK(Gate_Bank1_GFX) >> 8
+    db BANK(Underground_Bank1_GFX) >> 8
+    db BANK(Gate_Bank1_GFX) >> 8
+    db BANK(Ship_Bank1_GFX) >> 8
+    db BANK(ShipPort_Bank1_GFX) >> 8
+    db BANK(Cemetery_Bank1_GFX) >> 8
+    db BANK(Interior_Bank1_GFX) >> 8
+    db BANK(Cavern_Bank1_GFX) >> 8
+    db BANK(Lobby_Bank1_GFX) >> 8
+    db BANK(Mansion_Bank1_GFX) >> 8
+    db BANK(Lab_Bank1_GFX) >> 8
+    db BANK(Club_Bank1_GFX) >> 8
+    db BANK(Facility_Bank1_GFX) >> 8
+    db BANK(Plateau_Bank1_GFX) >> 8
+    db BANK(TrashedHouse_Bank1_GFX) >> 8
+    db BANK(OldCityTS_Bank1_GFX) >> 8
+    db BANK(WestCityTS_Bank1_GFX) >> 8
+    db BANK(BirdonTS_Bank1_GFX) >> 8
+    db BANK(FontTS_Bank1_GFX) >> 8
+    db BANK(HighTechTS_Bank1_GFX) >> 8
+    db BANK(KantoTS_Bank1_GFX) >> 8
+    db BANK(NorthCityTS_Bank1_GFX) >> 8
+    db BANK(SouthCityTS_Bank1_GFX) >> 8
+    db BANK(Tower_Bank1_GFX) >> 8
+    db BANK(TraditionalHouse_Bank1_GFX) >> 8
+    assert_table_length NUM_TILESETS
+
+ASSERT BANK(TilesetBank1GraphicsBankHighBytes) == BANK(TilesetBank1GraphicsPointers), "VRAM1 high-bank lookup must share the pointer table bank"
