@@ -48,3 +48,46 @@ Tilesets:
 	tileset Tower,         -1, -1, -1,  -1, TILEANIM_NONE
 	tileset TraditionalHouse,-1, -1, -1,  -1, TILEANIM_NONE
 	assert_table_length NUM_TILESETS
+
+; MBC5 tileset graphics high-bank lookup, indexed by tileset ID.
+; Keeps the existing 12-byte header and RAM layout unchanged.
+; Not consumed until the nine-bit bank-switching paths are tested.
+; The existing bank limit assertion remains active for safety.
+TilesetGraphicsBankHighBytes::
+	table_width 1
+	db BANK(Overworld_GFX) >> 8
+	db BANK(RedsHouse1_GFX) >> 8
+	db BANK(Mart_GFX) >> 8
+	db BANK(Forest_GFX) >> 8
+	db BANK(RedsHouse2_GFX) >> 8
+	db BANK(Dojo_GFX) >> 8
+	db BANK(Pokecenter_GFX) >> 8
+	db BANK(Gym_GFX) >> 8
+	db BANK(House_GFX) >> 8
+	db BANK(ForestGate_GFX) >> 8
+	db BANK(Museum_GFX) >> 8
+	db BANK(Underground_GFX) >> 8
+	db BANK(Gate_GFX) >> 8
+	db BANK(Ship_GFX) >> 8
+	db BANK(ShipPort_GFX) >> 8
+	db BANK(Cemetery_GFX) >> 8
+	db BANK(Interior_GFX) >> 8
+	db BANK(Cavern_GFX) >> 8
+	db BANK(Lobby_GFX) >> 8
+	db BANK(Mansion_GFX) >> 8
+	db BANK(Lab_GFX) >> 8
+	db BANK(Club_GFX) >> 8
+	db BANK(Facility_GFX) >> 8
+	db BANK(Plateau_GFX) >> 8
+	db BANK(TrashedHouse_GFX) >> 8
+	db BANK(OldCityTS_GFX) >> 8
+	db BANK(WestCityTS_GFX) >> 8
+	db BANK(BirdonTS_GFX) >> 8
+	db BANK(FontTS_GFX) >> 8
+	db BANK(HighTechTS_GFX) >> 8
+	db BANK(KantoTS_GFX) >> 8
+	db BANK(NorthCityTS_GFX) >> 8
+	db BANK(SouthCityTS_GFX) >> 8
+	db BANK(Tower_GFX) >> 8
+	db BANK(TraditionalHouse_GFX) >> 8
+	assert_table_length NUM_TILESETS
