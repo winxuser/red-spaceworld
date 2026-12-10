@@ -349,19 +349,23 @@ PrintEndBattleText::
 	res BIT_PRINT_END_BATTLE_TEXT, [hl]
 	pop hl
 	ret z
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, [wEndBattleTextRomBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	push hl
 	farcall SaveTrainerName
 	ld hl, TrainerEndBattleText
 	rst _PrintText
 	pop hl
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
 	farcall SetEnemyTrainerToStayAndFaceAnyDirection
 	jp WaitForSoundToFinish
 
