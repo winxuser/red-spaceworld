@@ -357,6 +357,7 @@ hIsToggleableObjectOff:: db
 ENDU
 
 hMapROMBank:: db
+hMapROMBankHigh:: db
 
 hSpriteVRAMSlotAndFacing:: db
 

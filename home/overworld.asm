@@ -2151,8 +2151,10 @@ LoadMapHeader::
     ld a, [wCurMapGroup]
     cp MAPGROUP_REGION_2
     jr z, .headerBankSelected
+    ldh a, [hMapROMBankHigh]
+    ld b, a
     ldh a, [hMapROMBank]
-    call SetRomBank
+    call SetRomBank9
 .headerBankSelected
 	ld de, wCurMapHeader
 	ld c, wCurMapHeaderEnd - wCurMapHeader
@@ -2499,14 +2501,18 @@ SwitchToMapRomBank::
     call SetRomBank
     call GetMapHeaderBankByGroup
     ldh [hMapROMBank], a
+    ld a, b
+    ldh [hMapROMBankHigh], a
     pop af
     ld c, a
     pop af
     ld b, a
     ld a, c
     call SetRomBank9
+	ldh a, [hMapROMBankHigh]
+	ld b, a
 	ldh a, [hMapROMBank]
-	call SetRomBank ; map header table currently stores 8-bit bank IDs
+	call SetRomBank9
 	pop bc
 	pop hl
 	ret

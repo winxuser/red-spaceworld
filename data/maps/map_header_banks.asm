@@ -1,13 +1,11 @@
-; Map bank metadata is currently one byte per entry.
-; Reject headers placed above bank $ff until the map format is expanded.
+; Store the full MBC5 ROM bank number, low byte first.
 MACRO map_header_bank
-	ASSERT BANK(\1) < $100, "Map header bank requires nine-bit metadata"
-	db BANK(\1)
+	dw BANK(\1)
 ENDM
 
 ; see also MapHeaderPointers
 MapHeaderBanks::
-	table_width 1
+	table_width 2
 	map_header_bank SilentHill_h
 	map_header_bank OldCity_h
 	map_header_bank WestCity_h
@@ -244,13 +242,13 @@ MapHeaderBanks::
 	map_header_bank SilphCo10F_h
 	map_header_bank SilphCo11F_h
 	map_header_bank SilphCoElevator_h
-	db $11 ; UNUSED_MAP_EE
+	dw 	1 ; UNUSED_MAP_EE
 	map_header_bank TradeCenter_h
 	map_header_bank Colosseum_h
-	db $11 ; UNUSED_MAP_F1
-	db $11 ; UNUSED_MAP_F2
-	db $11 ; UNUSED_MAP_F3
-	db $11 ; UNUSED_MAP_F4
+	dw 	1 ; UNUSED_MAP_F1
+	dw 	1 ; UNUSED_MAP_F2
+	dw 	1 ; UNUSED_MAP_F3
+	dw 	1 ; UNUSED_MAP_F4
 	map_header_bank LoreleisRoom_h
 	map_header_bank BrunosRoom_h
 	map_header_bank AgathasRoom_h
@@ -264,10 +262,9 @@ Region2MapHeaderBanks::
 ;    db BANK(Route1Kanto_h)
 ;    db BANK(PalletHouse_h)
 
-; Return the ROM bank containing the requested map header.
-; Input:  c = map ID
-; Output: a = map header ROM bank
-; Requires ROM bank 3 to be selected.
+; Return the full ROM bank containing the requested map header.
+; Input: BC = map ID. Output: A = low bank byte, B = high bank byte.
+; Requires the bank containing these tables to be selected.
 
 GetMapHeaderBankByGroup::
     ld a, [wCurMapGroup]
@@ -283,6 +280,9 @@ GetMapHeaderBankByGroup::
     ld hl, Region2MapHeaderBanks
 
 .lookup
+    sla c
+    rl b
     add hl, bc
-    ld a, [hl]
+    ld a, [hli]
+    ld b, [hl]
     ret
