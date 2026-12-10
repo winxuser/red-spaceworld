@@ -26,7 +26,7 @@ CopyMetatileAttributes::
 
     ; Select the attribute ROM bank.
     ld a, b
-    ld [rROMB], a
+    call SetRomBank
 
     ; Select attribute WRAM bank.
     ld a, 4
@@ -64,7 +64,7 @@ CopyMetatileAttributes::
 
     ; Restore the original ROM bank.
     pop af
-    ld [rROMB], a
+    call SetRomBank
 
     ; Restore interrupts.
     ld a, c
