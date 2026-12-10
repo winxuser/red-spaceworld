@@ -2135,11 +2135,16 @@ LoadMapHeader::
     ; Look up the current map's header pointer.
     ; Temporarily select the ROM bank containing
     ; the Region 2 pointer table and helper.
+    ; Keep the pointer table's bank selected until its header is copied.
+    ; Save both caller bank bytes on the stack, not in shared WRAM.
+    ldh a, [hLoadedROMBankHigh]
+    push af
+    ldh a, [hLoadedROMBank]
+    push af
     ld a, BANK(Region2MapHeaderPointers)
-    call BankswitchHome
+    call SetRomBank
     call GetMapHeaderPointerByGroup
-    call BankswitchBack
-    ; hl = base of map header
+    ; hl = base of map header in the selected bank
 	ld de, wCurMapHeader
 	ld c, wCurMapHeaderEnd - wCurMapHeader
 .copyFixedHeaderLoop
@@ -2148,6 +2153,12 @@ LoadMapHeader::
 	inc de
 	dec c
 	jr nz, .copyFixedHeaderLoop
+    pop af
+    ld c, a
+    pop af
+    ld b, a
+    ld a, c
+    call SetRomBank9
 ; initialize all the connected maps to disabled at first, before loading the actual values
 	ld a, $ff
 	ld [wNorthConnectedMap], a
