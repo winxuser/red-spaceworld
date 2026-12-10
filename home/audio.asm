@@ -138,16 +138,12 @@ UpdateSound::
 
 _LoadMusicByte::
 ; [wCurMusicByte] = [a:de]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-
+; Crystal audio supplies an 8-bit music bank; clear MBC5 bit 8.
+	call SetRomBank
 	ld a, [de]
 	ld [wCurMusicByte], a
 	ld a, BANK(LoadMusicByte)
-
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	jp SetRomBank
 
 PlayMusic::
 	ld e, a
