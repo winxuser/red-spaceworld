@@ -2540,8 +2540,10 @@ LoadDestinationWarpPosition::
 	push af
 	ldh a, [hLoadedROMBank]
 	push af
+	ld a, [wPredefParentBankHigh]
+	ld b, a
 	ld a, [wPredefParentBank]
-	call SetRomBank
+	call SetRomBank9
 	ld a, b
 	add a
 	add a
