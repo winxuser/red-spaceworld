@@ -24,6 +24,10 @@ LoadTilesetHeader:
 	ldh [hTileAnimations], a
 	xor a
 	ldh [hMovingBGTilesCounter1], a
+	; The tileset header and high-bank lookup share the selected ROM bank.
+	; Store the upper bank bit separately without changing the 12-byte header.
+	call GetTilesetGraphicsBankHigh
+	ld [wTilesetBankHigh], a
 	pop hl
 	ld a, [wCurMapTileset]
 	push hl
