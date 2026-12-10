@@ -94,3 +94,6 @@ TilesetGraphicsBankHighBytes::
 	db BANK(Tower_GFX) >> 8
 	db BANK(TraditionalHouse_GFX) >> 8
 	assert_table_length NUM_TILESETS
+	; The lookup helper reads this table without switching ROM banks.
+	ASSERT BANK(TilesetGraphicsBankHighBytes) == BANK(Tilesets), "Tileset bank lookup must share the header ROM bank"
+
