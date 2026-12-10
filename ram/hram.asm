@@ -357,7 +357,6 @@ hIsToggleableObjectOff:: db
 ENDU
 
 hMapROMBank:: db
-hMapROMBankHigh:: db
 
 hSpriteVRAMSlotAndFacing:: db
 
@@ -389,6 +388,9 @@ hSkipOAMUpdates:: db
 hWhoseTurn:: db ; 0 on player's turn, 1 on enemy's turn
 
 hClearLetterPrintingDelayFlags:: db
+
+; Reuse the former spare HRAM byte without shifting existing labels.
+hMapROMBankHigh:: db
 
 ; bit 0: draw HP fraction to the right of bar instead of below (for party menu)
 ; bit 1: menu is double spaced
