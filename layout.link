@@ -303,38 +303,6 @@ ROMX $7E
     "Custom Party Icons B"
 ROMX $7F
     "Custom Party Icons 1"
-WRAM0
-    "Audio RAM"
-    org $c100
-    "Sprite State Data"
-    "OAM Buffer"
-    "Tilemap"
-    "Overworld Map"
-    "WRAM"
-WRAMX $1
-    "WRAM Bank 1"
-    "Party Data"
-    "Main Data"
-    "Current Box Data"
-    org $df01
-    "Stack"
-WRAMX $3
-    "Extended WRAM Bank 3"
-WRAMX $4
-    "Extended WRAM Bank 4"
-VRAM $0
-	"VRAM"
-SRAM $0
-	"Sprite Buffers"
-SRAM $1
-	"Save Data"
-SRAM $2
-	"Saved Boxes 1"
-SRAM $3
-	"Saved Boxes 2"
-HRAM
-	"OAM DMA"
-	"HRAM"
 
 ; MBC5 expansion bank inventory ($80-$1ff).
 ; These banks are available for future allocation. Existing sections remain in place.
@@ -722,3 +690,36 @@ ROMX $1FC
 ROMX $1FD
 ROMX $1FE
 ROMX $1FF
+
+WRAM0
+    "Audio RAM"
+    org $c100
+    "Sprite State Data"
+    "OAM Buffer"
+    "Tilemap"
+    "Overworld Map"
+    "WRAM"
+WRAMX $1
+    "WRAM Bank 1"
+    "Party Data"
+    "Main Data"
+    "Current Box Data"
+    org $df01
+    "Stack"
+WRAMX $3
+    "Extended WRAM Bank 3"
+WRAMX $4
+    "Extended WRAM Bank 4"
+VRAM $0
+	"VRAM"
+SRAM $0
+	"Sprite Buffers"
+SRAM $1
+	"Save Data"
+SRAM $2
+	"Saved Boxes 1"
+SRAM $3
+	"Saved Boxes 2"
+HRAM
+	"OAM DMA"
+	"HRAM"
