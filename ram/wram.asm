@@ -1060,6 +1060,7 @@ wNPCMovementScriptFunctionNum:: db
 wTextPredefFlag:: db
 
 wPredefParentBank:: db
+wPredefParentBankHigh:: db ; MBC5 ninth bit of predef caller bank
 
 wSpriteIndex:: db
 
