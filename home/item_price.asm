@@ -1,6 +1,8 @@
 GetItemPrice::
 ; Stores item's price as BCD at hItemPrice (3 bytes)
 ; Input: [wCurItem] = item id
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, [wListMenuID]
@@ -9,8 +11,7 @@ GetItemPrice::
 	jr nz, .ok
 	ld a, $f ; hardcoded Bank
 .ok
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	ld hl, wItemPrices
 	ld a, [hli]
 	ld h, [hl]
@@ -33,12 +34,13 @@ GetItemPrice::
 	jr .done
 .getTMPrice
 	ld a, BANK(GetMachinePrice)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	call GetMachinePrice
 .done
 	ld de, hItemPrice
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
