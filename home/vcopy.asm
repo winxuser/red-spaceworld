@@ -68,12 +68,21 @@ RedrawRowOrColumn::
 ; the above function, RedrawRowOrColumn, is used when walking to
 ; improve efficiency.
 AutoBgMapTransfer:: ; HAXED function
-	ld a, BANK(RefreshWindow)
-	ld [rROMB], a
-	call RefreshWindow
+	; VBlank may interrupt code executing in an extended MBC5 ROM bank.
+	; Save both bank bytes, then restore the full bank on return.
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
-	ld [rROMB], a
-	ret
+	push af
+	ld a, BANK(RefreshWindow)
+	call SetRomBank
+	call RefreshWindow
+	pop af
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 ; HAX: Squeeze this little function in here
 _GbcPrepareVBlank:
