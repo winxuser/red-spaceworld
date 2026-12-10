@@ -55,9 +55,9 @@ CopyMetatileAttributes::
     dec b
     jr nz, .row
 
-    ; Restore WRAM bank 1 before accessing
-    ; the stack.
-    xor a
+    ; Restore WRAM bank 1 before returning to the caller.
+    ; On CGB, writing 0 to rWBK also selects bank 1.
+    ld a, 1
     ldh [rWBK], a
 
     ; Recover the interrupt mask.
