@@ -67,16 +67,18 @@ LoadTilesetHeader:
 ; Return the upper byte of the current tileset's graphics ROM bank.
 ; This reads the parallel lookup without allocating additional WRAM.
 ; The caller must have the bank containing Tilesets selected, just as
-; LoadTilesetHeader does. A = bank high byte; HL is preserved.
+; LoadTilesetHeader does. A = bank high byte; HL and DE are preserved.
 ; Integration with the nine-bit graphics loader needs to be tested.
 GetTilesetGraphicsBankHigh::
 	push hl
 	ld a, [wCurMapTileset]
 	ld l, a
 	ld h, 0
+	push de
 	ld de, TilesetGraphicsBankHighBytes
 	add hl, de
 	ld a, [hl]
+	pop de
 	pop hl
 	ret
 
