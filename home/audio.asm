@@ -235,13 +235,14 @@ PlayCry::
 	ld e, a
 	ld d, 0
 
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 
 	; Cries are stuck in one bank.
 	ld a, BANK(PokemonCries)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld hl, PokemonCries
 rept 6 ; MON_CRY_LENGTH
@@ -263,15 +264,17 @@ endr
 	ld [wCryLength + 1], a
 
 	ld a, BANK(_PlayCry)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	call _PlayCry
 
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
+
 	call WaitForSoundToFinish
 
 	pop af
