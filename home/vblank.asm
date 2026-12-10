@@ -4,6 +4,9 @@ VBlank::
 	push de
 	push hl
 
+	; Save the MBC5 high ROM bank bit on the interrupt stack.
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	ld [wVBlankSavedROMBank], a
 
@@ -60,9 +63,11 @@ VBlank::
 	and a
 	call z, ReadJoypad
 
-	; Restore saved ROM bank using existing SetRomBank helper
+	; Restore both MBC5 ROM bank registers before returning.
+	pop af
+	ld b, a
 	ld a, [wVBlankSavedROMBank]
-	call SetRomBank
+	call SetRomBank9
 
 	pop hl
 	pop de
