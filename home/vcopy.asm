@@ -101,11 +101,10 @@ _GbcPrepareVBlank:
 SECTION "JpPoint", ROM0
 
 ; HAX: This function is reimplemented elsewhere.
-; Note: this doesn't update "hLoadedROMBank", but no interrupts will occur at this time,
-; so it's fine.
+; Select the complete MBC5 bank and keep HRAM's tracked bank in sync.
 TransferBgRows::
 	ld a, BANK(WindowTransferBgRowsAndColors)
-	ld [rROMB], a
+	call SetRomBank
 	jp WindowTransferBgRowsAndColors
 
 ; Copies [hVBlankCopyBGNumRows] rows from hVBlankCopyBGSource to hVBlankCopyBGDest.
