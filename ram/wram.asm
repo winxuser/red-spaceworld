@@ -1022,12 +1022,6 @@ ENDU
 ; sound ID during battle animations
 wAnimSoundID:: db
 
-; used as a storage value for the bank to return to after a BankswitchHome (bankswitch in homebank)
-wBankswitchHomeSavedROMBank:: db
-
-; used as a temp storage value for the bank to switch to
-wBankswitchHomeTemp:: db
-
 ; 0 = nothing bought or sold in pokemart
 ; 1 = bought or sold something in pokemart
 ; this value is not used for anything
