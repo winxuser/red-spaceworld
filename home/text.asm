@@ -595,8 +595,10 @@ TextCommand_WAIT_BUTTON::
 	jp NextTextCommand
 
 TextCommand_FAR::
-; write text from a different bank (little endian)
+; write text from a different legacy 8-bit bank (little endian)
 	pop hl
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 
@@ -605,9 +607,7 @@ TextCommand_FAR::
 	ld a, [hli]
 	ld d, a
 	ld a, [hli]
-
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	push hl
 	ld l, e
@@ -616,8 +616,11 @@ TextCommand_FAR::
 	pop hl
 
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
 	jp NextTextCommand
 
 TextCommandJumpTable::
