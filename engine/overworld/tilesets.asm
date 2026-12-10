@@ -64,6 +64,22 @@ LoadTilesetHeader:
     pop af
     ret
 
+; Return the upper byte of the current tileset's graphics ROM bank.
+; This reads the parallel lookup without allocating additional WRAM.
+; The caller must have the bank containing Tilesets selected, just as
+; LoadTilesetHeader does. A = bank high byte; HL is preserved.
+; Integration with the nine-bit graphics loader needs to be tested.
+GetTilesetGraphicsBankHigh::
+	push hl
+	ld a, [wCurMapTileset]
+	ld l, a
+	ld h, 0
+	ld de, TilesetGraphicsBankHighBytes
+	add hl, de
+	ld a, [hl]
+	pop hl
+	ret
+
 INCLUDE "data/tilesets/dungeon_tilesets.asm"
 
 INCLUDE "data/tilesets/tileset_headers.asm"
