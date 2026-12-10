@@ -56,10 +56,12 @@ SetRomBank::
 SetRomBank9::
 	ldh [hLoadedROMBank], a
 	ld [$2000], a
+	push af
 	ld a, b
 	and 1
 	ld [$3000], a
 	ldh [hLoadedROMBankHigh], a
+	pop af
 	ret
 
 ; Restore the complete bank currently recorded in HRAM.
