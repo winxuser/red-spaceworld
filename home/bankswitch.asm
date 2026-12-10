@@ -25,9 +25,7 @@ Bankswitch::
 .Return
 	pop bc
 	ld a, b
-	ldh [hLoadedROMBank], a
-	ld [$2000], a
-	ret
+	jp SetRomBank
 
 _LoadMapVramAndColors:
 	ldh a, [hLoadedROMBank]
