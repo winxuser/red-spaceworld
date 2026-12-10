@@ -1960,6 +1960,11 @@ wPlayerDirection:: db
 
 wTilesetBank:: db
 
+; MBC5 nine-bit tileset bank proposal — needs to be tested.
+; Keep disabled until the tileset header loader, overworld bank switches,
+; and Cable Club override all support the high bank byte together.
+; wTilesetBankHigh:: db ; needs to be tested
+
 ; maps blocks (4x4 tiles) to tiles
 wTilesetBlocksPtr:: dw
 
