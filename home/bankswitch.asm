@@ -26,7 +26,7 @@ Bankswitch::
 	pop bc
 	ld a, b
 	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld [$2000], a
 	ret
 
 _LoadMapVramAndColors:
@@ -39,6 +39,12 @@ _LoadMapVramAndColors:
 	jp SetRomBank
 
 SetRomBank::
+	; Legacy 8-bit bank interface: always clear MBC5's ninth ROM bank bit.
+	; Banks $100-$1ff require a future 16-bit bank API.
 	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld [$2000], a
+	push af
+	xor a
+	ld [$3000], a
+	pop af
 	ret
