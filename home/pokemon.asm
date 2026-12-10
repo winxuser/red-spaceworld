@@ -182,6 +182,11 @@ LoadFrontSpriteByMonIndex::
 ;	ret
 
 DisplayPartyMenu::
+	; Save the complete caller ROM bank for the entire menu lifetime.
+	ldh a, [hLoadedROMBankHigh]
+	push af
+	ldh a, [hLoadedROMBank]
+	push af
 	ldh a, [hTileAnimations]
 	push af
 	xor a
@@ -193,6 +198,11 @@ DisplayPartyMenu::
 	jp HandlePartyMenuInput
 
 GoBackToPartyMenu::
+	; Save the complete caller ROM bank for the entire menu lifetime.
+	ldh a, [hLoadedROMBankHigh]
+	push af
+	ldh a, [hLoadedROMBank]
+	push af
 	ldh a, [hTileAnimations]
 	push af
 	xor a
@@ -203,7 +213,7 @@ GoBackToPartyMenu::
 
 PartyMenuInit::
 	ld a, 1 ; hardcoded bank
-	call BankswitchHome
+	call SetRomBank
 	call LoadHpBarAndStatusTilePatterns
 	ld hl, wStatusFlags5
 	set BIT_NO_TEXT_DELAY, [hl]
@@ -306,11 +316,21 @@ HandlePartyMenuInput::
 	ld a, [hl]
 	ld [wCurPartySpecies], a
 	ld [wBattleMonSpecies2], a
-	call BankswitchBack
+	pop af
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
 	and a
 	ret
 .noPokemonChosen
-	call BankswitchBack
+	pop af
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
 	scf
 	ret
 .swappingPokemon
