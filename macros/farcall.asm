@@ -77,3 +77,23 @@ MACRO farcall9
 	ld hl, \1
 	call Bankswitch9
 ENDM
+
+; Alternate argument order, matching the legacy callfar macro.
+MACRO callfar9
+	ld hl, \1
+	ld bc, BANK(\1)
+	call Bankswitch9
+ENDM
+
+; Tail-call variants: Bankswitch9 restores the caller bank before returning.
+MACRO farjp9
+	ld bc, BANK(\1)
+	ld hl, \1
+	jp Bankswitch9
+ENDM
+
+MACRO jpfar9
+	ld hl, \1
+	ld bc, BANK(\1)
+	jp Bankswitch9
+ENDM
