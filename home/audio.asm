@@ -121,28 +121,20 @@ PlaySound::
 ;	ret
 
 UpdateSound::
-;	push hl
-;	push de
-;	push bc
-;	push af
-
+; Preserve the complete caller bank while the audio engine runs.
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(_UpdateSound)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-
+	call SetRomBank
 	call _UpdateSound
-
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-
-;	pop af
-;	pop bc
-;	pop de
-;	pop hl
-	ret
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 _LoadMusicByte::
 ; [wCurMusicByte] = [a:de]
