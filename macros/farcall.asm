@@ -46,15 +46,28 @@ MACRO homecall
 	call SetRomBank9
 ENDM
 
-MACRO homecall_sf ; homecall but save flags by popping into bc instead of af
+MACRO homecall_sf ; preserve callee AF while restoring all nine ROM bank bits
+	push de
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(\1)
 	call SetRomBank
 	call \1
-	pop bc
+	push af
+	pop de ; save callee AF in DE
+	pop bc ; saved low bank in B
+	pop af ; saved high bank in A
+	push hl
+	ld h, a
 	ld a, b
-	call SetRomBank
+	ld b, h
+	call SetRomBank9
+	pop hl
+	push de
+	pop af ; restore callee A and flags
+	pop de ; restore DE
 ENDM
 
 ; Explicit 9-bit MBC5 far call. Use for new content in banks $100-$1ff.
