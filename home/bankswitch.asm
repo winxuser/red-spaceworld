@@ -84,10 +84,14 @@ SetRomBank9::
 
 ; Restore the complete bank currently recorded in HRAM.
 RestoreRomBank9::
+	; Restore the hardware registers without changing the caller's A or flags.
+	push af
 	ldh a, [hLoadedROMBank]
 	ld [$2000], a
 	ldh a, [hLoadedROMBankHigh]
+	and 1
 	ld [$3000], a
+	pop af
 	ret
 
 ; Far call to any MBC5 ROM bank, including $100-$1ff.
