@@ -156,11 +156,12 @@ PlayMusic::
 	push bc
 	push af
 
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(_PlayMusic) ; aka BANK(_InitSound)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld a, e
 	and a
@@ -174,8 +175,11 @@ PlayMusic::
 
 .end
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
 	pop af
 	pop bc
 	pop de
