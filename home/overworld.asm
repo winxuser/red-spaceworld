@@ -2474,8 +2474,7 @@ SwitchToMapRomBank::
     ldh [hMapROMBank], a
 	call BankswitchBack
 	ldh a, [hMapROMBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank ; map header table currently stores 8-bit bank IDs
 	pop bc
 	pop hl
 	ret
