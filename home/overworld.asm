@@ -2153,12 +2153,7 @@ LoadMapHeader::
 	inc de
 	dec c
 	jr nz, .copyFixedHeaderLoop
-    pop af
-    ld c, a
-    pop af
-    ld b, a
-    ld a, c
-    call SetRomBank9
+; Keep the header bank selected while reading connections and object data.
 ; initialize all the connected maps to disabled at first, before loading the actual values
 	ld a, $ff
 	ld [wNorthConnectedMap], a
@@ -2371,6 +2366,13 @@ LoadMapHeader::
 	dec b
 	jp nz, .loadSpriteLoop
 .finishUp
+	; Map-header ROM reads are complete. Restore the full caller bank.
+	pop af
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
 	predef LoadTilesetHeader
 	callfar LoadWildData
 	pop hl ; restore hl from before going to the warp/sign/sprite data (this value was saved for seemingly no purpose)
