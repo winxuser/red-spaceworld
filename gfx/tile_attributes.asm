@@ -1,6 +1,7 @@
 SECTION "Tile Attribute Pointers", ROMX
 
 MACRO attribute_pointer
+    ASSERT BANK(\1) < $100, "Tile attribute bank requires nine-bit metadata"
     db BANK(\1)
     dw \1
 ENDM
