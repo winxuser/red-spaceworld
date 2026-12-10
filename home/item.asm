@@ -30,7 +30,6 @@ TossItem::
 	pop de
 	pop bc
 	ld a, d
-	ld b, c
 	jp SetRomBank9
 
 ; checks if an item is a key item
