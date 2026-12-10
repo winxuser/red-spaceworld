@@ -1960,11 +1960,6 @@ wPlayerDirection:: db
 
 wTilesetBank:: db
 
-; MBC5 nine-bit tileset bank proposal — needs to be tested.
-; Keep disabled until the tileset header loader, overworld bank switches,
-; and Cable Club override all support the high bank byte together.
-; wTilesetBankHigh:: db ; needs to be tested
-
 ; maps blocks (4x4 tiles) to tiles
 wTilesetBlocksPtr:: dw
 
@@ -2337,6 +2332,11 @@ wCurMapGroup:: db
 wLastMapGroup:: db
 wDestinationMapGroup:: db
 wLastBlackoutMapGroup:: db
+
+; MBC5 persistent tileset graphics bank high byte — needs to be tested.
+; Proposed permanent main-data field, not temporary scratch WRAM.
+; Keep disabled until all tileset bank readers and loaders support nine-bit banks.
+; wTilesetBankHigh:: db ; needs to be tested
 
 wMainDataEnd::
 
