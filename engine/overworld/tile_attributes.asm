@@ -540,48 +540,63 @@ LoadTilesetBank1Graphics::
     cp NUM_TILESETS
     ret nc
 
-    ; Calculate tileset ID * 3.
+    ; Look up the upper MBC5 bank bit without changing the 3-byte pointer table.
     ld c, a
     ld b, 0
+    ld hl, TilesetBank1GraphicsBankHighBytes
+    add hl, bc
+    ld a, [hl]
+    push af
+
+    ; Get the low ROM bank byte and graphics address.
     ld hl, TilesetBank1GraphicsPointers
     add hl, bc
     add hl, bc
     add hl, bc
-
-    ; Retrieve the source ROM bank.
     ld a, [hli]
-    and a
-    ret z
-
-    ld b, a
-
-    ; Retrieve the source graphics pointer.
+    ld c, a
     ld a, [hli]
     ld h, [hl]
     ld l, a
+    pop af
+    ld b, a
 
-    ; Preserve and mask interrupts.
+    ; A zero 9-bit bank means no additional graphics.
+    or c
+    ret z
+
+    ; Preserve both bytes of the caller's ROM bank and the interrupt mask.
+    ldh a, [hLoadedROMBankHigh]
+    push af
+    ldh a, [hLoadedROMBank]
+    push af
     ldh a, [rIE]
     push af
     xor a
     ldh [rIE], a
 
-    ; Select VRAM bank 1.
+    ; HL = source pointer, B = bank high, C = bank low.
+    ld a, c
+    call SetRomBank9
     ld a, 1
     ldh [rVBK], a
-
-    ; Load the extended graphics.
-    ld a, b
     ld de, vTileset
     ld bc, MAP_TILESET_BANK1_SIZE tiles
-    call FarCopyData2
+    rst _CopyData
 
-    ; Restore VRAM bank 0.
     xor a
     ldh [rVBK], a
 
-    ; Restore interrupts.
+    ; Restore the original ROM bank before re-enabling interrupts.
     pop af
+    ld d, a
+    pop af
+    ld c, a
+    pop af
+    ld b, a
+    ld a, c
+    call SetRomBank9
+    ld a, d
     ldh [rIE], a
     ret
 
