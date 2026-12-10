@@ -2,25 +2,29 @@ FarCopyData2::
 ; Identical to FarCopyData, but uses hROMBankTemp
 ; as temp space instead of wBuffer.
 	ldh [hROMBankTemp], a
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ldh a, [hROMBankTemp]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	rst _CopyData
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 FarCopyData3::
 ; Copy bc bytes from a:de to hl.
 	ldh [hROMBankTemp], a
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ldh a, [hROMBankTemp]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	push hl
 	push de
 	push de
@@ -31,19 +35,22 @@ FarCopyData3::
 	pop de
 	pop hl
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 FarCopyDataDouble::
 ; Expand bc bytes of 1bpp image data
 ; from a:hl to 2bpp data at de.
 	ldh [hROMBankTemp], a
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ldh a, [hROMBankTemp]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 .loop
 	ld a, [hli]
 	ld [de], a
@@ -55,9 +62,11 @@ FarCopyDataDouble::
 	or b
 	jr nz, .loop
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 CopyVideoData::
 ; Wait for the next VBlank, then copy c 2bpp
