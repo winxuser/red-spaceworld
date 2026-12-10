@@ -19,17 +19,19 @@ UseItem::
 ; OUTPUT:
 ; clears carry flag if the item is tossed, sets carry flag if not
 TossItem::
+	; Save the complete MBC5 bank so item handling is safe from banks $100-$1ff.
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(TossItem_)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	call TossItem_
 	pop de
+	pop bc
 	ld a, d
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	ld b, c
+	jp SetRomBank9
 
 ; checks if an item is a key item
 ; INPUT:
