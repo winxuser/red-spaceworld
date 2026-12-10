@@ -2411,6 +2411,8 @@ CopyMapConnectionHeader::
 
 ; function to load map data
 LoadMapData::
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	call DisableLCD
@@ -2450,9 +2452,11 @@ LoadMapData::
 	call PlayDefaultMusicFadeOutCurrent
 .restoreRomBank
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 ; HAX: Padding to prevent data shifting
 rept $17
