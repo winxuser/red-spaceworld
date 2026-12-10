@@ -78,12 +78,13 @@ CopyVideoData::
 	xor a ; disable auto-transfer while copying
 	ldh [hAutoBGTransferEnabled], a
 
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	ldh [hROMBankTemp], a
 
 	ld a, b
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld a, e
 	ldh [hVBlankCopySource], a
@@ -103,9 +104,10 @@ CopyVideoData::
 .done
 	ldh [hVBlankCopySize], a
 	call DelayFrame
+	pop af
+	ld b, a
 	ldh a, [hROMBankTemp]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank9
 	pop af
 	ldh [hAutoBGTransferEnabled], a
 	ret
@@ -127,12 +129,13 @@ CopyVideoDataDouble::
 	push af
 	xor a ; disable auto-transfer while copying
 	ldh [hAutoBGTransferEnabled], a
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	ldh [hROMBankTemp], a
 
 	ld a, b
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld a, e
 	ldh [hVBlankCopyDoubleSource], a
@@ -152,9 +155,10 @@ CopyVideoDataDouble::
 .done
 	ldh [hVBlankCopyDoubleSize], a
 	call DelayFrame
+	pop af
+	ld b, a
 	ldh a, [hROMBankTemp]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank9
 	pop af
 	ldh [hAutoBGTransferEnabled], a
 	ret
