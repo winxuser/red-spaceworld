@@ -1453,8 +1453,10 @@ LoadCurrentMapView::
 	push af
 	ldh a, [hLoadedROMBank]
 	push af
+	ld a, [wTilesetBankHigh]
+	ld b, a
 	ld a, [wTilesetBank]
-	call SetRomBank
+	call SetRomBank9
 	ld a, [wCurrentTileBlockMapViewPointer] ; address of upper left corner of current map view
 	ld e, a
 	ld a, [wCurrentTileBlockMapViewPointer + 1]
