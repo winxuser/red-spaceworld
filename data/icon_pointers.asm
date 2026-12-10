@@ -1,4 +1,5 @@
 MACRO mon_icon_header
+	ASSERT BANK(\1) < $100, "Party icon bank requires nine-bit metadata"
 	dw \1 tile \2
 	db \3
 	db BANK(\1)
