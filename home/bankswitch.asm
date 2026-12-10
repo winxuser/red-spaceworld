@@ -40,13 +40,19 @@ Bankswitch::
 	jp SetRomBank9
 
 _LoadMapVramAndColors:
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(LoadMapVramAndColors)
 	call SetRomBank
 	call LoadMapVramAndColors
 	pop af
-	jp SetRomBank
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 SetRomBank::
 	; Legacy 8-bit bank interface: always clear MBC5's ninth ROM bank bit.
