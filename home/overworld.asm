@@ -2536,6 +2536,7 @@ ENDC
 ; a = ID of destination warp within destination map
 LoadDestinationWarpPosition::
 	ld b, a
+	push bc ; preserve warp ID while B holds the MBC5 high bank bit
 	ldh a, [hLoadedROMBankHigh]
 	push af
 	ldh a, [hLoadedROMBank]
@@ -2544,6 +2545,7 @@ LoadDestinationWarpPosition::
 	ld b, a
 	ld a, [wPredefParentBank]
 	call SetRomBank9
+	pop bc
 	ld a, b
 	add a
 	add a
