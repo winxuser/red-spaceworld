@@ -2,6 +2,8 @@
 ; INPUT: [hSpriteIndex] = sprite ID or [hTextID] = text ID
 DisplayTextID::
 	ASSERT hSpriteIndex == hTextID ; these are at the same memory location
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	farcall DisplayTextIDInit ; initialization
@@ -133,8 +135,11 @@ CloseTextDisplay::
 	call z, LoadPlayerSpriteGraphics
 	call LoadCurrentMapView
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
 	jp UpdateSprites
 
 DisplayPokemartDialogue::
