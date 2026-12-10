@@ -38,7 +38,7 @@ _LoadMapVramAndColors:
 
 SetRomBank::
 	; Legacy 8-bit bank interface: always clear MBC5's ninth ROM bank bit.
-	; Banks $100-$1ff require a future 16-bit bank API.
+	; Use SetRomBank9 for banks $100-$1ff.
 	ldh [hLoadedROMBank], a
 	ld [$2000], a
 	push af
