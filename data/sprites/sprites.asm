@@ -1,4 +1,5 @@
 MACRO overworld_sprite
+	ASSERT BANK(\1) < $100, "Overworld sprite bank requires nine-bit metadata"
 	dw \1
 	db \2 tiles
 	db BANK(\1)
