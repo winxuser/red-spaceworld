@@ -2468,11 +2468,21 @@ SwitchToMapRomBank::
 	push bc
 	ld c, a
 	ld b, $00
+    ; Save the complete caller bank locally, avoiding shared WRAM state.
+    ldh a, [hLoadedROMBankHigh]
+    push af
+    ldh a, [hLoadedROMBank]
+    push af
     ld a, BANK(MapHeaderBanks)
-    call BankswitchHome
+    call SetRomBank
     call GetMapHeaderBankByGroup
     ldh [hMapROMBank], a
-	call BankswitchBack
+    pop af
+    ld c, a
+    pop af
+    ld b, a
+    ld a, c
+    call SetRomBank9
 	ldh a, [hMapROMBank]
 	call SetRomBank ; map header table currently stores 8-bit bank IDs
 	pop bc
