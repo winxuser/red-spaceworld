@@ -69,3 +69,24 @@ RestoreRomBank9::
 	ldh a, [hLoadedROMBankHigh]
 	ld [$3000], a
 	ret
+
+; Far call to any MBC5 ROM bank, including $100-$1ff.
+; Input: BC = 9-bit bank number, HL = destination.
+; Saves both bank bytes on the stack, so nested calls restore correctly.
+Bankswitch9::
+	ldh a, [hLoadedROMBankHigh]
+	push af
+	ldh a, [hLoadedROMBank]
+	push af
+	ld a, c
+	call SetRomBank9
+	ld bc, .Return
+	push bc
+	jp hl
+.Return
+	pop af
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
