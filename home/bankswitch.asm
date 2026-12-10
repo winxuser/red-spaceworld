@@ -44,5 +44,28 @@ SetRomBank::
 	push af
 	xor a
 	ld [$3000], a
+	ldh [hLoadedROMBankHigh], a
 	pop af
+	ret
+
+
+; MBC5 9-bit ROM bank interface for new code.
+; Input: A = low eight bits, B = bit eight (0 or 1).
+; Existing SetRomBank callers remain limited to banks $000-$0ff.
+; The caller must preserve its own bank state when using this routine.
+SetRomBank9::
+	ldh [hLoadedROMBank], a
+	ld [$2000], a
+	ld a, b
+	and 1
+	ld [$3000], a
+	ldh [hLoadedROMBankHigh], a
+	ret
+
+; Restore the complete bank currently recorded in HRAM.
+RestoreRomBank9::
+	ldh a, [hLoadedROMBank]
+	ld [$2000], a
+	ldh a, [hLoadedROMBankHigh]
+	ld [$3000], a
 	ret
