@@ -97,8 +97,27 @@ GenerateMapAttributesHome::
 ; Load both banks of overworld tileset graphics.
 
 LoadTilesetGraphicsHome::
-    ; Load the original VRAM bank 0 graphics.
-    call FarCopyData2
+    ; Copy VRAM bank 0 graphics using both MBC5 ROM bank bytes.
+    ; Input: A = low bank byte; wTilesetBankHigh = bit 8.
+    ; Preserve BC (copy length) while selecting the ROM bank.
+    ldh [hROMBankTemp], a
+    ldh a, [hLoadedROMBankHigh]
+    push af
+    ldh a, [hLoadedROMBank]
+    push af
+    push bc
+    ld a, [wTilesetBankHigh]
+    ld b, a
+    ldh a, [hROMBankTemp]
+    call SetRomBank9
+    pop bc
+    rst _CopyData
+    pop af
+    ld c, a
+    pop af
+    ld b, a
+    ld a, c
+    call SetRomBank9
 
     ; Load optional VRAM bank 1 graphics.
     farjp LoadTilesetBank1Graphics
