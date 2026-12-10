@@ -207,6 +207,7 @@ hJoy6::        db
 hJoy7::        db
 
 hLoadedROMBank:: db
+hLoadedROMBankHigh:: db ; MBC5 ROM bank bit 8
 hSavedROMBank::  db
 
 ; is automatic background transfer during V-blank enabled?
