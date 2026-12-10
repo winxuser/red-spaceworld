@@ -907,6 +907,9 @@ CableClub_Run:
 	ld [wTilesetGfxPtr + 1], a
 	ld a, l
 	ld [wTilesetGfxPtr], a
+	; This override still uses the one-byte tileset bank field.
+	; Prevent silent truncation if Club_GFX moves above ROM bank $ff.
+	ASSERT BANK(Club_GFX) < $100, "Cable Club tileset needs nine-bit bank support"
 	ld a, BANK(Club_GFX)
 	ld [wTilesetBank], a
 	ld hl, Club_Coll
