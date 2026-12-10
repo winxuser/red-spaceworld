@@ -13,8 +13,10 @@ BankswitchBack::
 	jp SetRomBank
 
 Bankswitch::
-; self-contained bankswitch, use this when not in the home bank
-; switches to the bank in b
+; self-contained legacy 8-bit far call.
+; Preserve the complete calling bank, including MBC5 bit 8.
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, b
@@ -23,9 +25,12 @@ Bankswitch::
 	push bc
 	jp hl
 .Return
-	pop bc
-	ld a, b
-	jp SetRomBank
+	pop af
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 _LoadMapVramAndColors:
 	ldh a, [hLoadedROMBank]
