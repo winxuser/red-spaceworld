@@ -2,6 +2,9 @@ MACRO tileset
 	; Tileset headers store the graphics bank in one byte.
 	; Do not silently truncate banks $100-$1ff until this format is upgraded.
 	ASSERT BANK(\1_GFX) < $100, "Tileset graphics require nine-bit bank metadata"
+	; Map block drawing uses the graphics bank to read the blockset too.
+	; Keep both assets together until separate block-bank metadata exists.
+	ASSERT BANK(\1_Block) == BANK(\1_GFX), "Tileset blocks and graphics must share a ROM bank"
 	db BANK(\1_GFX)
 	dw \1_Block, \1_GFX, \1_Coll
 	db \2, \3, \4 ; counter tiles
