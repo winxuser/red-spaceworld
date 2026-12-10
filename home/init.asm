@@ -88,6 +88,7 @@ Init::
 	push af
 	xor a
 	ld [$3000], a
+	ldh [hLoadedROMBankHigh], a
 	pop af
 	call WriteDMACodeToHRAM
 
