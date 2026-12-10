@@ -1451,11 +1451,12 @@ INCLUDE "data/tilesets/pair_collision_tile_ids.asm"
 
 ; this builds a tile map from the tile block map based on the current X/Y coordinates of the player's character
 LoadCurrentMapView::
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, [wTilesetBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	ld a, [wCurrentTileBlockMapViewPointer] ; address of upper left corner of current map view
 	ld e, a
 	ld a, [wCurrentTileBlockMapViewPointer + 1]
@@ -1537,8 +1538,11 @@ LoadCurrentMapView::
     jr nz, .rowLoop2
 
     pop af
-    ldh [hLoadedROMBank], a
-    ld [rROMB], a
+    ld c, a
+    pop af
+    ld b, a
+    ld a, c
+    call SetRomBank9
 
     jp GenerateMapAttributesHome
 
