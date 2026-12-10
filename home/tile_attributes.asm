@@ -14,7 +14,9 @@ SECTION "Tile Attribute Home", ROM0
 CopyMetatileAttributes::
     ld b, a
 
-    ; Preserve the current ROM bank.
+    ; Preserve both bytes of the current MBC5 ROM bank.
+    ldh a, [hLoadedROMBankHigh]
+    push af
     ldh a, [hLoadedROMBank]
     push af
 
@@ -62,9 +64,13 @@ CopyMetatileAttributes::
     pop af
     ld c, a
 
-    ; Restore the original ROM bank.
+    ; Restore the original 9-bit ROM bank, including bank $100-$1ff.
     pop af
-    call SetRomBank
+    ld d, a
+    pop af
+    ld b, a
+    ld a, d
+    call SetRomBank9
 
     ; Restore interrupts.
     ld a, c
