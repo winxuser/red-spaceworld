@@ -1,16 +1,22 @@
 BankswitchHome::
-; switches to bank # in a
-; Only use this when in the home bank!
+; Switch to the 8-bit bank in a from ROM0.
+; Preserve both halves of the previous MBC5 bank for BankswitchBack.
 	ld [wBankswitchHomeTemp], a
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	ld [wBankswitchHomeSavedROMBank], a
 	ld a, [wBankswitchHomeTemp]
 	jp SetRomBank
 
 BankswitchBack::
-; returns from BankswitchHome
+; Return to the complete bank saved by BankswitchHome.
 	ld a, [wBankswitchHomeSavedROMBank]
-	jp SetRomBank
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 Bankswitch::
 ; self-contained legacy 8-bit far call.
