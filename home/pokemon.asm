@@ -418,11 +418,12 @@ GetwMoves::
 ; INPUT:
 ; [wCurSpecies] = pokemon ID
 GetMonHeader::
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(BaseStats)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	push bc
 	push de
 	push hl
@@ -467,9 +468,11 @@ GetMonHeader::
 	pop de
 	pop bc
 	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	jp SetRomBank9
 
 ; copy party pokemon's name to wNameBuffer
 GetPartyMonName2::
