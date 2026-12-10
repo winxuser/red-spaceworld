@@ -26,9 +26,14 @@ CopyMetatileAttributes::
     xor a
     ldh [rIE], a
 
-    ; Select the attribute ROM bank.
+    ; Attribute pointers currently use an eight-bit bank table.
+    ; Explicitly clear MBC5 bank bit 8 instead of inheriting its old value.
+    ; Preserve the source bank byte in B for the surrounding copy logic.
+    push bc
     ld a, b
-    call SetRomBank
+    ld b, 0
+    call SetRomBank9
+    pop bc
 
     ; Select attribute WRAM bank.
     ld a, 4
