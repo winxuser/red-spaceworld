@@ -124,8 +124,7 @@ CloseTextDisplay::
 	dec c
 	jr nz, .restoreSpriteFacingDirectionLoop
 	ld a, BANK(InitMapSprites)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank ; clear MBC5 bank bit 8 for legacy sprite initialization
 	call InitMapSprites ; reload sprite tile pattern data (since it was partially overwritten by text tile patterns)
 	ld hl, wFontLoaded
 	res BIT_FONT_LOADED, [hl]
