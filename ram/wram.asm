@@ -2333,10 +2333,9 @@ wLastMapGroup:: db
 wDestinationMapGroup:: db
 wLastBlackoutMapGroup:: db
 
-; MBC5 persistent tileset graphics bank high byte — needs to be tested.
-; Proposed permanent main-data field, not temporary scratch WRAM.
-; Keep disabled until all tileset bank readers and loaders support nine-bit banks.
-; wTilesetBankHigh:: db ; needs to be tested
+; MBC5 upper ROM bank bit for the active tileset (needs to be tested).
+; Persistent main-data field; keep near wMainDataEnd.
+wTilesetBankHigh:: db
 
 wMainDataEnd::
 
