@@ -143,8 +143,8 @@ OakSpeech:
 ; bug: switching ROM Bank should not happen outside of Home Bank
 ; This code does nothing, as PlaySound does all necessary Bank switch
 ; It looks like a leftover from an early development stage
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	; Restore both MBC5 bank registers from the tracked HRAM state.
+	call RestoreRomBank9
 	ld c, 4
 	rst _DelayFrames
 	ld de, RedSprite
@@ -180,8 +180,8 @@ OakSpeech:
 
 	pop af
 ; bug: switching ROM Bank should not happen outside of Home Bank
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	; Restore both MBC5 bank registers from the tracked HRAM state.
+	call RestoreRomBank9
 	ld c, 20
 	rst _DelayFrames
 	hlcoord 6, 5
