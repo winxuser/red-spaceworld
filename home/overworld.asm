@@ -1357,11 +1357,23 @@ CheckTilePassable::
 	ret
 
 .testTile
+	; Collision data shares the tileset graphics ROM bank.
+	; Preserve the caller's bank and registers while reading it.
 	ld c, a
 	push hl
+	push bc
+	push de
+	ldh a, [hLoadedROMBankHigh]
+	push af
+	ldh a, [hLoadedROMBank]
+	push af
+	ld a, [wTilesetBankHigh]
+	ld b, a
+	ld a, [wTilesetBank]
+	call SetRomBank9
 	ld a, [wTilesetCollisionPtr]
 	ld l, a
-	ld a, [wTilesetCollisionPtr+1]
+	ld a, [wTilesetCollisionPtr + 1]
 	ld h, a
 .loop
 	ld a, [hli]
@@ -1369,12 +1381,25 @@ CheckTilePassable::
 	jr z, .isSolid
 	cp c
 	jr nz, .loop
-	pop hl
-	and a           ; Match found = passable
-	ret
+	and a ; passable
+	jr .restore
 .isSolid
+	scf ; solid
+.restore
+	; Keep the collision carry flag across bank restoration.
+	push af
+	pop de
+	pop af
+	ld c, a
+	pop af
+	ld b, a
+	ld a, c
+	call SetRomBank9
+	push de
+	pop af
+	pop de
+	pop bc
 	pop hl
-	scf             ; Reached $FF = solid
 	ret
 
 ; check if the player is going to jump down a small ledge
