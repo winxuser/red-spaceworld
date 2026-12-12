@@ -2,7 +2,7 @@ PokemonPalettes::
 	table_width 8
 	vanilla_palette PAL_MEWMON       ;   0 NONE
 	vanilla_palette PAL_GREENMON     ; 1 BULBASAUR
-	vanilla_palette PAL_GREENMON     ;   2 IVYSAUR
+	RGB 31,31,31, 12,31,11, 31,12,17, 00,00,00 ; 3 IVYSAUR
 	vanilla_palette PAL_GREENMON     ;   3 VENUSAUR
 	vanilla_palette PAL_REDMON       ;   4 CHARMANDER
 	vanilla_palette PAL_REDMON       ;   5 CHARMELEON
@@ -137,7 +137,7 @@ PokemonPalettes::
 	vanilla_palette PAL_CYANMON      ; 134 VAPOREON
 	vanilla_palette PAL_YELLOWMON    ; 135 JOLTEON
 	vanilla_palette PAL_REDMON       ; 136 FLAREON
-	vanilla_palette PAL_GRAYMON      ; 137 PORYGON
+	RGB 31,31,31, 24,09,04, 12,11,25, 00,00,00      ; 137 PORYGON
 	vanilla_palette PAL_BLUEMON      ; 138 OMANYTE
 	vanilla_palette PAL_BLUEMON      ; 139 OMASTAR
 	vanilla_palette PAL_BROWNMON     ; 140 KABUTO
@@ -248,7 +248,7 @@ PokemonPalettes::
 	vanilla_palette PAL_CYANMON      ; 245 SUI
 	vanilla_palette PAL_BROWNMON     ; 246 SNEASEL
 	vanilla_palette PAL_REDMON       ; 247 HO_OH
-	vanilla_palette PAL_YELLOWMON    ; 248 TOGEPI
+	RGB 31,31,31, 30,26,11, 31,06,17, 00,00,00    ; 248 TOGEPI
 	vanilla_palette PAL_BROWNMON     ; 249 SNUBBULL
 	vanilla_palette PAL_BROWNMON     ; 250 TAIL
 	vanilla_palette PAL_GREENMON     ; 251 LEAFY

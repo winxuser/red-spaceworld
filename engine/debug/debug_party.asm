@@ -17,13 +17,13 @@ DebugNewGameParty: ; unreferenced except in _DEBUG
 	; "Tsunekazu Ishihara: Exeggutor is my favorite. That's because I was
 	; always using this character while I was debugging the program."
 	; From https://web.archive.org/web/20000607152840/http://pocket.ign.com/news/14973.html
-	db RIIFI, 30
+	db PONYTA, 30
 IF DEF(_DEBUG)
-	db BULBASAUR, 13
+	db IVYSAUR, 13
 ELSE
 	db MEW, 20
 ENDC
-	db JOLTEON, 56
+	db HAPPA, 56
 	db DUGTRIO, 56
 	db ARTICUNO, 57
 IF DEF(_DEBUG)
@@ -47,6 +47,20 @@ IF DEF(_DEBUG)
 
 	call SetDebugNewGameParty
 
+    ; DEBUG TEST: Give Riifi genuine Gen 2 shiny DVs.
+    ; Attack 10, Defense 10, Speed 10, Special 10.
+    ld hl, wPartyMon1DVs
+    ld a, $aa
+    ld [hli], a
+    ld [hl], a
+
+    ; DEBUG TEST: Give happa genuine Gen 2 shiny DVs.
+    ; Attack 10, Defense 10, Speed 10, Special 10.
+    ld hl, wPartyMon3DVs
+    ld a, $aa
+    ld [hli], a
+    ld [hl], a
+
 	; Exeggutor gets four HM moves.
 	ld hl, wPartyMon1Moves
 	ld a, FLY
@@ -55,7 +69,7 @@ IF DEF(_DEBUG)
 	ld [hli], a
 	ld a, SURF
 	ld [hli], a
-	ld a, STRENGTH
+	ld a, FLAMETHROWER
 	ld [hl], a
 	ld hl, wPartyMon1PP
 	ld a, 15
@@ -146,12 +160,17 @@ DebugNewGameItemsList:
 	db ESCAPE_ROPE, 99
 	db RARE_CANDY, 99
 	db MASTER_BALL, 99
+	db ULTRA_BALL, 50
 	db SUPER_ROD, 1
 	db TOWN_MAP, 1
 	db SECRET_KEY, 1
 	db CARD_KEY, 1
 	db S_S_TICKET, 1
 	db LIFT_KEY, 1
+	db SKATEBOARD, 1
+	db MAX_ELIXER, 99
+	db TM_DIG, 1
+	db HM_CUT, 1
 	db -1 ; end
 
 DebugUnusedList: ; unreferenced
