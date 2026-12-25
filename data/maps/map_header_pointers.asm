@@ -1,3 +1,8 @@
+; Both region pointer tables and their lookup routine share a ROM bank.
+; LoadMapHeader already selects BANK(Region2MapHeaderPointers) before lookup.
+PUSHS
+SECTION "Map Header Pointers", ROMX, BANK[$45]
+
 ; see also MapHeaderBanks
 MapHeaderPointers::
 	table_width 2
@@ -251,10 +256,7 @@ MapHeaderPointers::
 
 
 
-; Region 2 map header pointers.
-; Keep these in ROM bank 3, not ROM0.
-PUSHS
-SECTION "Region 2 Map Header Pointers", ROMX, BANK[3]
+; Region 2 map header pointers (same bank as Nihon).
 
 Region2MapHeaderPointers::
 ;    dw PalletTown_h
@@ -265,19 +267,19 @@ Region2MapHeaderPointers::
 ; Return the current map's header pointer.
 ; Input: wCurMapGroup and wCurMap
 ; Output: hl = map header pointer
-; Requires ROM bank 3 to be selected.
+; Requires BANK(Region2MapHeaderPointers) to be selected.
 
 GetMapHeaderPointerByGroup::
     ld a, [wCurMapGroup]
     cp MAPGROUP_REGION_2
     jr z, .region2
 
-    ; Nihon pointer table (ROM0).
+    ; Nihon pointer table.
     ld hl, MapHeaderPointers
     jr .lookup
 
 .region2
-    ; Region 2 pointer table (ROM bank 3).
+    ; Region 2 pointer table.
     ld hl, Region2MapHeaderPointers
 
 .lookup
@@ -291,6 +293,10 @@ GetMapHeaderPointerByGroup::
     ld h, [hl]
     ld l, a
     ret
+
+ASSERT BANK(MapHeaderPointers) == BANK(GetMapHeaderPointerByGroup)
+ASSERT BANK(Region2MapHeaderPointers) == BANK(GetMapHeaderPointerByGroup)
+ASSERT BANK(GetMapHeaderPointerByGroup) < $100
 
 POPS
 
