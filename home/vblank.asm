@@ -4,8 +4,10 @@ VBlank::
 	push de
 	push hl
 
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
-	ld [wVBlankSavedROMBank], a
+	push af
 
 	ldh a, [hSCX]
 	ldh [rSCX], a
@@ -51,6 +53,15 @@ VBlank::
 	ldh [hFrameCounter], a
 .skipDec
 
+	; The legacy audio routines still write only the lower ROM bank byte.
+	; If the frame began in a high bank and skipped OAM, select a low
+	; bank before running them. The full frame bank is restored below.
+	ldh a, [hLoadedROMBankHigh]
+	and a
+	jr z, .audioBankReady
+	ld a, BANK(_UpdateSound)
+	call SetRomBank
+.audioBankReady
 	call UpdateSound
 
 	farcall TrackPlayTime
@@ -60,9 +71,11 @@ VBlank::
 	and a
 	call z, ReadJoypad
 
-	; Restore saved ROM bank using existing SetRomBank helper
-	ld a, [wVBlankSavedROMBank]
-	call SetRomBank
+	; Restore both bank bytes saved on the interrupt stack.
+	pop bc
+	ld a, b
+	pop bc
+	call SetRomBank9
 
 	pop hl
 	pop de

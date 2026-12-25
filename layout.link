@@ -35,12 +35,13 @@ ROM0
 	"Header"
 	org $150
 	"Home"
+	"MBC5 Banking"
+	"MBC5 Interrupts"
 	org $1665
 	"LoadMonFrontSprite"
 	org $1dd9
 	"JpPoint"
 	"Tile Attribute Home"
-	"MBC5 Banking"
 ROMX $1
 	"bank1"
 ROMX $2

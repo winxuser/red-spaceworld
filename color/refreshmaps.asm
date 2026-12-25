@@ -316,9 +316,8 @@ ENDR
 	ld l, a
 	ld sp, hl
 
-	; Restore ROM bank (we obviously can't do that here, so jump to bank 0)
-	ldh a, [hLoadedROMBank]
-	jp SetRomBank
+	; The original stack is restored. Restore both hardware bank bytes.
+	jp RestoreRomBank9
 
 
 ; Called when scrolling the screen vertically (at vblank)

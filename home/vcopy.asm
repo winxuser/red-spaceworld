@@ -68,12 +68,13 @@ RedrawRowOrColumn::
 ; the above function, RedrawRowOrColumn, is used when walking to
 ; improve efficiency.
 AutoBgMapTransfer:: ; HAXED function
+	; Hardware-only low-bank selection during VBlank; keep both shadows.
 	ld a, BANK(RefreshWindow)
-	ld [rROMB], a
+	ld [rROMB0], a
+	ld a, 0
+	ld [rROMB1], a
 	call RefreshWindow
-	ldh a, [hLoadedROMBank]
-	ld [rROMB], a
-	ret
+	jp RestoreRomBank9
 
 ; HAX: Squeeze this little function in here
 _GbcPrepareVBlank:
@@ -86,7 +87,7 @@ _GbcPrepareVBlank:
 	pop de
 	pop bc
 	pop af
-	reti
+	ret ; InterruptWrapper performs RETI after restoring bank state
 
 ; Prevent data shifting
 SECTION "JpPoint", ROM0
@@ -95,8 +96,11 @@ SECTION "JpPoint", ROM0
 ; Note: this doesn't update "hLoadedROMBank", but no interrupts will occur at this time,
 ; so it's fine.
 TransferBgRows::
+	; SP points into tile data here: no CALL or PUSH before restoring it.
 	ld a, BANK(WindowTransferBgRowsAndColors)
-	ld [rROMB], a
+	ld [rROMB0], a
+	ld a, 0
+	ld [rROMB1], a
 	jp WindowTransferBgRowsAndColors
 
 ; Copies [hVBlankCopyBGNumRows] rows from hVBlankCopyBGSource to hVBlankCopyBGDest.

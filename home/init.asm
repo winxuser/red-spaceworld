@@ -13,6 +13,7 @@ Init::
 	ldh [rIF], a
 	ldh [rIE], a
 	ld [rROMB1], a ; MBC5: clear bank bit 8 during init and soft reset
+	ldh [hLoadedROMBankHigh], a
 	ldh [rSCX], a
 	ldh [rSCY], a
 	ldh [rSB], a

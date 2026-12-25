@@ -14,6 +14,11 @@ INCLUDE "home/copy.asm"
 SECTION "ColorizationHome", ROM0
 
 InitializeColor:
+	; HRAM is not initialized yet; the cartridge powers up in bank 1.
+	push af
+	xor a
+	ldh [hLoadedROMBankHigh], a
+	pop af
 	cp $11
 	jr nz, .IsNotGBC
 	call _InitGbcMode
@@ -130,6 +135,9 @@ INCLUDE "home/predef_text.asm"
 INCLUDE "home/rtc_clock.asm"
 
 
+PUSHS
+SECTION "MBC5 Interrupts", ROM0
+
 ; Note: this saves rWBK before calling an interrupt. It would also make sense to save
 ; rVBK. However, doing that would break the code that fixes the ss anne's palettes on
 ; departure. Instead, just be careful not to set the vram bank to 1 while interrupts are
@@ -141,17 +149,27 @@ InterruptWrapper:
 	ldh a, [rWBK]
 	ld b, a
 
+	; Save both bank bytes on the original WRAM stack.
 	ldh a, [hLoadedROMBank]
 	ld c, a
+	ldh a, [hLoadedROMBankHigh]
+	push af
 
-	; Change ROM bank if an interrupt occurred in the middle of DelayFrameHook
-	ldh a, [hDelayFrameHookBank]
-	and a
+	; If a sprite hook is active, VBlank uses the frame's source bank.
+	ldh a, [hDelayFrameHookBankHigh]
+	bit 7, a
 	jr z, .notInDelayFrame
-	; Change rom bank
-	dec a
-	call SetRomBank
+	push bc
+	and 1
+	ld b, a
+	ldh a, [hDelayFrameHookBank]
+	call SetRomBank9
+	pop bc
+	jr .bankReady
 .notInDelayFrame
+	; Synchronize hardware with the shadow before reading banked data.
+	call RestoreRomBank9
+.bankReady
 
 	xor a
 	ldh [rWBK], a
@@ -161,8 +179,10 @@ InterruptWrapper:
 .ret
 	ld a, b
 	ldh [rWBK], a
+	pop af ; original high bank bit, after restoring the original stack bank
+	ld b, a
 	ld a, c
-	call SetRomBank
+	call SetRomBank9
 	pop de
 	pop bc
 	pop af
@@ -190,9 +210,12 @@ DelayFrameHook:
 	; the rom bank.
 	; An alternative solution would be to use "di/ei", but that was the cause of
 	; graphical corruption in the pokemart when getting oak's parcel.
+	; Publish the active bit last; all 512 bank numbers are valid.
 	ldh a, [hLoadedROMBank]
-	inc a
 	ldh [hDelayFrameHookBank], a
+	ldh a, [hLoadedROMBankHigh]
+	or $80
+	ldh [hDelayFrameHookBankHigh], a
 
 	; Calling "PrepareOAMData" here instead of at vblank to prevent sprite wobbliness
 	CALL_INDIRECT PrepareOAMData
@@ -201,10 +224,9 @@ DelayFrameHook:
 	CALL_INDIRECT ColorNonOverworldSprites
 .spritesDrawn
 
-	; Clear hDelayFrameHookBank. (No need to reload the bank; that's done
-	; automatically by CALL_INDIRECT.)
+	; The calls have restored the source bank. Mark the hook inactive.
 	xor a
-	ldh [hDelayFrameHookBank], a
+	ldh [hDelayFrameHookBankHigh], a
 
 	pop af
 	ldh [rWBK], a ; Restore wram bank
@@ -215,5 +237,7 @@ DelayFrameHook:
 	pop de
 	pop bc
 	ret
+
+POPS
 
 INCLUDE "home/tile_attributes.asm"

@@ -1,3 +1,6 @@
+PUSHS
+SECTION "MBC5 Banking", ROM0
+
 BankswitchHome::
 ; switches to bank # in a
 ; Only use this when in the home bank!
@@ -13,8 +16,10 @@ BankswitchBack::
 	jp SetRomBank
 
 Bankswitch::
-; self-contained bankswitch, use this when not in the home bank
-; switches to the bank in b
+; Legacy target bank in B, destination in HL.
+; Restore the complete calling bank, keeping the callee's flags.
+	ldh a, [hLoadedROMBankHigh]
+	push af
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, b
@@ -25,7 +30,10 @@ Bankswitch::
 .Return
 	pop bc
 	ld a, b
-	jp SetRomBank
+	pop bc
+	call SetRomBank9
+	ld b, a
+	ret
 
 _LoadMapVramAndColors:
 	ldh a, [hLoadedROMBank]
@@ -37,29 +45,70 @@ _LoadMapVramAndColors:
 	jp SetRomBank
 
 SetRomBank::
-	; MBC5 low byte. Bank bit 8 remains zero in this initial migration.
+	; Legacy target bank in A. Keep the common low-bank path short.
+	push af
+	ldh a, [hLoadedROMBankHigh]
+	and a
+	jr nz, .clearHigh
+	pop af
 	ldh [hLoadedROMBank], a
 	ld [rROMB0], a
 	ret
+.clearHigh
+	pop af
+	push bc
+	ld b, 0
+	call SetRomBank9
+	pop bc
+	ret
 
-PUSHS
-SECTION "MBC5 Banking", ROM0
-
-; A = low eight bits, B = bit 8 (0 or 1).
-; Preserves A, all flags and the other registers.
-; For now, the caller MUST mask interrupts and execute from ROM0.
-; The legacy interrupt handlers are not yet nine-bit aware.
+; A = low bank byte, B = bit 8 (0 or 1).
+; Mask interrupt sources while updating both bank registers and shadows.
+; Preserve A, flags, and all other registers. Do not use DI/EI because
+; IME may already be disabled. Requires a normal stack in ROM0.
 SetRomBank9::
-	ldh [hLoadedROMBank], a
-	ld [rROMB0], a
+	; Low-to-low switches do not change bit 8. The interrupt wrapper
+	; resynchronizes the hardware from the low-byte shadow on entry.
 	push af
 	ld a, b
+	and 1
+	jr nz, .fullSwitch
+	ldh a, [hLoadedROMBankHigh]
+	and a
+	jr nz, .fullSwitch
+	pop af
+	ldh [hLoadedROMBank], a
+	ld [rROMB0], a
+	ret
+.fullSwitch
+	pop af
+	push af
+	push de
+	ld d, a
+	ldh a, [rIE]
+	ld e, a
+	xor a
+	ldh [rIE], a
+	ld a, d
+	ldh [hLoadedROMBank], a
+	ld [rROMB0], a
+	ld a, b
+	and 1
 	ldh [hLoadedROMBankHigh], a
 	ld [rROMB1], a
+	ld a, e
+	ldh [rIE], a
+	pop de
 	pop af
 	ret
 
-; The debug build has only 15 bytes free at this location.
-ASSERT @ - SetRomBank9 == $0e
+; Restore a temporary hardware-only bank switch in an interrupt.
+; Both bank shadows remain unchanged. Does not push onto the stack.
+RestoreRomBank9::
+	ldh a, [hLoadedROMBankHigh]
+	ld [rROMB1], a
+	ldh a, [hLoadedROMBank]
+	ld [rROMB0], a
+	ret
 
 POPS
