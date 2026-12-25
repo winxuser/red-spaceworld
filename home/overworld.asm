@@ -2447,10 +2447,13 @@ LoadMapData::
 	ld [rROMB], a
 	ret
 
-; HAX: Padding to prevent data shifting
-rept $17
+; Reuse the original $17-byte padding slot for nine-bit banking.
+; Keep the same total size so later ROM0 code addresses remain unchanged.
+INCLUDE "home/bankswitch9.asm"
+REPT 2
 	nop
-endr
+ENDR
+ASSERT @ - Bankswitch9NoIRQ == $17
 
 ; function to switch to the ROM bank that a map is stored in
 ; Input: a = map number
