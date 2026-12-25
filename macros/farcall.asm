@@ -74,3 +74,22 @@ MACRO farcall9_noirq
 	ldh a, [hLoadedROMBank]
 	ld b, a
 ENDM
+
+; Save both ROM bank bytes. A becomes the low byte; flags and other
+; registers are unchanged. Use on a normal stack; nestable.
+MACRO mbc5_push_bank
+	ldh a, [hLoadedROMBankHigh]
+	push af
+	ldh a, [hLoadedROMBank]
+	push af
+ENDM
+
+; Restore both bank bytes and saved flags, preserving BC, DE and HL.
+; Use from ROM0 on the same normal stack as mbc5_push_bank.
+MACRO mbc5_pop_bank
+	call RestoreStackedROMBank
+	inc sp
+	inc sp
+	inc sp
+	inc sp
+ENDM

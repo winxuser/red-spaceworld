@@ -2,25 +2,19 @@ FarCopyData2::
 ; Identical to FarCopyData, but uses hROMBankTemp
 ; as temp space instead of wBuffer.
 	ldh [hROMBankTemp], a
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	ldh a, [hROMBankTemp]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	rst _CopyData
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
 
 FarCopyData3::
 ; Copy bc bytes from a:de to hl.
 	ldh [hROMBankTemp], a
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	ldh a, [hROMBankTemp]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	push hl
 	push de
 	push de
@@ -30,20 +24,16 @@ FarCopyData3::
 	rst _CopyData
 	pop de
 	pop hl
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
 
 FarCopyDataDouble::
 ; Expand bc bytes of 1bpp image data
 ; from a:hl to 2bpp data at de.
 	ldh [hROMBankTemp], a
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	ldh a, [hROMBankTemp]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 .loop
 	ld a, [hli]
 	ld [de], a
@@ -54,9 +44,7 @@ FarCopyDataDouble::
 	ld a, c
 	or b
 	jr nz, .loop
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
 
 CopyVideoData::
@@ -69,12 +57,11 @@ CopyVideoData::
 	xor a ; disable auto-transfer while copying
 	ldh [hAutoBGTransferEnabled], a
 
-	ldh a, [hLoadedROMBank]
-	ldh [hROMBankTemp], a
+	mbc5_push_bank
+	ldh [hROMBankTemp], a ; keep the legacy scratch value
 
 	ld a, b
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld a, e
 	ldh [hVBlankCopySource], a
@@ -94,9 +81,7 @@ CopyVideoData::
 .done
 	ldh [hVBlankCopySize], a
 	call DelayFrame
-	ldh a, [hROMBankTemp]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	pop af
 	ldh [hAutoBGTransferEnabled], a
 	ret
@@ -118,12 +103,11 @@ CopyVideoDataDouble::
 	push af
 	xor a ; disable auto-transfer while copying
 	ldh [hAutoBGTransferEnabled], a
-	ldh a, [hLoadedROMBank]
-	ldh [hROMBankTemp], a
+	mbc5_push_bank
+	ldh [hROMBankTemp], a ; keep the legacy scratch value
 
 	ld a, b
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld a, e
 	ldh [hVBlankCopyDoubleSource], a
@@ -143,9 +127,7 @@ CopyVideoDataDouble::
 .done
 	ldh [hVBlankCopyDoubleSize], a
 	call DelayFrame
-	ldh a, [hROMBankTemp]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	pop af
 	ldh [hAutoBGTransferEnabled], a
 	ret

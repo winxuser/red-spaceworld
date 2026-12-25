@@ -2,6 +2,7 @@
 
 ; rst $18 = bankswitch
 MACRO CALL_INDIRECT
+	ASSERT BANK(\1) < $100, "Legacy indirect call requires a bank below $100"
 	ld b, BANK(\1)
 	ld hl, \1
 	rst $18

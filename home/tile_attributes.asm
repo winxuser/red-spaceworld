@@ -24,9 +24,11 @@ CopyMetatileAttributes::
     xor a
     ldh [rIE], a
 
-    ; Select the attribute ROM bank.
+    ; Select the low attribute ROM bank without changing the shadows.
     ld a, b
-    ld [rROMB], a
+    ld [rROMB0], a
+    xor a
+    ld [rROMB1], a
 
     ; Select attribute WRAM bank.
     ld a, 4
@@ -62,9 +64,9 @@ CopyMetatileAttributes::
     pop af
     ld c, a
 
-    ; Restore the original ROM bank.
+    ; Restore both ROM bank registers from the unchanged shadows.
     pop af
-    ld [rROMB], a
+    call RestoreRomBank9
 
     ; Restore interrupts.
     ld a, c

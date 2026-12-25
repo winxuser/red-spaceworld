@@ -111,4 +111,32 @@ RestoreRomBank9::
 	ld [rROMB0], a
 	ret
 
+; Called by mbc5_pop_bank. After saving HL and BC the low AF word is
+; at SP+6 and the high AF word at SP+8. The caller drops both words.
+RestoreStackedROMBank::
+	push hl
+	push bc
+	ld hl, sp + 9
+	ld b, [hl] ; saved high bit
+	dec hl
+	dec hl
+	ld a, [hld] ; saved low byte
+	ld l, [hl] ; saved flags
+	ld h, a
+	push hl
+	pop af
+	call SetRomBank9
+	pop bc
+	pop hl
+	ret
+
+; Keep the larger FarCopyData body out of the fixed High Home area.
+FarCopyDataImpl:
+	mbc5_push_bank
+	ld a, [wBuffer]
+	call SetRomBank
+	rst _CopyData
+	mbc5_pop_bank
+	ret
+
 POPS
