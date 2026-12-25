@@ -6,30 +6,35 @@
 ; The same goes for `farjp` and `jpfar`.
 
 MACRO farcall
+	ASSERT BANK(\1) < $100, "Legacy far call requires a bank below $100"
 	ld b, BANK(\1)
 	ld hl, \1
 	rst _Bankswitch
 ENDM
 
 MACRO callfar
+	ASSERT BANK(\1) < $100, "Legacy far call requires a bank below $100"
 	ld hl, \1
 	ld b, BANK(\1)
 	rst _Bankswitch
 ENDM
 
 MACRO farjp
+	ASSERT BANK(\1) < $100, "Legacy far call requires a bank below $100"
 	ld b, BANK(\1)
 	ld hl, \1
 	jp Bankswitch
 ENDM
 
 MACRO jpfar
+	ASSERT BANK(\1) < $100, "Legacy far call requires a bank below $100"
 	ld hl, \1
 	ld b, BANK(\1)
 	jp Bankswitch
 ENDM
 
 MACRO homecall
+	ASSERT BANK(\1) < $100, "Legacy far call requires a bank below $100"
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(\1)
@@ -40,6 +45,7 @@ MACRO homecall
 ENDM
 
 MACRO homecall_sf ; homecall but save flags by popping into bc instead of af
+	ASSERT BANK(\1) < $100, "Legacy far call requires a bank below $100"
 	ldh a, [hLoadedROMBank]
 	push af
 	ld a, BANK(\1)
@@ -48,4 +54,13 @@ MACRO homecall_sf ; homecall but save flags by popping into bc instead of af
 	pop bc
 	ld a, b
 	call SetRomBank
+ENDM
+
+; For short routines that require no interrupts or legacy bank calls.
+; Normal interrupt-safe nine-bit far calls will be added separately.
+MACRO farcall9_noirq
+	ASSERT BANK(\1) < $200, "MBC5 bank out of range"
+	ld bc, BANK(\1)
+	ld hl, \1
+	call Bankswitch9NoIRQ
 ENDM

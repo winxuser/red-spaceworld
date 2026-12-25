@@ -40,6 +40,7 @@ ROM0
 	org $1dd9
 	"JpPoint"
 	"Tile Attribute Home"
+	"MBC5 Banking"
 ROMX $1
 	"bank1"
 ROMX $2

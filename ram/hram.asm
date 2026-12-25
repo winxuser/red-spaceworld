@@ -333,7 +333,8 @@ hInteractedWithBookshelf::
 	db
 ENDU
 
-	ds 1
+; MBC5 bank bit 8. Reuse an unused byte to keep other addresses unchanged.
+hLoadedROMBankHigh:: db
 
 hBackupGymGateIndex::
 hUnlockedSilphCoDoors::
