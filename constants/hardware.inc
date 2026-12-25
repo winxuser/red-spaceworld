@@ -755,7 +755,8 @@ def RAMG_RTC_SEMAPHORE equ $0D ; select RTC semaphore [r/w]
 def RAMG_IR            equ $0E ; (HuC1 and HuC-3 only) select IR [r/w]
 
 ; -- ROMB ($2000-$3FFF) -------------------------------------------------------
-; ROM bank number (not for MBC5 or MBC6) [wo]
+; ROM bank number (not for MBC5 or MBC6 as a full register) [wo]
+; Legacy writes at $2000 also select MBC5's lower eight bank bits.
 def rROMB equ $2000
 
 ; -- RAMB ($4000-$5FFF) -------------------------------------------------------

@@ -713,9 +713,7 @@ TextSpeedOptionData:
 CheckForPlayerNameInSRAM:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
-	ld a, BMODE_ADVANCED
-	ld [rBMODE], a
-	ASSERT BANK(sPlayerName) == BMODE_ADVANCED
+	ld a, BANK(sPlayerName)
 	ld [rRAMB], a
 	ld b, NAME_LENGTH
 	ld hl, sPlayerName
@@ -728,13 +726,11 @@ CheckForPlayerNameInSRAM:
 	jr nz, .loop
 	xor a
 	ld [rRAMG], a
-	ld [rBMODE], a
 	and a
 	ret
 
 .found
 	xor a
 	ld [rRAMG], a
-	ld [rBMODE], a
 	scf
 	ret

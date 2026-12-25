@@ -151,7 +151,7 @@ pokeblue_debug.gbc: RGBLINKFLAGS += -p 0xff
 pokered_vc.gbc:     RGBLINKFLAGS += -p 0x00
 pokeblue_vc.gbc:    RGBLINKFLAGS += -p 0x00
 
-RGBFIXFLAGS += -Cjv -n 0 -k 01 -l 0x33 -m MBC3+RAM+BATTERY -r 03
+RGBFIXFLAGS += -Cjv -n 0 -k 01 -l 0x33 -m MBC5+RAM+BATTERY -r 03
 pokered.gbc:        RGBFIXFLAGS += -p 0x00 -t "POKEMON RED"
 pokeblue.gbc:       RGBFIXFLAGS += -p 0x00 -t "POKEMON BLUE"
 pokeblue_debug.gbc: RGBFIXFLAGS += -p 0xff -t "POKEMON BLUE"

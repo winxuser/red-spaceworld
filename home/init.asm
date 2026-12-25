@@ -12,6 +12,7 @@ Init::
 	xor a
 	ldh [rIF], a
 	ldh [rIE], a
+	ld [rROMB1], a ; MBC5: clear bank bit 8 during init and soft reset
 	ldh [rSCX], a
 	ldh [rSCY], a
 	ldh [rSB], a
@@ -83,8 +84,7 @@ Init::
     ld [hRandomLast + 1], a
 
 	ld a, BANK(WriteDMACodeToHRAM)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	call WriteDMACodeToHRAM
 
 	xor a

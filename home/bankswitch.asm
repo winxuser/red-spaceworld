@@ -25,9 +25,7 @@ Bankswitch::
 .Return
 	pop bc
 	ld a, b
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
-	ret
+	jp SetRomBank
 
 _LoadMapVramAndColors:
 	ldh a, [hLoadedROMBank]
@@ -39,6 +37,7 @@ _LoadMapVramAndColors:
 	jp SetRomBank
 
 SetRomBank::
+	; MBC5 low byte. Bank bit 8 remains zero in this initial migration.
 	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld [rROMB0], a
 	ret
