@@ -54,7 +54,6 @@ SetRomBank9::
 	ld [rROMB0], a
 	push af
 	ld a, b
-	and 1
 	ldh [hLoadedROMBankHigh], a
 	ld [rROMB1], a
 	pop af
@@ -64,12 +63,9 @@ SetRomBank9::
 ; Intended for short, isolated routines until interrupts and legacy
 ; bank users are migrated. The callee must not enable interrupts,
 ; wait for VBlank or use legacy banking; nested masked calls are OK.
-; Preserve the interrupt mask, both bank bytes, and callee result flags.
+; The caller (farcall9_noirq) masks and restores interrupts.
+; Preserve both bank bytes and callee result flags.
 Bankswitch9NoIRQ::
-	ldh a, [rIE]
-	push af
-	xor a
-	ldh [rIE], a
 	ldh a, [hLoadedROMBankHigh]
 	push af
 	ldh a, [hLoadedROMBank]
@@ -83,12 +79,9 @@ Bankswitch9NoIRQ::
 	pop bc ; previous low byte in B, leave callee flags intact
 	ld a, b
 	pop bc ; previous high bit in B
-	call SetRomBank9
-	pop bc ; original interrupt mask in B
-	ld a, b
-	ldh [rIE], a
-	ldh a, [hLoadedROMBank]
-	ld b, a
-	ret
+	jp SetRomBank9
+
+; This section must fit the 35 bytes currently left in ROM0.
+ASSERT @ - SetRomBank9 == $23
 
 POPS

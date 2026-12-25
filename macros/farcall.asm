@@ -60,7 +60,17 @@ ENDM
 ; Normal interrupt-safe nine-bit far calls will be added separately.
 MACRO farcall9_noirq
 	ASSERT BANK(\1) < $200, "MBC5 bank out of range"
+	; Keep the interrupt-mask handling at the call site to save ROM0.
+	ldh a, [rIE]
+	push af
+	xor a
+	ldh [rIE], a
 	ld bc, BANK(\1)
 	ld hl, \1
 	call Bankswitch9NoIRQ
+	pop bc ; original interrupt mask; preserve callee flags
+	ld a, b
+	ldh [rIE], a
+	ldh a, [hLoadedROMBank]
+	ld b, a
 ENDM
