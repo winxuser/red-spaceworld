@@ -148,4 +148,29 @@ FarCopyDataImpl:
 	mbc5_pop_bank
 	ret
 
+; Relocate the expanded far-text handler out of the fixed
+; LoadMonFrontSprite ROM0 range (ends immediately before $1DD9).
+TextCommand_FAR::
+; Legacy far text: 16-bit pointer and eight-bit destination bank.
+; Preserve the complete caller bank across nested text commands.
+	pop hl
+	mbc5_push_bank
+
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [hli]
+
+	call SetRomBank
+
+	push hl
+	ld l, e
+	ld h, d
+	call TextCommandProcessor
+	pop hl
+
+	mbc5_pop_bank
+	jp NextTextCommand
+
 POPS

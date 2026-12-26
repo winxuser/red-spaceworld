@@ -594,29 +594,6 @@ TextCommand_WAIT_BUTTON::
 	pop hl
 	jp NextTextCommand
 
-TextCommand_FAR::
-; Legacy far text: 16-bit pointer and eight-bit destination bank.
-; Preserve the complete caller bank across nested text commands.
-	pop hl
-	mbc5_push_bank
-
-	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	ld d, a
-	ld a, [hli]
-
-	call SetRomBank
-
-	push hl
-	ld l, e
-	ld h, d
-	call TextCommandProcessor
-	pop hl
-
-	mbc5_pop_bank
-	jp NextTextCommand
-
 TextCommandJumpTable::
 ; entries correspond to TX_* constants (see macros/scripts/text.asm)
 	dw TextCommand_START         ; TX_START
