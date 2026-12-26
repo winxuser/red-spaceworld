@@ -19,5 +19,4 @@
 	     REFLECT,      BIDE,         REST,         SUBSTITUTE,   CUT,          \
 	     FLASH
 	; end
-
-	db BANK(KireihanaPicFront)
+	mon_pic_banks KireihanaPicFront, KireihanaPicBack

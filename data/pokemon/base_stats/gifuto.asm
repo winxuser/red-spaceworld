@@ -18,5 +18,4 @@
 	     BLIZZARD,     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     SWIFT,        REST,         SUBSTITUTE,   FLY
 	; end
-
-	db BANK(GifutoPicFront)
+	mon_pic_banks GifutoPicFront, GifutoPicBack

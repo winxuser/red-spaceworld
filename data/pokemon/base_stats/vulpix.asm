@@ -18,5 +18,4 @@
 	     DIG,          MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     FIRE_BLAST,   SWIFT,        SKULL_BASH,   REST,         SUBSTITUTE
 	; end
-
-	db BANK(VulpixPicFront)
+	mon_pic_banks VulpixPicFront, VulpixPicBack

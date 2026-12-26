@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         SKULL_BASH,   REST,         \
 	     PSYWAVE,      SUBSTITUTE,   SURF
 	; end
-
-	db BANK(PoliwagPicFront)
+	mon_pic_banks PoliwagPicFront, PoliwagPicBack

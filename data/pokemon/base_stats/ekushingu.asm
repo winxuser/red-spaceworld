@@ -19,5 +19,4 @@
 	     BIDE,         SWIFT,        REST,         SUBSTITUTE,   \
 	     FLY
 	; end
-
-	db BANK(EkushinguPicFront)
+	mon_pic_banks EkushinguPicFront, EkushinguPicBack

@@ -21,5 +21,4 @@
 	     SWIFT,        SKULL_BASH,   REST,         THUNDER_WAVE, SUBSTITUTE,   \
 	     SURF,         STRENGTH
 	; end
-
-	db BANK(DragonitePicFront)
+	mon_pic_banks DragonitePicFront, DragonitePicBack

@@ -20,5 +20,4 @@
 	     BIDE,         METRONOME,    SKULL_BASH,   REST,         THUNDER_WAVE, \
 	     PSYWAVE,      TRI_ATTACK,   SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(AbraPicFront)
+	mon_pic_banks AbraPicFront, AbraPicBack

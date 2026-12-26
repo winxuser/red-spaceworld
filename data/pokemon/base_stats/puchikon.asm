@@ -18,5 +18,4 @@
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         FIRE_BLAST,   \
 	     SWIFT,        REST,         SUBSTITUTE
 	; end
-
-	db BANK(PuchikonPicFront)
+	mon_pic_banks PuchikonPicFront, PuchikonPicBack

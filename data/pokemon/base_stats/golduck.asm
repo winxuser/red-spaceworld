@@ -21,5 +21,4 @@
 	     SWIFT,        SKULL_BASH,   REST,         SUBSTITUTE,   SURF,         \
 	     STRENGTH
 	; end
-
-	db BANK(GolduckPicFront)
+	mon_pic_banks GolduckPicFront, GolduckPicBack

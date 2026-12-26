@@ -75,7 +75,7 @@ OakSpeech:
 	ld [wPlayerGender], a ; store player's gender. 00 for boy, 01 for girl
 	call ClearScreen ; clear the screen before resuming normal intro
 	ld de, ProfOakPic
-	lb bc, BANK(ProfOakPic), $00
+	lb bc, LOW(BANK(ProfOakPic)), ($00 | (HIGH(BANK(ProfOakPic)) << 7))
 	call IntroDisplayPicCenteredOrUpperRight
 	call FadeInIntroPic
 	ld hl, OakSpeechText1
@@ -95,12 +95,12 @@ OakSpeech:
 	call GBFadeOutToWhite
 	call GetRedPalID ; HAX
 	ld de, RedPicFront
-	lb bc, BANK(RedPicFront), $00
+	lb bc, LOW(BANK(RedPicFront)), ($00 | (HIGH(BANK(RedPicFront)) << 7))
 	ld a, [wPlayerGender] 	; check gender
 	and a      				; check gender
 	jr z, .NotGreen1
 	ld de, GreenPicFront
-	lb bc, BANK(GreenPicFront), $00
+	lb bc, LOW(BANK(GreenPicFront)), ($00 | (HIGH(BANK(GreenPicFront)) << 7))
 .NotGreen1:
 	call IntroDisplayPicCenteredOrUpperRight
 	call MovePicLeft
@@ -110,7 +110,7 @@ OakSpeech:
 	call GBFadeOutToWhite
 	call GetRivalPalID ; HAX
 	ld de, Rival1Pic
-	lb bc, BANK(Rival1Pic), $00
+	lb bc, LOW(BANK(Rival1Pic)), ($00 | (HIGH(BANK(Rival1Pic)) << 7))
 	call IntroDisplayPicCenteredOrUpperRight
 	call FadeInIntroPic
 	ld hl, IntroduceRivalText
@@ -120,12 +120,12 @@ OakSpeech:
 	call GBFadeOutToWhite
 	call GetRedPalID ; HAX
 	ld de, RedPicFront
-	lb bc, BANK(RedPicFront), $00
+	lb bc, LOW(BANK(RedPicFront)), ($00 | (HIGH(BANK(RedPicFront)) << 7))
 	ld a, [wPlayerGender] ; check gender
 	and a      ; check gender
 	jr z, .NotGreen2
 	ld de, GreenPicFront
-	lb bc, Bank(GreenPicFront), $00
+	lb bc, LOW(BANK(GreenPicFront)), ($00 | (HIGH(BANK(GreenPicFront)) << 7))
 .NotGreen2:
 	call IntroDisplayPicCenteredOrUpperRight
 	call GBFadeInFromWhite
@@ -155,12 +155,12 @@ OakSpeech:
 	ld hl, vSprites
 	call CopyVideoData
 	ld de,ShrinkPic1
-	lb bc, BANK(ShrinkPic1), $00
+	lb bc, LOW(BANK(ShrinkPic1)), ($00 | (HIGH(BANK(ShrinkPic1)) << 7))
 	call IntroDisplayPicCenteredOrUpperRight
 	ld c, 4
 	rst _DelayFrames
 	ld de, ShrinkPic2
-	lb bc, BANK(ShrinkPic2), $00
+	lb bc, LOW(BANK(ShrinkPic2)), ($00 | (HIGH(BANK(ShrinkPic2)) << 7))
 	call IntroDisplayPicCenteredOrUpperRight
 	call ResetPlayerSpriteData
 	ldh a, [hLoadedROMBank]
@@ -256,12 +256,16 @@ MovePicLeft:
 DisplayPicCenteredOrUpperRight:
 	call GetPredefRegisters
 IntroDisplayPicCenteredOrUpperRight:
-; b = bank
-; de = address of compressed pic
-; c: 0 = centred, non-zero = upper-right
+; B = low bank, C bit 7 = bank bit 8
+; DE = address of compressed pic
+; C bits 0-6: 0 = centred, non-zero = upper-right
 	push bc
-	ld a, b
-	call UncompressSpriteFromDE
+	ld a, c
+	rlca
+	and 1
+	ld c, b
+	ld b, a
+	call UncompressSpriteFromDE9
 	ld hl, sSpriteBuffer1
 	ld de, sSpriteBuffer0
 	ld bc, 2 * SPRITEBUFFERSIZE
@@ -270,7 +274,7 @@ IntroDisplayPicCenteredOrUpperRight:
 	call InterlaceMergeSpriteBuffers
 	pop bc
 	ld a, c
-	and a
+	and $7f ; ignore bank bit 8 when choosing placement
 	hlcoord 15, 1
 	jr nz, .next
 	hlcoord 6, 4

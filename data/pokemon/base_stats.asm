@@ -1,3 +1,12 @@
+; Each picture has an independent MBC5 bank. Store both low bytes and
+; pack the two ninth bits into a third byte (front bit 0, back bit 1).
+MACRO mon_pic_banks
+	ASSERT BANK(\1) < $200, "Front picture bank out of range"
+	ASSERT BANK(\2) < $200, "Back picture bank out of range"
+	db LOW(BANK(\1)), LOW(BANK(\2))
+	db HIGH(BANK(\1)) | (HIGH(BANK(\2)) << 1)
+ENDM
+
 BaseStats::
 	table_width BASE_DATA_SIZE
 INCLUDE "data/pokemon/base_stats/bulbasaur.asm"

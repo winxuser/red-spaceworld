@@ -19,5 +19,4 @@
 	     BIDE,         SELFDESTRUCT, SKULL_BASH,   REST,         EXPLOSION,    \
 	     ROCK_SLIDE,   SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(OnixPicFront)
+	mon_pic_banks OnixPicFront, OnixPicBack

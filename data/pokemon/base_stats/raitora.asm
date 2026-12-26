@@ -19,5 +19,4 @@
 	     BIDE,         SWIFT,        REST,         THUNDER_WAVE, SUBSTITUTE,   \
 	     STRENGTH,     FLASH
 	; end
-
-	db BANK(RaitoraPicFront)
+	mon_pic_banks RaitoraPicFront, RaitoraPicBack

@@ -18,5 +18,4 @@
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     SWIFT,        SKY_ATTACK,   REST,         SUBSTITUTE,   FLY
 	; end
-
-	db BANK(BoboPicFront)
+	mon_pic_banks BoboPicFront, BoboPicBack

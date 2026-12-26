@@ -23,5 +23,4 @@
 	     PSYWAVE,      TRI_ATTACK,   SUBSTITUTE,   SURF,         STRENGTH,     \
 	     FLASH
 	; end
-
-	db BANK(SlowbroPicFront)
+	mon_pic_banks SlowbroPicFront, SlowbroPicBack

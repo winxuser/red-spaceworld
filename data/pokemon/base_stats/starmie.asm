@@ -21,5 +21,4 @@
 	     THUNDER_WAVE, PSYWAVE,      TRI_ATTACK,   SUBSTITUTE,   SURF,         \
 	     FLASH
 	; end
-
-	db BANK(StarmiePicFront)
+	mon_pic_banks StarmiePicFront, StarmiePicBack

@@ -20,5 +20,4 @@
 	     SWIFT,        SKULL_BASH,   REST,         THUNDER_WAVE, PSYWAVE,      \
 	     TRI_ATTACK,   SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(Porigon2PicFront)
+	mon_pic_banks Porigon2PicFront, Porigon2PicBack

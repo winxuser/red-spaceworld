@@ -18,5 +18,4 @@
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        \
 	     SKULL_BASH,   REST,         SUBSTITUTE,   CUT
 	; end
-
-	db BANK(ScytherPicFront)
+	mon_pic_banks ScytherPicFront, ScytherPicBack

@@ -18,5 +18,4 @@
 	     SOLARBEAM,    MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     REST,         SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(HanekoPicFront)
+	mon_pic_banks HanekoPicFront, HanekoPicBack

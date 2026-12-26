@@ -20,5 +20,4 @@
 	     DIG,          MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        \
 	     SKULL_BASH,   REST,         SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(PsyduckPicFront)
+	mon_pic_banks PsyduckPicFront, PsyduckPicBack

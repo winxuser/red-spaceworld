@@ -22,5 +22,4 @@
 	     FIRE_BLAST,   SKULL_BASH,   REST,         ROCK_SLIDE,   SUBSTITUTE,   \
 	     SURF,         STRENGTH
 	; end
-
-	db BANK(NidoqueenPicFront)
+	mon_pic_banks NidoqueenPicFront, NidoqueenPicBack

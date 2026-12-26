@@ -27,5 +27,4 @@
 	     CUT,          FLY,          SURF,         STRENGTH,     FLASH,        \
 	     UNUSED
 	; end
-
-	db BANK(MewPicFront)
+	mon_pic_banks MewPicFront, MewPicBack

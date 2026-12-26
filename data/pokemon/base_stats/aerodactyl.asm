@@ -19,5 +19,4 @@
 	     REFLECT,      BIDE,         FIRE_BLAST,   SWIFT,        SKY_ATTACK,   \
 	     REST,         SUBSTITUTE,   FLY
 	; end
-
-	db BANK(AerodactylPicFront)
+	mon_pic_banks AerodactylPicFront, AerodactylPicBack

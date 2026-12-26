@@ -21,5 +21,4 @@
 	     REFLECT,      BIDE,         SKULL_BASH,   REST,         SUBSTITUTE,   \
 	     SURF,         STRENGTH
 	; end
-
-	db BANK(BlastoisePicFront)
+	mon_pic_banks BlastoisePicFront, BlastoisePicBack

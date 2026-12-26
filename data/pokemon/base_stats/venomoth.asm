@@ -19,5 +19,4 @@
 	     TELEPORT,     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     SWIFT,        REST,         PSYWAVE,      SUBSTITUTE
 	; end
-
-	db BANK(VenomothPicFront)
+	mon_pic_banks VenomothPicFront, VenomothPicBack

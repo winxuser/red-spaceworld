@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        REST,         \
 	     THUNDER_WAVE, PSYWAVE,      SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(ErebebiPicFront)
+	mon_pic_banks ErebebiPicFront, ErebebiPicBack

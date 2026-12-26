@@ -21,5 +21,4 @@
 	     SKULL_BASH,   REST,         PSYWAVE,      SUBSTITUTE,   SURF,         \
 	     STRENGTH
 	; end
-
-	db BANK(LaprasPicFront)
+	mon_pic_banks LaprasPicFront, LaprasPicBack

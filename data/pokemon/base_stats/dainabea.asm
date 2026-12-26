@@ -21,5 +21,4 @@ db DEX_DAINABEA ; pokedex id
 	     FIRE_BLAST,   SWIFT,        SKULL_BASH,   REST,         SUBSTITUTE,   \
 	     CUT,          STRENGTH
 	; end
-
-	db BANK(DainabeaPicFront)
+	mon_pic_banks DainabeaPicFront, DainabeaPicBack

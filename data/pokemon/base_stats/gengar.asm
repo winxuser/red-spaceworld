@@ -21,5 +21,4 @@
 	     SKULL_BASH,   DREAM_EATER,  REST,         PSYWAVE,      EXPLOSION,    \
 	     SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(GengarPicFront)
+	mon_pic_banks GengarPicFront, GengarPicBack

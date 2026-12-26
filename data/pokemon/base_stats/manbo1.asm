@@ -19,5 +19,4 @@ db DEX_MANBO1 ; pokedex id
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     SWIFT,        REST,         SUBSTITUTE,   SURF
 	; end
-
-	db BANK(Manbo1PicFront)
+	mon_pic_banks Manbo1PicFront, Manbo1PicBack

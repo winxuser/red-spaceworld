@@ -18,5 +18,4 @@
 	     THUNDER,      MIMIC,        DOUBLE_TEAM,  BIDE,         SELFDESTRUCT, \
 	     FIRE_BLAST,   REST,         EXPLOSION,    SUBSTITUTE
 	; end
-
-	db BANK(GrimerPicFront)
+	mon_pic_banks GrimerPicFront, GrimerPicBack

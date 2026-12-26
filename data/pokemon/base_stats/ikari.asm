@@ -20,5 +20,4 @@
 	     BIDE,         SWIFT,        REST,         SUBSTITUTE,   \
 	     SURF
 	; end
-
-	db BANK(IkariPicFront)
+	mon_pic_banks IkariPicFront, IkariPicBack

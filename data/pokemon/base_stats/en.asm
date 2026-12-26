@@ -18,5 +18,4 @@
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     FIRE_BLAST,   SWIFT,        REST,         SUBSTITUTE
 	; end
-
-	db BANK(EnPicFront)
+	mon_pic_banks EnPicFront, EnPicBack

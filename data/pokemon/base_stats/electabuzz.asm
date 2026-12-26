@@ -21,5 +21,4 @@
 	     SWIFT,        SKULL_BASH,   REST,         THUNDER_WAVE, PSYWAVE,      \
 	     SUBSTITUTE,   STRENGTH,     FLASH
 	; end
-
-	db BANK(ElectabuzzPicFront)
+	mon_pic_banks ElectabuzzPicFront, ElectabuzzPicBack

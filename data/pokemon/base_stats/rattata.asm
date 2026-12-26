@@ -19,5 +19,4 @@
 	     DIG,          MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        \
 	     SKULL_BASH,   REST,         SUBSTITUTE
 	; end
-
-	db BANK(RattataPicFront)
+	mon_pic_banks RattataPicFront, RattataPicBack

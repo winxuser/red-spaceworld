@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         SKULL_BASH,   \
 	     REST,         SUBSTITUTE,   CUT,          SURF
 	; end
-
-	db BANK(TentacoolPicFront)
+	mon_pic_banks TentacoolPicFront, TentacoolPicBack

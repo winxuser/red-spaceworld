@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  REFLECT,      BIDE,         REST,         SUBSTITUTE,   \
 	     CUT
 	; end
-
-	db BANK(VictreebelPicFront)
+	mon_pic_banks VictreebelPicFront, VictreebelPicBack

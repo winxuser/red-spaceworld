@@ -18,5 +18,4 @@ db DEX_HERUGA ; pokedex id
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         FIRE_BLAST,   \
 	     SWIFT,        REST,         SUBSTITUTE
 	; end
-
-	db BANK(HerugaPicFront)
+	mon_pic_banks HerugaPicFront, HerugaPicBack

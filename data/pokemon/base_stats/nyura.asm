@@ -19,5 +19,4 @@ db DEX_NYURA ; pokedex id
 	     BIDE,         SWIFT,        REST,         SUBSTITUTE,   CUT,          \
 	     SURF
 	; end
-
-	db BANK(NyuraPicFront)
+	mon_pic_banks NyuraPicFront, NyuraPicBack

@@ -21,5 +21,4 @@
 	     REST,         THUNDER_WAVE, PSYWAVE,      TRI_ATTACK,   SUBSTITUTE,   \
 	     FLASH
 	; end
-
-	db BANK(AlakazamPicFront)
+	mon_pic_banks AlakazamPicFront, AlakazamPicBack

@@ -18,5 +18,4 @@ db DEX_PUKU ; pokedex id
 	     WATER_GUN,    ICE_BEAM,     BLIZZARD,     RAGE,         MIMIC,        \
 	     DOUBLE_TEAM,  BIDE,         REST,         SUBSTITUTE,   SURF
 	; end
-
-	db BANK(PukuPicFront)
+	mon_pic_banks PukuPicFront, PukuPicBack

@@ -19,5 +19,4 @@ db DEX_KIRINRIKI ; pokedex id
 	     REFLECT,      BIDE,         REST,         DREAM_EATER,  SUBSTITUTE,   \
 	     STRENGTH
 	; end
-
-	db BANK(KirinrikiPicFront)
+	mon_pic_banks KirinrikiPicFront, KirinrikiPicBack

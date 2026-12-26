@@ -20,5 +20,4 @@
 	     BIDE,         METRONOME,    FIRE_BLAST,   SKULL_BASH,   REST,         \
 	     ROCK_SLIDE,   SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(MachokePicFront)
+	mon_pic_banks MachokePicFront, MachokePicBack

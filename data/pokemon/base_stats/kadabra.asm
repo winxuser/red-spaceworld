@@ -20,5 +20,4 @@
 	     REFLECT,      BIDE,         METRONOME,    SKULL_BASH,   REST,         \
 	     THUNDER_WAVE, PSYWAVE,      TRI_ATTACK,   SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(KadabraPicFront)
+	mon_pic_banks KadabraPicFront, KadabraPicBack

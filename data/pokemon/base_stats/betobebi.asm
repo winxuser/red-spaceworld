@@ -17,5 +17,4 @@
 	tmhm TOXIC,        BODY_SLAM,    RAGE,         MEGA_DRAIN,   MIMIC,        \
 	     DOUBLE_TEAM,  BIDE,         REST,         SUBSTITUTE
 	; end
-
-	db BANK(BetobebiPicFront)
+	mon_pic_banks BetobebiPicFront, BetobebiPicBack

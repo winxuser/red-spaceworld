@@ -18,5 +18,4 @@
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         DREAM_EATER,  \
 	     REST,         PSYWAVE,      SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(KyonpanPicFront)
+	mon_pic_banks KyonpanPicFront, KyonpanPicBack

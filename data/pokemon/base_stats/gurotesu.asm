@@ -20,5 +20,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        \
 	     REST,         SUBSTITUTE,   SURF
 	; end
-
-	db BANK(GurotesuPicFront)
+	mon_pic_banks GurotesuPicFront, GurotesuPicBack

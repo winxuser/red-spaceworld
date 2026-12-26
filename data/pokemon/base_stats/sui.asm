@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         SWIFT,        \
 	     REST,         SUBSTITUTE,   SURF
 	; end
-
-	db BANK(SuiPicFront)
+	mon_pic_banks SuiPicFront, SuiPicBack

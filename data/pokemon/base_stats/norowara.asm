@@ -18,5 +18,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         DREAM_EATER,  REST,         \
 	     PSYWAVE,      SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(NorowaraPicFront)
+	mon_pic_banks NorowaraPicFront, NorowaraPicBack

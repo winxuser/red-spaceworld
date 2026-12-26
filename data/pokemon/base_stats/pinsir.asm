@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  BIDE,         REST,         SUBSTITUTE,   CUT,          \
 	     STRENGTH
 	; end
-
-	db BANK(PinsirPicFront)
+	mon_pic_banks PinsirPicFront, PinsirPicBack

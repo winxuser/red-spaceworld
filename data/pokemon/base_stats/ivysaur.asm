@@ -18,5 +18,4 @@
 	     RAGE,         MEGA_DRAIN,   SOLARBEAM,    MIMIC,        DOUBLE_TEAM,  \
 	     REFLECT,      BIDE,         REST,         SUBSTITUTE,   CUT
 	; end
-
-	db BANK(IvysaurPicFront)
+	mon_pic_banks IvysaurPicFront, IvysaurPicBack

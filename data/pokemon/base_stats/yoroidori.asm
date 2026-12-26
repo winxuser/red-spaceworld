@@ -18,5 +18,4 @@ db DEX_YOROIDORI ; pokedex id
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        REST,         \
 	     SUBSTITUTE,   FLY
 	; end
-
-	db BANK(YoroidoriPicFront)
+	mon_pic_banks YoroidoriPicFront, YoroidoriPicBack

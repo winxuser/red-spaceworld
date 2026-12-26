@@ -20,5 +20,4 @@
 	     SWIFT,        SKULL_BASH,   REST,         ROCK_SLIDE,   SUBSTITUTE,   \
 	     CUT,          STRENGTH
 	; end
-
-	db BANK(SandslashPicFront)
+	mon_pic_banks SandslashPicFront, SandslashPicBack

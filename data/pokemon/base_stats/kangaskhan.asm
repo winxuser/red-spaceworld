@@ -21,5 +21,4 @@
 	     DOUBLE_TEAM,  BIDE,         FIRE_BLAST,   SKULL_BASH,   REST,         \
 	     ROCK_SLIDE,   SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(KangaskhanPicFront)
+	mon_pic_banks KangaskhanPicFront, KangaskhanPicBack

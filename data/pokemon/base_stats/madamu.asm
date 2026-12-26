@@ -18,5 +18,4 @@
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        \
 	     REST,         SUBSTITUTE,   CUT,          FLY
 	; end
-
-	db BANK(MadamuPicFront)
+	mon_pic_banks MadamuPicFront, MadamuPicBack

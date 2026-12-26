@@ -18,5 +18,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         SELFDESTRUCT, FIRE_BLAST,   \
 	     REST,         EXPLOSION,    SUBSTITUTE
 	; end
-
-	db BANK(WeezingPicFront)
+	mon_pic_banks WeezingPicFront, WeezingPicBack

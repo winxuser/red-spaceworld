@@ -20,5 +20,4 @@
 	     DOUBLE_TEAM,  BIDE,         METRONOME,    SELFDESTRUCT, FIRE_BLAST,   \
 	     REST,         EXPLOSION,    ROCK_SLIDE,   SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(GolemPicFront)
+	mon_pic_banks GolemPicFront, GolemPicBack

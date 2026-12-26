@@ -20,5 +20,4 @@
 	     REFLECT,      BIDE,         FIRE_BLAST,   SWIFT,        SKULL_BASH,   \
 	     REST,         THUNDER_WAVE, SUBSTITUTE,   SURF
 	; end
-
-	db BANK(DragonairPicFront)
+	mon_pic_banks DragonairPicFront, DragonairPicBack

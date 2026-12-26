@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        REST,         \
 	     SUBSTITUTE,   SURF
 	; end
-
-	db BANK(TeppouoPicFront)
+	mon_pic_banks TeppouoPicFront, TeppouoPicBack

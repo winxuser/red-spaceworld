@@ -18,5 +18,4 @@
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        \
 	     REST,         SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(UrufumanPicFront)
+	mon_pic_banks UrufumanPicFront, UrufumanPicBack

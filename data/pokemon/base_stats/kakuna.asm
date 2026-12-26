@@ -16,5 +16,4 @@
 	; tm/hm learnset
 	tmhm
 	; end
-
-	db BANK(KakunaPicFront)
+	mon_pic_banks KakunaPicFront, KakunaPicBack

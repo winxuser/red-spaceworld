@@ -1,25 +1,16 @@
 SpaceworldTrainerCard_LoadPlayerPic::
-    ; Select the player's portrait.
-    ld de, RedPicFront
-    ld a, BANK(RedPicFront)
-
-    ; Check player gender.
-    push af
+    ; Select the player's portrait and its full ROM bank.
     ld a, [wPlayerGender]
     and a
-    jr z, .male
-
-    pop af
-    ld de, GreenPicFront
-    ld a, BANK(GreenPicFront)
+    jr nz, .female
+    ld de, RedPicFront
+    ld bc, BANK(RedPicFront)
     jr .decompress
-
-.male
-    pop af
-
+.female
+    ld de, GreenPicFront
+    ld bc, BANK(GreenPicFront)
 .decompress
-    ; Decompress the 7x7 trainer picture.
-    call UncompressSpriteFromDE
+    call UncompressSpriteFromDE9
 
     ; Copy the decompressed sprite buffer.
     ld hl, sSpriteBuffer1

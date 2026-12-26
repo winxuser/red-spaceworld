@@ -18,5 +18,4 @@
 	     RAGE,         EARTHQUAKE,   FISSURE,      DIG,          MIMIC,        \
 	     DOUBLE_TEAM,  BIDE,         REST,         ROCK_SLIDE,   SUBSTITUTE
 	; end
-
-	db BANK(DugtrioPicFront)
+	mon_pic_banks DugtrioPicFront, DugtrioPicBack

@@ -20,5 +20,4 @@
 	     PSYCHIC_M,    MIMIC,        DOUBLE_TEAM,  BIDE,         METRONOME,    \
 	     REST,         PSYWAVE,      SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(NyorotonoPicFront)
+	mon_pic_banks NyorotonoPicFront, NyorotonoPicBack

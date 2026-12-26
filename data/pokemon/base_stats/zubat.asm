@@ -18,5 +18,4 @@
 	     RAGE,         MEGA_DRAIN,   MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     SWIFT,        REST,         SUBSTITUTE
 	; end
-
-	db BANK(ZubatPicFront)
+	mon_pic_banks ZubatPicFront, ZubatPicBack

@@ -20,5 +20,4 @@
 	     REFLECT,      BIDE,         FIRE_BLAST,   SKULL_BASH,   REST,         \
 	     SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(GyaradosPicFront)
+	mon_pic_banks GyaradosPicFront, GyaradosPicBack

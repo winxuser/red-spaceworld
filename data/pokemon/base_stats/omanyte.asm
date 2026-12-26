@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  REFLECT,      BIDE,         REST,         SUBSTITUTE,   \
 	     SURF
 	; end
-
-	db BANK(OmanytePicFront)
+	mon_pic_banks OmanytePicFront, OmanytePicBack

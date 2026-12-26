@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         SWIFT,        \
 	     SKULL_BASH,   REST,         SUBSTITUTE,   SURF
 	; end
-
-	db BANK(VaporeonPicFront)
+	mon_pic_banks VaporeonPicFront, VaporeonPicBack

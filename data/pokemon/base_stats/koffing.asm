@@ -18,5 +18,4 @@
 	     DOUBLE_TEAM,  BIDE,         SELFDESTRUCT, FIRE_BLAST,   REST,         \
 	     EXPLOSION,    SUBSTITUTE
 	; end
-
-	db BANK(KoffingPicFront)
+	mon_pic_banks KoffingPicFront, KoffingPicBack

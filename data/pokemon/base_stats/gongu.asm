@@ -18,5 +18,4 @@
 	     COUNTER,      SEISMIC_TOSS, RAGE,         MIMIC,        DOUBLE_TEAM,  \
 	     BIDE,         SWIFT,        REST,         SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(GonguPicFront)
+	mon_pic_banks GonguPicFront, GonguPicBack

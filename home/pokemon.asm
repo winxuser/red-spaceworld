@@ -413,9 +413,11 @@ GetwMoves::
 ; [wCurSpecies] = pokemon ID
 GetMonHeader::
 	mbc5_push_bank
-	ASSERT BANK(BaseStats) < $100, "Legacy graphics lookup requires a low bank"
-	ld a, BANK(BaseStats)
-	call SetRomBank
+	push bc
+	ld bc, BANK(BaseStats)
+	ld a, c
+	call SetRomBank9
+	pop bc
 	push bc
 	push de
 	push hl

@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        SKULL_BASH,   \
 	     REST,         SUBSTITUTE
 	; end
-
-	db BANK(MeowthPicFront)
+	mon_pic_banks MeowthPicFront, MeowthPicBack

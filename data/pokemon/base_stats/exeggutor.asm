@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  REFLECT,      BIDE,         SELFDESTRUCT, EGG_BOMB,     \
 	     REST,         PSYWAVE,      EXPLOSION,    SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(ExeggutorPicFront)
+	mon_pic_banks ExeggutorPicFront, ExeggutorPicBack

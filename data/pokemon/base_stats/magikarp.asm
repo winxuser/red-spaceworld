@@ -16,5 +16,4 @@
 	; tm/hm learnset
 	tmhm
 	; end
-
-	db BANK(MagikarpPicFront)
+	mon_pic_banks MagikarpPicFront, MagikarpPicBack

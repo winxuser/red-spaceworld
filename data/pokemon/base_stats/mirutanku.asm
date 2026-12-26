@@ -19,5 +19,4 @@
 	     THUNDERBOLT,  THUNDER,      EARTHQUAKE,   MIMIC,        DOUBLE_TEAM,  \
 	     BIDE,         REST,         SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(MirutankuPicFront)
+	mon_pic_banks MirutankuPicFront, MirutankuPicBack

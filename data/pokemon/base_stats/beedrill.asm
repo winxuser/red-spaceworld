@@ -19,5 +19,4 @@
 	     BIDE,         SWIFT,        SKULL_BASH,   REST,         SUBSTITUTE,   \
 	     CUT
 	; end
-
-	db BANK(BeedrillPicFront)
+	mon_pic_banks BeedrillPicFront, BeedrillPicBack

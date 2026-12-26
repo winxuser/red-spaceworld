@@ -19,5 +19,4 @@
 	     REFLECT,      BIDE,         METRONOME,    REST,         PSYWAVE,      \
 	     SUBSTITUTE
 	; end
-
-	db BANK(RippuPicFront)
+	mon_pic_banks RippuPicFront, RippuPicBack

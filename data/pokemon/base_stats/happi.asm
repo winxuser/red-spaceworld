@@ -21,5 +21,4 @@ db DEX_HAPPI ; pokedex id
 	     SOFTBOILED,   REST,         THUNDER_WAVE, PSYWAVE,      SUBSTITUTE,   \
 	     FLASH
 	; end
-
-	db BANK(HappiPicFront)
+	mon_pic_banks HappiPicFront, HappiPicBack

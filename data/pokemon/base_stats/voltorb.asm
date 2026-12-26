@@ -19,5 +19,4 @@
 	     SELFDESTRUCT, SWIFT,        REST,         THUNDER_WAVE, EXPLOSION,    \
 	     SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(VoltorbPicFront)
+	mon_pic_banks VoltorbPicFront, VoltorbPicBack

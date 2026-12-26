@@ -18,5 +18,4 @@ db DEX_SHIZASU ; pokedex id
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         SWIFT,        \
 	     REST,         SUBSTITUTE,   CUT
 	; end
-
-	db BANK(ShizasuPicFront)
+	mon_pic_banks ShizasuPicFront, ShizasuPicBack

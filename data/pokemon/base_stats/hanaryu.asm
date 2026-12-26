@@ -19,5 +19,4 @@ db DEX_HANARYU ; pokedex id
 	     REFLECT,      BIDE,         REST,         SUBSTITUTE,   CUT,          \
 	     FLASH
 	; end
-
-	db BANK(HanaryuPicFront)
+	mon_pic_banks HanaryuPicFront, HanaryuPicBack

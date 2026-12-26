@@ -21,5 +21,4 @@
 	     BIDE,         METRONOME,    SKULL_BASH,   REST,         PSYWAVE,      \
 	     SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(PoliwrathPicFront)
+	mon_pic_banks PoliwrathPicFront, PoliwrathPicBack

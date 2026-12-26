@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        REST,         \
 	     SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(BerurunPicFront)
+	mon_pic_banks BerurunPicFront, BerurunPicBack

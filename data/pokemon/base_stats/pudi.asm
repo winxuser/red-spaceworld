@@ -18,5 +18,4 @@
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         FIRE_BLAST,   \
 	     SWIFT,        REST,         SUBSTITUTE
 	; end
-
-	db BANK(PudiPicFront)
+	mon_pic_banks PudiPicFront, PudiPicBack

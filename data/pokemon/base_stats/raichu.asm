@@ -20,5 +20,4 @@
 	     REFLECT,      BIDE,         SWIFT,        SKULL_BASH,   REST,         \
 	     THUNDER_WAVE, SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(RaichuPicFront)
+	mon_pic_banks RaichuPicFront, RaichuPicBack

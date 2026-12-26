@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         SKULL_BASH,   \
 	     REST,         SUBSTITUTE,   CUT
 	; end
-
-	db BANK(ParasectPicFront)
+	mon_pic_banks ParasectPicFront, ParasectPicBack

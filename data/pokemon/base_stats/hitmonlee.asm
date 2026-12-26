@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         METRONOME,    SWIFT,        \
 	     SKULL_BASH,   REST,         SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(HitmonleePicFront)
+	mon_pic_banks HitmonleePicFront, HitmonleePicBack

@@ -21,5 +21,4 @@
 	     BIDE,         FIRE_BLAST,   REST,         PSYWAVE,      TRI_ATTACK,   \
 	     SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(YadokinguPicFront)
+	mon_pic_banks YadokinguPicFront, YadokinguPicBack

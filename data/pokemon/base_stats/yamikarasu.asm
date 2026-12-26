@@ -18,5 +18,4 @@
 	     DOUBLE_TEAM,  BIDE,         SWIFT,        DREAM_EATER,  REST,         \
 	     SUBSTITUTE,   FLY
 	; end
-
-	db BANK(YamikarasuPicFront)
+	mon_pic_banks YamikarasuPicFront, YamikarasuPicBack

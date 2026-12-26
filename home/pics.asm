@@ -1,31 +1,48 @@
-; uncompresses the front or back sprite of the specified mon
-; assumes the corresponding mon header is already loaded
-; hl contains offset to sprite pointer ($b for front or $d for back)
+; Decompress the front or back picture from the loaded mon header.
+; HL is the offset of the desired picture pointer in wMonHeader.
 UncompressMonSprite::
 	ld bc, wMonHeader
 	add hl, bc
 	ld a, [hli]
-	ld [wSpriteInputPtr], a    ; fetch sprite input pointer
+	ld [wSpriteInputPtr], a
 	ld a, [hl]
-	ld [wSpriteInputPtr+1], a
+	ld [wSpriteInputPtr + 1], a
 
-	; HAX: code from Danny-E33's hack
-	; Each pokemon's picture bank is defined with an unused byte in its stats.
-	ld a, [wCurPartySpecies] ; get Pokémon ID
-	ld b, BANK(FossilKabutopsPic)
+	; Fossils and ghosts have synthetic headers; use their actual banks.
+	ld a, [wMonHIndex]
 	cp FOSSIL_KABUTOPS
-	jr z, .RecallBank
+	jr z, .kabutops
 	cp FOSSIL_AERODACTYL
-	jr z, .RecallBank
+	jr z, .aerodactyl
 	cp MON_GHOST
-	jr z, .RecallBank
+	jr z, .ghost
 
-	ld a, [wMonHPicBank] ; Get bank from base stats
-	jr .GotBank
-.RecallBank
-	ld a, b
-.GotBank
-	jp UncompressSpriteData
+	ld a, l
+	cp LOW(wMonHBackSprite + 1)
+	jr z, .back
+	ld a, [wMonHPicBank]
+	ld c, a
+	ld a, [wMonHPicBankHighBits]
+	and 1
+	ld b, a
+	jp UncompressSpriteData9
+.back
+	ld a, [wMonHBackPicBank]
+	ld c, a
+	ld a, [wMonHPicBankHighBits]
+	srl a
+	and 1
+	ld b, a
+	jp UncompressSpriteData9
+.kabutops
+	ld bc, BANK(FossilKabutopsPic)
+	jp UncompressSpriteData9
+.aerodactyl
+	ld bc, BANK(FossilAerodactylPic)
+	jp UncompressSpriteData9
+.ghost
+	ld bc, BANK(GhostPic)
+	jp UncompressSpriteData9
 
 SECTION "LoadMonFrontSprite", ROM0
 

@@ -19,5 +19,4 @@
 	     METRONOME,    REST,         THUNDER_WAVE, PSYWAVE,      SUBSTITUTE,   \
 	     FLASH
 	; end
-
-	db BANK(TogepiPicFront)
+	mon_pic_banks TogepiPicFront, TogepiPicBack

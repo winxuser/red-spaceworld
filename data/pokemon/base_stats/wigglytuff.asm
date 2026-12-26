@@ -22,5 +22,4 @@
 	     SKULL_BASH,   REST,         THUNDER_WAVE, PSYWAVE,      TRI_ATTACK,   \
 	     SUBSTITUTE,   STRENGTH,     FLASH
 	; end
-
-	db BANK(WigglytuffPicFront)
+	mon_pic_banks WigglytuffPicFront, WigglytuffPicBack

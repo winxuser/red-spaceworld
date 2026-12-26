@@ -19,5 +19,4 @@
 	     REFLECT,      BIDE,         REST,         SUBSTITUTE,   CUT,          \
 	     FLASH
 	; end
-
-	db BANK(HanamoguraPicFront)
+	mon_pic_banks HanamoguraPicFront, HanamoguraPicBack

@@ -18,5 +18,4 @@
 	     THUNDER,      RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     SWIFT,        REST,         THUNDER_WAVE, SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(KotoraPicFront)
+	mon_pic_banks KotoraPicFront, KotoraPicBack

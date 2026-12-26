@@ -18,5 +18,4 @@ db DEX_PICHU ; pokedex id
 	     THUNDER,      RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     FLASH,        REST,         THUNDER_WAVE, SUBSTITUTE
 	; end
-
-	db BANK(PichuPicFront)
+	mon_pic_banks PichuPicFront, PichuPicBack

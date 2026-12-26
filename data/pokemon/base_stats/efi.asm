@@ -19,5 +19,4 @@
 	     BIDE,         SWIFT,        REST,         PSYWAVE,      SUBSTITUTE,   \
 	     FLASH
 	; end
-
-	db BANK(EfiPicFront)
+	mon_pic_banks EfiPicFront, EfiPicBack

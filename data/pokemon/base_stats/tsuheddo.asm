@@ -18,5 +18,4 @@
 	     RAGE,         MEGA_DRAIN,   MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     REST,         SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(TsuheddoPicFront)
+	mon_pic_banks TsuheddoPicFront, TsuheddoPicBack

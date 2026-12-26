@@ -21,5 +21,4 @@ db DEX_AKUERIA ; pokedex id
 	     REFLECT,      BIDE,         SKULL_BASH,   REST,         SUBSTITUTE,   \
 	     SURF,         STRENGTH
 	; end
-
-	db BANK(AkueriaPicFront)
+	mon_pic_banks AkueriaPicFront, AkueriaPicBack

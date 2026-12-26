@@ -16,5 +16,4 @@
 	; tm/hm learnset
 	tmhm
 	; end
-
-	db BANK(MetapodPicFront)
+	mon_pic_banks MetapodPicFront, MetapodPicBack

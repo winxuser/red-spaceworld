@@ -19,5 +19,4 @@
 	     THUNDERBOLT,  THUNDER,      DIG,          MIMIC,        DOUBLE_TEAM,  \
 	     BIDE,         SWIFT,        SKULL_BASH,   REST,         SUBSTITUTE
 	; end
-
-	db BANK(RaticatePicFront)
+	mon_pic_banks RaticatePicFront, RaticatePicBack

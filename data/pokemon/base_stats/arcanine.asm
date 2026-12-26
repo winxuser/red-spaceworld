@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  REFLECT,      BIDE,         FIRE_BLAST,   SWIFT,        \
 	     SKULL_BASH,   REST,         SUBSTITUTE
 	; end
-
-	db BANK(ArcaninePicFront)
+	mon_pic_banks ArcaninePicFront, ArcaninePicBack

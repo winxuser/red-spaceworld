@@ -17,5 +17,4 @@ db DEX_HANEI ; pokedex id
 	     DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     REST,         SUBSTITUTE
 	; end
-
-	db BANK(HaneiPicFront)
+	mon_pic_banks HaneiPicFront, HaneiPicBack

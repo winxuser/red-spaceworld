@@ -19,5 +19,4 @@
 	     BIDE,         SWIFT,        REST,         THUNDER_WAVE, SUBSTITUTE,   \
 	     FLASH
 	; end
-
-	db BANK(MagnemitePicFront)
+	mon_pic_banks MagnemitePicFront, MagnemitePicBack

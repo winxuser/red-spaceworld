@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  REFLECT,      BIDE,         SWIFT,        SKY_ATTACK,   \
 	     REST,         THUNDER_WAVE, SUBSTITUTE,   FLY,          FLASH
 	; end
-
-	db BANK(ZapdosPicFront)
+	mon_pic_banks ZapdosPicFront, ZapdosPicBack

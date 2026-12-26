@@ -20,5 +20,4 @@ db DEX_AKUA ; pokedex id
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         SKULL_BASH,   \
 	     REST,         SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(AkuaPicFront)
+	mon_pic_banks AkuaPicFront, AkuaPicBack

@@ -16,5 +16,4 @@
 	; tm/hm learnset
 	tmhm
 	; end
-
-	db BANK(PeintaPicFront)
+	mon_pic_banks PeintaPicFront, PeintaPicBack

@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         FIRE_BLAST,   SWIFT,        \
 	     REST,         SUBSTITUTE,   SURF
 	; end
-
-	db BANK(BomushikaPicFront)
+	mon_pic_banks BomushikaPicFront, BomushikaPicBack

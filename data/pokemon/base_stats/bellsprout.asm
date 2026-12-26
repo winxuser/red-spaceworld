@@ -18,5 +18,4 @@
 	     MEGA_DRAIN,   SOLARBEAM,    MIMIC,        DOUBLE_TEAM,  REFLECT,      \
 	     BIDE,         REST,         SUBSTITUTE,   CUT
 	; end
-
-	db BANK(BellsproutPicFront)
+	mon_pic_banks BellsproutPicFront, BellsproutPicBack

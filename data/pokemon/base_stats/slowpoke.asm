@@ -21,5 +21,4 @@
 	     SWIFT,        SKULL_BASH,   REST,         THUNDER_WAVE, PSYWAVE,      \
 	     TRI_ATTACK,   SUBSTITUTE,   SURF,         STRENGTH,     FLASH
 	; end
-
-	db BANK(SlowpokePicFront)
+	mon_pic_banks SlowpokePicFront, SlowpokePicBack

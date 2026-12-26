@@ -18,5 +18,4 @@ db DEX_SANI ; pokedex id
 	     MEGA_DRAIN,   SOLARBEAM,    MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     REST,         SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(SaniPicFront)
+	mon_pic_banks SaniPicFront, SaniPicBack

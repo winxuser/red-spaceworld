@@ -19,5 +19,4 @@
 	     BIDE,         FIRE_BLAST,   SWIFT,        SKULL_BASH,   REST,         \
 	     SUBSTITUTE
 	; end
-
-	db BANK(GrowlithePicFront)
+	mon_pic_banks GrowlithePicFront, GrowlithePicBack

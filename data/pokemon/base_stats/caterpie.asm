@@ -16,5 +16,4 @@
 	; tm/hm learnset
 	tmhm
 	; end
-
-	db BANK(CaterpiePicFront)
+	mon_pic_banks CaterpiePicFront, CaterpiePicBack

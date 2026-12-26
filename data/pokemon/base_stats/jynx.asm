@@ -21,5 +21,4 @@
 	     BIDE,         METRONOME,    SKULL_BASH,   REST,         PSYWAVE,      \
 	     SUBSTITUTE
 	; end
-
-	db BANK(JynxPicFront)
+	mon_pic_banks JynxPicFront, JynxPicBack

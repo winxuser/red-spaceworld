@@ -6571,23 +6571,21 @@ SwapPlayerAndEnemyLevels:
 ; (for use when scrolling the player sprite and enemy's silhouettes on screen)
 LoadPlayerBackPic:
 	ld a, [wBattleType]
-	dec a ; is it the old man tutorial?
-	ld de, OldManPicBack   ; Load the old man back sprite preemptively
-	ld a, BANK(RedPicBack) ; Default Red back sprite will be used as a means to load in the Old Man back sprite
+	dec a ; old man tutorial
+	ld de, OldManPicBack
+	ld bc, BANK(OldManPicBack)
 	jr z, .next
 	ld a, [wPlayerGender]
 	and a
 	jr z, .RedBack
 	ld de, GreenPicBack
-	ld a, BANK(GreenPicBack) ; Load female back sprite
+	ld bc, BANK(GreenPicBack)
 	jr .next
 .RedBack
-	ld de, RedPicBack ; Load default Red back sprite
-	ld a, BANK(RedPicBack)
+	ld de, RedPicBack
+	ld bc, BANK(RedPicBack)
 .next
-		ASSERT BANK(GreenPicBack) == BANK(OldManPicBack) ; These two ASSERTs make sure to cover
-		ASSERT BANK(RedPicBack) == BANK(OldManPicBack)   ; both sprite cases
-	call UncompressSpriteFromDE
+	call UncompressSpriteFromDE9
 
 IF GEN_2_GRAPHICS
 	call LoadMonBackSpriteHook ; No pixelated backsprites
@@ -7192,13 +7190,11 @@ _LoadTrainerPic:
 	ld e, a
 	ld a, [wTrainerPicPointer + 1]
 	ld d, a ; de contains pointer to trainer pic
-	ld a, [wLinkState]
-	and a
-	ld a, BANK("Trainer Pics")
-	jr z, .loadSprite
-	ld a, BANK(RedPicFront)
-.loadSprite
-	call UncompressSpriteFromDE
+	ld a, [wTrainerPicBank]
+	ld c, a
+	ld a, [wTrainerPicBank + 1]
+	ld b, a
+	call UncompressSpriteFromDE9
 	ld de, vFrontPic
 	ld a, $77
 	ld c, a

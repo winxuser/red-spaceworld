@@ -20,5 +20,4 @@
 	     BIDE,         METRONOME,    SKULL_BASH,   DREAM_EATER,  REST,         \
 	     THUNDER_WAVE, PSYWAVE,      TRI_ATTACK,   SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(DrowzeePicFront)
+	mon_pic_banks DrowzeePicFront, DrowzeePicBack

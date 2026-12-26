@@ -19,5 +19,4 @@
 	     BIDE,         FIRE_BLAST,   SWIFT,        REST,         PSYWAVE,      \
 	     SUBSTITUTE
 	; end
-
-	db BANK(BubyiPicFront)
+	mon_pic_banks BubyiPicFront, BubyiPicBack

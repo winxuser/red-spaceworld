@@ -18,5 +18,4 @@
 	     SOLARBEAM,    PSYCHIC_M,    MIMIC,        DOUBLE_TEAM,  REFLECT,      \
 	     BIDE,         REST,         PSYWAVE,      SUBSTITUTE
 	; end
-
-	db BANK(VenonatPicFront)
+	mon_pic_banks VenonatPicFront, VenonatPicBack

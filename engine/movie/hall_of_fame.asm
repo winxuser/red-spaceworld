@@ -198,13 +198,13 @@ HoFLoadPlayerPics:
 	and a      ; New gender check
 	jr nz, .GirlStuff1
 	ld de, RedPicFront
-	ld a, BANK(RedPicFront)
+	ld bc, BANK(RedPicFront)
 	jr .Routine ; skip the girl stuff and go to main routine
 .GirlStuff1
 	ld de, GreenPicFront
-	ld a, BANK(GreenPicFront)
+	ld bc, BANK(GreenPicFront)
 .Routine ; resume original routine
-	call UncompressSpriteFromDE
+	call UncompressSpriteFromDE9
 	ld hl, sSpriteBuffer1
 	ld de, sSpriteBuffer0
 	ld bc, $310
@@ -215,13 +215,13 @@ HoFLoadPlayerPics:
 	and a      ; new gender check
 	jr nz, .GirlStuff2
 	ld de, RedPicBack
-	ld a, BANK(RedPicBack)
+	ld bc, BANK(RedPicBack)
 	jr .routine2 ; skip the girl stuff and continue original routine if guy
 .GirlStuff2
 	ld de, GreenPicBack
-	ld a, BANK(GreenPicBack)
+	ld bc, BANK(GreenPicBack)
 .routine2 ; original routine
-	call UncompressSpriteFromDE
+	call UncompressSpriteFromDE9
 
 IF GEN_2_GRAPHICS ; Use uncompressed red sprite
 	ld a, $66

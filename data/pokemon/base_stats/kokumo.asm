@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  BIDE,         REST,         SUBSTITUTE,   \
 	     FLASH
 	; end
-
-	db BANK(KokumoPicFront)
+	mon_pic_banks KokumoPicFront, KokumoPicBack

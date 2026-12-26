@@ -20,5 +20,4 @@
 	     BIDE,         SWIFT,        SKULL_BASH,   REST,         THUNDER_WAVE, \
 	     PSYWAVE,      TRI_ATTACK,   SUBSTITUTE,   SURF,         FLASH
 	; end
-
-	db BANK(StaryuPicFront)
+	mon_pic_banks StaryuPicFront, StaryuPicBack

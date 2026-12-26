@@ -19,5 +19,4 @@
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         SKULL_BASH,   \
 	     REST,         SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(SeelPicFront)
+	mon_pic_banks SeelPicFront, SeelPicBack

@@ -20,5 +20,4 @@
 	     REFLECT,      BIDE,         SKULL_BASH,   REST,         SUBSTITUTE,   \
 	     SURF
 	; end
-
-	db BANK(OmastarPicFront)
+	mon_pic_banks OmastarPicFront, OmastarPicBack

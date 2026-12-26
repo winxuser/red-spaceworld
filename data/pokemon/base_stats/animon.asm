@@ -18,5 +18,4 @@ db DEX_ANIMON ; pokedex id
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         REST,         \
 	     SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(AnimonPicFront)
+	mon_pic_banks AnimonPicFront, AnimonPicBack

@@ -20,5 +20,4 @@
 	     BIDE,         SWIFT,        SKULL_BASH,   REST,         THUNDER_WAVE, \
 	     SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(PikachuPicFront)
+	mon_pic_banks PikachuPicFront, PikachuPicBack

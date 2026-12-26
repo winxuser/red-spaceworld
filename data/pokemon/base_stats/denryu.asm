@@ -17,5 +17,4 @@ db DEX_DENRYU ; pokedex id
      DOUBLE_TEAM,  REFLECT,      BIDE,         SWIFT,        \
      REST,         THUNDER_WAVE, SUBSTITUTE
 	; end
-
-	db BANK(DenryuPicFront)
+	mon_pic_banks DenryuPicFront, DenryuPicBack

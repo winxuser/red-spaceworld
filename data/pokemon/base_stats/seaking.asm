@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        SKULL_BASH,   \
 	     REST,         SUBSTITUTE,   SURF
 	; end
-
-	db BANK(SeakingPicFront)
+	mon_pic_banks SeakingPicFront, SeakingPicBack

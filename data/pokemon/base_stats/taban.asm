@@ -18,5 +18,4 @@
 	     ICE_BEAM,     BLIZZARD,     RAGE,         MIMIC,        DOUBLE_TEAM,  \
 	     REFLECT,      BIDE,         REST,         SUBSTITUTE,   SURF
 	; end
-
-	db BANK(TabanPicFront)
+	mon_pic_banks TabanPicFront, TabanPicBack

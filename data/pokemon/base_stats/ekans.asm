@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  BIDE,         SKULL_BASH,   REST,         ROCK_SLIDE,   \
 	     SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(EkansPicFront)
+	mon_pic_banks EkansPicFront, EkansPicBack

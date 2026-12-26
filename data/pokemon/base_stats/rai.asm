@@ -19,5 +19,4 @@
 	     REFLECT,      BIDE,         SWIFT,        REST,         THUNDER_WAVE, \
 	     SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(RaiPicFront)
+	mon_pic_banks RaiPicFront, RaiPicBack

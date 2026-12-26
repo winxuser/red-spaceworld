@@ -16,5 +16,4 @@
 	; tm/hm learnset
 	tmhm
 	; end
-
-	db BANK(DittoPicFront)
+	mon_pic_banks DittoPicFront, DittoPicBack

@@ -1,11 +1,13 @@
 MACRO pic_money
+	ASSERT BANK(\1) < $200, "Trainer portrait bank out of range"
 	dw \1
 	bcd3 \2
+	dw BANK(\1)
 ENDM
 
 TrainerPicAndMoneyPointers::
-	table_width 5
-	; pic pointer, base reward money
+	table_width 7
+	; pic pointer, base reward money, full ROM bank
 	; money received after battle = base money × level of last enemy mon
 	pic_money YoungsterPic,    1500
 	pic_money BugCatcherPic,   1000
@@ -55,3 +57,40 @@ TrainerPicAndMoneyPointers::
 	pic_money AgathaPic,       9900
 	pic_money LancePic,        9900
 	assert_table_length NUM_TRAINERS
+
+; Called through ROM0; this routine and the table share a bank.
+GetTrainerInformation9::
+	ld a, [wLinkState]
+	and a
+	jr nz, .linkBattle
+	ld a, [wTrainerClass]
+	dec a
+	ld hl, TrainerPicAndMoneyPointers
+	ld bc, 7
+	call AddNTimes
+	ld a, [hli]
+	ld [wTrainerPicPointer], a
+	ld a, [hli]
+	ld [wTrainerPicPointer + 1], a
+	ld a, [hli]
+	ld [wTrainerBaseMoney], a
+	ld a, [hli]
+	ld [wTrainerBaseMoney + 1], a
+	inc hl ; preserve the legacy two-byte reward value; skip third BCD byte
+	ld a, [hli]
+	ld [wTrainerPicBank], a
+	ld a, [hl]
+	ld [wTrainerPicBank + 1], a
+	ret
+.linkBattle
+	ld hl, wTrainerPicPointer
+	ld de, RedPicFront
+	ld [hl], e
+	inc hl
+	ld [hl], d
+	ld hl, wTrainerPicBank
+	ld bc, BANK(RedPicFront)
+	ld [hl], c
+	inc hl
+	ld [hl], b
+	ret

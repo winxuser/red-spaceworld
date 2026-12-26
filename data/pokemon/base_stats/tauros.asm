@@ -20,5 +20,4 @@
 	     BIDE,         FIRE_BLAST,   SKULL_BASH,   REST,         SUBSTITUTE,   \
 	     STRENGTH
 	; end
-
-	db BANK(TaurosPicFront)
+	mon_pic_banks TaurosPicFront, TaurosPicBack

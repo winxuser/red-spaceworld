@@ -18,5 +18,4 @@
 	     TELEPORT,     MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        \
 	     REST,         PSYWAVE,      SUBSTITUTE,   FLY
 	; end
-
-	db BANK(NatioPicFront)
+	mon_pic_banks NatioPicFront, NatioPicBack

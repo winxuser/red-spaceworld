@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  REFLECT,      BIDE,         REST,         SUBSTITUTE,   \
 	     CUT
 	; end
-
-	db BANK(VenusaurPicFront)
+	mon_pic_banks VenusaurPicFront, VenusaurPicBack

@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  REFLECT,      BIDE,         REST,         SUBSTITUTE,   \
 	     SURF
 	; end
-
-	db BANK(KabutoPicFront)
+	mon_pic_banks KabutoPicFront, KabutoPicBack

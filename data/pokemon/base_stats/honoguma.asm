@@ -20,5 +20,4 @@
 	     REFLECT,      BIDE,         FIRE_BLAST,   SWIFT,        SKULL_BASH,   \
 	     REST,         SUBSTITUTE,   CUT,          STRENGTH
 	; end
-
-	db BANK(HonogumaPicFront)
+	mon_pic_banks HonogumaPicFront, HonogumaPicBack

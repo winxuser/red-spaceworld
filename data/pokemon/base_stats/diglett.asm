@@ -18,5 +18,4 @@
 	     EARTHQUAKE,   FISSURE,      DIG,          MIMIC,        DOUBLE_TEAM,  \
 	     BIDE,         REST,         ROCK_SLIDE,   SUBSTITUTE
 	; end
-
-	db BANK(DiglettPicFront)
+	mon_pic_banks DiglettPicFront, DiglettPicBack

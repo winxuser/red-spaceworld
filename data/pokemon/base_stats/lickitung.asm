@@ -21,5 +21,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         FIRE_BLAST,   SKULL_BASH,   \
 	     REST,         SUBSTITUTE,   CUT,          SURF,         STRENGTH
 	; end
-
-	db BANK(LickitungPicFront)
+	mon_pic_banks LickitungPicFront, LickitungPicBack

@@ -19,5 +19,4 @@ db DEX_GYOPIN ; pokedex id
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     SWIFT,        REST,         SUBSTITUTE,   SURF
 	; end
-
-	db BANK(GyopinPicFront)
+	mon_pic_banks GyopinPicFront, GyopinPicBack

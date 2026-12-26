@@ -18,5 +18,4 @@
 	     MEGA_DRAIN,   SOLARBEAM,    MIMIC,        DOUBLE_TEAM,  REFLECT,      \
 	     BIDE,         REST,         SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(WatanekoPicFront)
+	mon_pic_banks WatanekoPicFront, WatanekoPicBack

@@ -16,5 +16,4 @@ db DEX_JARANRA ; pokedex id
 	     RAGE,         MEGA_DRAIN,   MIMIC,        DOUBLE_TEAM,  \
 	     BIDE,         REST,         SUBSTITUTE,   CUT
 	; end
-
-	db BANK(JaranraPicFront)
+	mon_pic_banks JaranraPicFront, JaranraPicBack

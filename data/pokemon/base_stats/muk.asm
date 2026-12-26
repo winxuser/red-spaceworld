@@ -18,5 +18,4 @@
 	     THUNDERBOLT,  THUNDER,      MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     SELFDESTRUCT, FIRE_BLAST,   REST,         EXPLOSION,    SUBSTITUTE
 	; end
-
-	db BANK(MukPicFront)
+	mon_pic_banks MukPicFront, MukPicBack

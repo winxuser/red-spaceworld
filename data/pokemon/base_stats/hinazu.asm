@@ -18,5 +18,4 @@ db DEX_HINAZU ; pokedex id
 	     DOUBLE_TEAM,  BIDE,         SWIFT,        REST,         SUBSTITUTE,   \
 	     FLY
 	; end
-
-	db BANK(HinazuPicFront)
+	mon_pic_banks HinazuPicFront, HinazuPicBack

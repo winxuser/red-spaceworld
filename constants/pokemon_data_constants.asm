@@ -20,7 +20,9 @@ DEF BASE_BACKPIC     rw
 DEF BASE_MOVES       rb NUM_MOVES
 DEF BASE_GROWTH_RATE rb
 DEF BASE_TMHM        rb (NUM_TM_HM + 7) / 8
-                     rb_skip
+DEF BASE_FRONT_PIC_BANK rb
+DEF BASE_BACK_PIC_BANK  rb
+DEF BASE_PIC_BANK_HIGH  rb
 DEF BASE_DATA_SIZE EQU _RS
 
 ; party_struct members (see macros/ram.asm)

@@ -18,5 +18,4 @@
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         REST,         \
 	     SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(BuluPicFront)
+	mon_pic_banks BuluPicFront, BuluPicBack

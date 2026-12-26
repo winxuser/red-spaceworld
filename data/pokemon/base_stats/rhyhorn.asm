@@ -19,5 +19,4 @@
 	     DIG,          MIMIC,        DOUBLE_TEAM,  BIDE,         FIRE_BLAST,   \
 	     SKULL_BASH,   REST,         ROCK_SLIDE,   SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(RhyhornPicFront)
+	mon_pic_banks RhyhornPicFront, RhyhornPicBack

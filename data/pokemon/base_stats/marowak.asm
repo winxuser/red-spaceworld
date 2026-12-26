@@ -21,5 +21,4 @@
 	     BIDE,         FIRE_BLAST,   SKULL_BASH,   REST,         SUBSTITUTE,   \
 	     STRENGTH
 	; end
-
-	db BANK(MarowakPicFront)
+	mon_pic_banks MarowakPicFront, MarowakPicBack

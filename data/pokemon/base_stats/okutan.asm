@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        REST,         \
 	     SUBSTITUTE,   SURF
 	; end
-
-	db BANK(OkutanPicFront)
+	mon_pic_banks OkutanPicFront, OkutanPicBack

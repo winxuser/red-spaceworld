@@ -18,5 +18,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         REST,         PSYWAVE,      \
 	     SUBSTITUTE,   FLY
 	; end
-
-	db BANK(NeitiPicFront)
+	mon_pic_banks NeitiPicFront, NeitiPicBack

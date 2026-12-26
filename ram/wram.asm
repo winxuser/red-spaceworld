@@ -1298,7 +1298,7 @@ NEXTU
 wLearnMoveMonName:: ds NAME_LENGTH
 ENDU
 
-	ds 2
+wTrainerPicBank:: dw ; full nine-bit bank, reuses previous padding
 
 ; money received after battle = base money × level of last enemy mon
 wTrainerBaseMoney:: dw ; BCD
@@ -1620,13 +1620,14 @@ wMonHBackSprite:: dw
 wMonHMoves:: ds NUM_MOVES
 wMonHGrowthRate:: db
 wMonHLearnset:: flag_array NUM_TMS + NUM_HMS
-wMonHPicBank:: db
+wMonHPicBank:: db ; front bank low
+wMonHBackPicBank:: db ; back bank low
+wMonHPicBankHighBits:: db ; front bank bit 8 in bit 0; back bank bit 8 in bit 1
 wMonHeaderEnd::
+	ASSERT wMonHeaderEnd - wMonHeader == BASE_DATA_SIZE
 
 ; saved at the start of a battle and then written back at the end of the battle
 wSavedTileAnimations:: db
-
-	ds 2
 
 wDamage:: dw
 

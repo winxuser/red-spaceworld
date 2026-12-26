@@ -19,5 +19,4 @@
 	     SELFDESTRUCT, EGG_BOMB,     REST,         PSYWAVE,      EXPLOSION,    \
 	     SUBSTITUTE
 	; end
-
-	db BANK(ExeggcutePicFront)
+	mon_pic_banks ExeggcutePicFront, ExeggcutePicBack

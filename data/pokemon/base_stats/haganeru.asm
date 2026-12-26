@@ -19,5 +19,4 @@ db DEX_HAGANERU ; pokedex id
 	     DOUBLE_TEAM,  BIDE,         SKULL_BASH,   REST,         ROCK_SLIDE,   \
 	     SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(HaganeruPicFront)
+	mon_pic_banks HaganeruPicFront, HaganeruPicBack

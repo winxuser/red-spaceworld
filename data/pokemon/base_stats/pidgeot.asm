@@ -19,5 +19,4 @@
 	     BIDE,         SWIFT,        SKY_ATTACK,   REST,         SUBSTITUTE,   \
 	     FLY
 	; end
-
-	db BANK(PidgeotPicFront)
+	mon_pic_banks PidgeotPicFront, PidgeotPicBack

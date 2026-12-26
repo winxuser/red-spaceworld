@@ -19,5 +19,4 @@ db DEX_PY ; pokedex id
 	     BIDE,         METRONOME,    REST,         PSYWAVE,      SUBSTITUTE,   \
 	     FLASH
 	; end
-
-	db BANK(PyPicFront)
+	mon_pic_banks PyPicFront, PyPicBack

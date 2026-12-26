@@ -18,5 +18,4 @@
 	     PSYCHIC_M,    MIMIC,        DOUBLE_TEAM,  BIDE,         SELFDESTRUCT, \
 	     DREAM_EATER,  REST,         PSYWAVE,      EXPLOSION,    SUBSTITUTE
 	; end
-
-	db BANK(HaunterPicFront)
+	mon_pic_banks HaunterPicFront, HaunterPicBack

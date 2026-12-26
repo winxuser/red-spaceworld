@@ -19,5 +19,4 @@
 	     REFLECT,      BIDE,         SWIFT,        SKULL_BASH,   REST,         \
 	     SUBSTITUTE,   CUT,          FLY
 	; end
-
-	db BANK(FarfetchdPicFront)
+	mon_pic_banks FarfetchdPicFront, FarfetchdPicBack

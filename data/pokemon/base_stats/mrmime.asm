@@ -21,5 +21,4 @@
 	     METRONOME,    SKULL_BASH,   REST,         THUNDER_WAVE, PSYWAVE,      \
 	     SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(MrMimePicFront)
+	mon_pic_banks MrMimePicFront, MrMimePicBack

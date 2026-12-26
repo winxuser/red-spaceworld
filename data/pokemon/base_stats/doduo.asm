@@ -19,5 +19,4 @@
 	     SKULL_BASH,   SKY_ATTACK,   REST,         TRI_ATTACK,   SUBSTITUTE,   \
 	     FLY
 	; end
-
-	db BANK(DoduoPicFront)
+	mon_pic_banks DoduoPicFront, DoduoPicBack

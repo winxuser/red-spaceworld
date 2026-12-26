@@ -21,5 +21,4 @@
 	     METRONOME,    SKULL_BASH,   REST,         PSYWAVE,      SUBSTITUTE,   \
 	     SURF,         STRENGTH
 	; end
-
-	db BANK(PoliwhirlPicFront)
+	mon_pic_banks PoliwhirlPicFront, PoliwhirlPicBack

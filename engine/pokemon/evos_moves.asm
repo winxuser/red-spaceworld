@@ -155,22 +155,8 @@ Evolution_PartyMonLoop: ; loop over party mons
 	rst _DelayFrames
 	call ClearScreen
 	call RenameEvolvedMon
-	ld a, [wPokedexNum]
-	push af
-	ld a, [wCurSpecies]
-	ld [wPokedexNum], a
-	predef IndexToPokedex
-	ld a, [wPokedexNum]
-	dec a
-	ld hl, BaseStats
-	ld bc, BASE_DATA_SIZE
-	call AddNTimes
-	ld de, wMonHeader
-	rst _CopyData
-	ld a, [wCurSpecies]
-	ld [wMonHIndex], a
-	pop af
-	ld [wPokedexNum], a
+	; Load base stats through the bank-aware common routine.
+	call GetMonHeader
 	ld hl, wLoadedMonHPExp - 1
 	ld de, wLoadedMonStats
 	ld b, $1

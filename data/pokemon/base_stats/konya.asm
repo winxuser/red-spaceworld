@@ -18,5 +18,4 @@
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         SWIFT,        \
 	     REST,         SUBSTITUTE
 	; end
-
-	db BANK(KonyaPicFront)
+	mon_pic_banks KonyaPicFront, KonyaPicBack

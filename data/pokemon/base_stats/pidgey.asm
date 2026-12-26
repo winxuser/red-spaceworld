@@ -18,5 +18,4 @@
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     SWIFT,        SKY_ATTACK,   REST,         SUBSTITUTE,   FLY
 	; end
-
-	db BANK(PidgeyPicFront)
+	mon_pic_banks PidgeyPicFront, PidgeyPicBack

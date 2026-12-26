@@ -571,12 +571,12 @@ StartMenu_TrainerInfo::
 
 DrawTrainerInfo:
 	ld de, RedPicFront
-	lb bc, BANK(RedPicFront), 1
+	lb bc, LOW(BANK(RedPicFront)), (1 | (HIGH(BANK(RedPicFront)) << 7))
 	ld a, [wPlayerGender]
 	and a
 	jr z, .AreBoy
 	ld de, GreenPicFront
-	lb bc, BANK(GreenPicFront), 1
+	lb bc, LOW(BANK(GreenPicFront)), (1 | (HIGH(BANK(GreenPicFront)) << 7))
 .AreBoy
 	predef DisplayPicCenteredOrUpperRight
 	call DisableLCD

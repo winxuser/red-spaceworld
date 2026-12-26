@@ -16,5 +16,4 @@ db DEX_MONJA ; pokedex id
 	     RAGE,         MEGA_DRAIN,   MIMIC,        DOUBLE_TEAM,  \
 	     BIDE,         REST,         SUBSTITUTE,   CUT
 	; end
-
-	db BANK(MonjaPicFront)
+	mon_pic_banks MonjaPicFront, MonjaPicBack

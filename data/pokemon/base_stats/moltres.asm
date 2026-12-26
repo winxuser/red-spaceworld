@@ -19,5 +19,4 @@
 	     BIDE,         FIRE_BLAST,   SWIFT,        SKY_ATTACK,   REST,         \
 	     SUBSTITUTE,   FLY
 	; end
-
-	db BANK(MoltresPicFront)
+	mon_pic_banks MoltresPicFront, MoltresPicBack

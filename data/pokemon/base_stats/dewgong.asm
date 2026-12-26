@@ -19,5 +19,4 @@
 	     PAY_DAY,      RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     SKULL_BASH,   REST,         SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(DewgongPicFront)
+	mon_pic_banks DewgongPicFront, DewgongPicBack

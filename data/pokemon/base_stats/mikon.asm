@@ -16,5 +16,4 @@ db DEX_MIKON ; pokedex id
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  REFLECT,      \
 	     BIDE,         FIRE_BLAST,   REST,         SUBSTITUTE
 	; end
-
-	db BANK(MikonPicFront)
+	mon_pic_banks MikonPicFront, MikonPicBack

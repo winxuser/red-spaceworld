@@ -20,5 +20,4 @@
 	     DOUBLE_TEAM,  BIDE,         FIRE_BLAST,   SKULL_BASH,   REST,         \
 	     SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(NameruPicFront)
+	mon_pic_banks NameruPicFront, NameruPicBack

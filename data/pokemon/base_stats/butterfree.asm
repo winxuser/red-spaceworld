@@ -19,5 +19,4 @@
 	     TELEPORT,     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     SWIFT,        REST,         PSYWAVE,      SUBSTITUTE
 	; end
-
-	db BANK(ButterfreePicFront)
+	mon_pic_banks ButterfreePicFront, ButterfreePicBack

@@ -20,5 +20,4 @@
 	     BIDE,         FIRE_BLAST,   SWIFT,        SKULL_BASH,   REST,         \
 	     THUNDER_WAVE, SUBSTITUTE,   SURF
 	; end
-
-	db BANK(DratiniPicFront)
+	mon_pic_banks DratiniPicFront, DratiniPicBack

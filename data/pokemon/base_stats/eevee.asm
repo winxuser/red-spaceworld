@@ -18,5 +18,4 @@
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         SWIFT,        \
 	     SKULL_BASH,   REST,         SUBSTITUTE
 	; end
-
-	db BANK(EeveePicFront)
+	mon_pic_banks EeveePicFront, EeveePicBack

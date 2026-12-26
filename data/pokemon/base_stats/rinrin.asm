@@ -18,5 +18,4 @@ db DEX_RINRIN ; pokedex id
 	     SUBMISSION,   COUNTER,      SEISMIC_TOSS, RAGE,         MIMIC,        \
 	     DOUBLE_TEAM,  BIDE,         SWIFT,        REST,         SUBSTITUTE
 	; end
-
-	db BANK(RinrinPicFront)
+	mon_pic_banks RinrinPicFront, RinrinPicBack

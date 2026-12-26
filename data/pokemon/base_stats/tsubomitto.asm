@@ -19,5 +19,4 @@
 	     REFLECT,      BIDE,         REST,         SUBSTITUTE,   CUT,          \
 	     FLASH
 	; end
-
-	db BANK(TsubomittoPicFront)
+	mon_pic_banks TsubomittoPicFront, TsubomittoPicBack

@@ -22,5 +22,4 @@
 	     FIRE_BLAST,   SKULL_BASH,   REST,         ROCK_SLIDE,   SUBSTITUTE,   \
 	     SURF,         STRENGTH
 	; end
-
-	db BANK(RhydonPicFront)
+	mon_pic_banks RhydonPicFront, RhydonPicBack

@@ -19,5 +19,4 @@
 	     BIDE,         SKULL_BASH,   SKY_ATTACK,   REST,         TRI_ATTACK,   \
 	     SUBSTITUTE,   FLY
 	; end
-
-	db BANK(DodrioPicFront)
+	mon_pic_banks DodrioPicFront, DodrioPicBack

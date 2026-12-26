@@ -22,5 +22,4 @@
 	     REST,         THUNDER_WAVE, PSYWAVE,      TRI_ATTACK,   SUBSTITUTE,   \
 	     STRENGTH,     FLASH
 	; end
-
-	db BANK(JigglypuffPicFront)
+	mon_pic_banks JigglypuffPicFront, JigglypuffPicBack

@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         REST,         \
 	     SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(ParaPicFront)
+	mon_pic_banks ParaPicFront, ParaPicBack

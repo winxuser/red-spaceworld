@@ -20,5 +20,4 @@
 	     BIDE,         METRONOME,    FIRE_BLAST,   SKULL_BASH,   REST,         \
 	     PSYWAVE,      SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(MagmarPicFront)
+	mon_pic_banks MagmarPicFront, MagmarPicBack

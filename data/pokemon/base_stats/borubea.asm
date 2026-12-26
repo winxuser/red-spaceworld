@@ -20,5 +20,4 @@ db DEX_BORUBEA ; pokedex id
 	     REFLECT,      BIDE,         FIRE_BLAST,   SWIFT,        SKULL_BASH,   \
 	     REST,         SUBSTITUTE,   CUT,          STRENGTH
 	; end
-
-	db BANK(BorubeaPicFront)
+	mon_pic_banks BorubeaPicFront, BorubeaPicBack

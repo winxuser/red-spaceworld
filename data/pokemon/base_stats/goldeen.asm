@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  BIDE,         SWIFT,        SKULL_BASH,   REST,         \
 	     SUBSTITUTE,   SURF
 	; end
-
-	db BANK(GoldeenPicFront)
+	mon_pic_banks GoldeenPicFront, GoldeenPicBack

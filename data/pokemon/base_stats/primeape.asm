@@ -20,5 +20,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         METRONOME,    SWIFT,        \
 	     SKULL_BASH,   REST,         ROCK_SLIDE,   SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(PrimeapePicFront)
+	mon_pic_banks PrimeapePicFront, PrimeapePicBack

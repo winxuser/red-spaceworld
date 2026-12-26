@@ -20,5 +20,4 @@
 	     SWIFT,        REST,         EXPLOSION,    TRI_ATTACK,   SUBSTITUTE,   \
 	     SURF
 	; end
-
-	db BANK(CloysterPicFront)
+	mon_pic_banks CloysterPicFront, CloysterPicBack

@@ -20,5 +20,4 @@
 	     REFLECT,      BIDE,         FIRE_BLAST,   SWIFT,        SKULL_BASH,   \
 	     REST,         SUBSTITUTE,   CUT,          STRENGTH
 	; end
-
-	db BANK(CharmanderPicFront)
+	mon_pic_banks CharmanderPicFront, CharmanderPicBack

@@ -18,5 +18,4 @@
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     REST,         DREAM_EATER,  SUBSTITUTE
 	; end
-
-	db BANK(TsuinzuPicFront)
+	mon_pic_banks TsuinzuPicFront, TsuinzuPicBack

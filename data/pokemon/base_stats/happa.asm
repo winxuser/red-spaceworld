@@ -19,5 +19,4 @@ db DEX_HAPPA ; pokedex id
 	     REFLECT,      BIDE,         REST,         SUBSTITUTE,   CUT,          \
 	     FLASH
 	; end
-
-	db BANK(HappaPicFront)
+	mon_pic_banks HappaPicFront, HappaPicBack

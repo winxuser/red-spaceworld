@@ -19,5 +19,4 @@
 	     FISSURE,      DIG,          MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     REST,         ROCK_SLIDE,   SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(DonfanPicFront)
+	mon_pic_banks DonfanPicFront, DonfanPicBack

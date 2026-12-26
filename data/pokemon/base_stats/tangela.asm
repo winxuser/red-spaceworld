@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  BIDE,         SKULL_BASH,   REST,         SUBSTITUTE,   \
 	     CUT
 	; end
-
-	db BANK(TangelaPicFront)
+	mon_pic_banks TangelaPicFront, TangelaPicBack

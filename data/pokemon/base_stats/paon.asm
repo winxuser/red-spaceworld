@@ -19,5 +19,4 @@
 	     DIG,          MIMIC,        DOUBLE_TEAM,  BIDE,         REST,         \
 	     SUBSTITUTE
 	; end
-
-	db BANK(PaonPicFront)
+	mon_pic_banks PaonPicFront, PaonPicBack

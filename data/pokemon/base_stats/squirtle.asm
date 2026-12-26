@@ -20,5 +20,4 @@
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         SKULL_BASH,   \
 	     REST,         SUBSTITUTE,   SURF,         STRENGTH
 	; end
-
-	db BANK(SquirtlePicFront)
+	mon_pic_banks SquirtlePicFront, SquirtlePicBack

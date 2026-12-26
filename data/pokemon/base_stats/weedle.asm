@@ -16,5 +16,4 @@
 	; tm/hm learnset
 	tmhm
 	; end
-
-	db BANK(WeedlePicFront)
+	mon_pic_banks WeedlePicFront, WeedlePicBack

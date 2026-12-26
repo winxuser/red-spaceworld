@@ -18,5 +18,4 @@
 	     MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         SWIFT,        \
 	     REST,         SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(RedibaPicFront)
+	mon_pic_banks RedibaPicFront, RedibaPicBack

@@ -17,5 +17,4 @@ db DEX_PACHIME ; pokedex id
      DOUBLE_TEAM,  REFLECT,      BIDE,         SWIFT,        \
      REST,         THUNDER_WAVE, SUBSTITUTE
 	; end
-
-	db BANK(PachimePicFront)
+	mon_pic_banks PachimePicFront, PachimePicBack

@@ -20,5 +20,4 @@
 	     METRONOME,    SELFDESTRUCT, FIRE_BLAST,   REST,         EXPLOSION,    \
 	     ROCK_SLIDE,   SUBSTITUTE,   STRENGTH
 	; end
-
-	db BANK(GravelerPicFront)
+	mon_pic_banks GravelerPicFront, GravelerPicBack

@@ -21,5 +21,4 @@
 	     FIRE_BLAST,   SWIFT,        SKULL_BASH,   REST,         SUBSTITUTE,   \
 	     CUT,          STRENGTH
 	; end
-
-	db BANK(CharizardPicFront)
+	mon_pic_banks CharizardPicFront, CharizardPicBack

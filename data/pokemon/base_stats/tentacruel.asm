@@ -19,5 +19,4 @@
 	     MEGA_DRAIN,   MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     SKULL_BASH,   REST,         SUBSTITUTE,   CUT,          SURF
 	; end
-
-	db BANK(TentacruelPicFront)
+	mon_pic_banks TentacruelPicFront, TentacruelPicBack

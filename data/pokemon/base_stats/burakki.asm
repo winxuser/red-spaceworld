@@ -18,5 +18,4 @@ db DEX_BURAKKI ; pokedex id
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     SWIFT,        REST,         SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(BurakkiPicFront)
+	mon_pic_banks BurakkiPicFront, BurakkiPicBack

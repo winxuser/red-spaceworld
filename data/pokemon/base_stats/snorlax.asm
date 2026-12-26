@@ -23,5 +23,4 @@
 	     REST,         PSYWAVE,      ROCK_SLIDE,   SUBSTITUTE,   SURF,         \
 	     STRENGTH
 	; end
-
-	db BANK(SnorlaxPicFront)
+	mon_pic_banks SnorlaxPicFront, SnorlaxPicBack

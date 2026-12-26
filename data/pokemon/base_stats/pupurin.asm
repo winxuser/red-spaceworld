@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         REST,         PSYWAVE,      \
 	     SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(PupurinPicFront)
+	mon_pic_banks PupurinPicFront, PupurinPicBack

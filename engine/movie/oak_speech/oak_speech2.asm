@@ -35,12 +35,12 @@ ChoosePlayerName:
 	call ClearScreen
 	call Delay3
 	ld de, RedPicFront
-	ld b, BANK(RedPicFront)
+	lb bc, LOW(BANK(RedPicFront)), HIGH(BANK(RedPicFront)) << 7
 	ld a, [wPlayerGender] ; Added gender check
 	and a      ; Added gender check
 	jr z, .AreBoy3
 	ld de, GreenPicFront
-	ld b, BANK(GreenPicFront)
+	lb bc, LOW(BANK(GreenPicFront)), HIGH(BANK(GreenPicFront)) << 7
 .AreBoy3
 	call IntroDisplayPicCenteredOrUpperRight
 .done
@@ -74,7 +74,7 @@ ChooseRivalName:
 	call ClearScreen
 	call Delay3
 	ld de, Rival1Pic
-	ld b, BANK(Rival1Pic)
+	lb bc, LOW(BANK(Rival1Pic)), HIGH(BANK(Rival1Pic)) << 7
 	call IntroDisplayPicCenteredOrUpperRight
 .done
 	ld hl, HisNameIsText

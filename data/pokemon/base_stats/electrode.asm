@@ -19,5 +19,4 @@
 	     BIDE,         SELFDESTRUCT, SWIFT,        SKULL_BASH,   REST,         \
 	     THUNDER_WAVE, EXPLOSION,    SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(ElectrodePicFront)
+	mon_pic_banks ElectrodePicFront, ElectrodePicBack

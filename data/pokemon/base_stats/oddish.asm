@@ -18,5 +18,4 @@
 	     MEGA_DRAIN,   SOLARBEAM,    MIMIC,        DOUBLE_TEAM,  REFLECT,      \
 	     BIDE,         REST,         SUBSTITUTE,   CUT
 	; end
-
-	db BANK(OddishPicFront)
+	mon_pic_banks OddishPicFront, OddishPicBack

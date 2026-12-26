@@ -18,5 +18,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         FIRE_BLAST,   SWIFT,        \
 	     REST,         SUBSTITUTE
 	; end
-
-	db BANK(DebiruPicFront)
+	mon_pic_banks DebiruPicFront, DebiruPicBack

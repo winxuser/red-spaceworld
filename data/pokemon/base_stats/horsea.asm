@@ -19,5 +19,4 @@
 	     BIDE,         SWIFT,        SKULL_BASH,   REST,         SUBSTITUTE,   \
 	     SURF
 	; end
-
-	db BANK(HorseaPicFront)
+	mon_pic_banks HorseaPicFront, HorseaPicBack

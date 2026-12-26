@@ -19,5 +19,4 @@
 	     SWIFT,        SKULL_BASH,   REST,         THUNDER_WAVE, SUBSTITUTE,   \
 	     STRENGTH
 	; end
-
-	db BANK(TeiruPicFront)
+	mon_pic_banks TeiruPicFront, TeiruPicBack

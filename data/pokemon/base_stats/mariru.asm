@@ -19,5 +19,4 @@ db DEX_MARIRU ; pokedex id
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         \
 	     SWIFT,        REST,         SUBSTITUTE,   SURF
 	; end
-
-	db BANK(MariruPicFront)
+	mon_pic_banks MariruPicFront, MariruPicBack

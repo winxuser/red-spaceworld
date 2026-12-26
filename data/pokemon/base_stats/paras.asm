@@ -19,5 +19,4 @@
 	     DOUBLE_TEAM,  REFLECT,      BIDE,         SKULL_BASH,   REST,         \
 	     SUBSTITUTE,   CUT
 	; end
-
-	db BANK(ParasPicFront)
+	mon_pic_banks ParasPicFront, ParasPicBack

@@ -19,5 +19,4 @@ db DEX_SHIBIRFUGU ; pokedex id
 	     RAGE,         MIMIC,        DOUBLE_TEAM,  BIDE,         REST,         \
 	     THUNDER_WAVE, SUBSTITUTE,   SURF
 	; end
-
-	db BANK(ShibirefuguPicFront)
+	mon_pic_banks ShibirefuguPicFront, ShibirefuguPicBack

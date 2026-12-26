@@ -19,5 +19,4 @@
 	     MIMIC,        DOUBLE_TEAM,  BIDE,         REST,         SUBSTITUTE,   \
 	     CUT,          SURF,         STRENGTH
 	; end
-
-	db BANK(KrabbyPicFront)
+	mon_pic_banks KrabbyPicFront, KrabbyPicBack

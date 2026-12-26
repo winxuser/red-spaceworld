@@ -18,5 +18,4 @@
 	     MEGA_DRAIN,   SOLARBEAM,    MIMIC,        DOUBLE_TEAM,  REFLECT,      \
 	     BIDE,         SWIFT,        REST,         SUBSTITUTE,   CUT           \
 	; end
-
-	db BANK(RiifiPicFront)
+	mon_pic_banks RiifiPicFront, RiifiPicBack

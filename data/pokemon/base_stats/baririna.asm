@@ -19,5 +19,4 @@
 	     BIDE,         METRONOME,    REST,         PSYWAVE,      SUBSTITUTE,   \
 	     FLASH
 	; end
-
-	db BANK(BaririnaPicFront)
+	mon_pic_banks BaririnaPicFront, BaririnaPicBack

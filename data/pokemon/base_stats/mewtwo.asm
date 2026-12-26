@@ -23,5 +23,4 @@
 	     THUNDER_WAVE, PSYWAVE,      TRI_ATTACK,   SUBSTITUTE,   STRENGTH,     \
 	     FLASH
 	; end
-
-	db BANK(MewtwoPicFront)
+	mon_pic_banks MewtwoPicFront, MewtwoPicBack

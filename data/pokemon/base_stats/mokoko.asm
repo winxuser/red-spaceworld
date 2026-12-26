@@ -17,5 +17,4 @@ db DEX_MOKOKO ; pokedex id
      DOUBLE_TEAM,  REFLECT,      BIDE,         SWIFT,        \
      REST,         THUNDER_WAVE, SUBSTITUTE
 	; end
-
-	db BANK(MokokoPicFront)
+	mon_pic_banks MokokoPicFront, MokokoPicBack

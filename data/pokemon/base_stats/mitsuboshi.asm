@@ -18,5 +18,4 @@
 	     MEGA_DRAIN,   MIMIC,        DOUBLE_TEAM,  REFLECT,      BIDE,         \
 	     SWIFT,        REST,         SUBSTITUTE,   FLASH
 	; end
-
-	db BANK(MitsuboshiPicFront)
+	mon_pic_banks MitsuboshiPicFront, MitsuboshiPicBack
