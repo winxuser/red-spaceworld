@@ -933,8 +933,10 @@ DrawDexEvolutionCondition:
 	ld a, [de]
 	cp 2
 	ret c
-	ld [hli], ' '
-	ld [hli], 'L'
+	ld a, ' '
+	ld [hli], a
+	ld a, 'L'
+	ld [hli], a
 	lb bc, 1, 3
 	jp PrintNumber
 .level
