@@ -276,7 +276,8 @@ wPlayerMonNumber:: db
 ; the address of the menu cursor's current location within wTileMap
 wMenuCursorLocation:: dw
 
-	ds 2
+wPokedexLearnsetOffset:: db
+wPokedexLearnsetHasMore:: db
 
 ; how many times should HandleMenuInput poll the joypad state before it returns?
 wMenuJoypadPollCount:: db
@@ -361,7 +362,7 @@ wMenuWrappingEnabled:: db
 ; whether to check for 180-degree turn (0 = don't, 1 = do)
 wCheckFor180DegreeTurn:: db
 
-	ds 1
+wPokedexTextControl:: db ; 0 outside dex text; bit 7 enables page input
 
 wToggleableObjectIndex:: db
 

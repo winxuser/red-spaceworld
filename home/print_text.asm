@@ -23,6 +23,8 @@ PrintLetterDelay::
 	ldh [hFrameCounter], a
 .checkButtons
 	call Joypad
+	call PokedexTextPageInput
+	jr nz, .done
 	ldh a, [hJoyHeld]
 ; check A button
 	bit B_PAD_A, a

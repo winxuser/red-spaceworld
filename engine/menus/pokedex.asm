@@ -1,6 +1,8 @@
 ; Detail-page IDs. Standalone registration screens keep their legacy controls.
 DEF DEX_DETAIL_INFO EQU 0
 DEF DEX_DETAIL_STATS EQU 1
+DEF DEX_DETAIL_MOVES EQU 2
+DEF DEX_DETAIL_COUNT EQU 3
 DEF DEX_DETAIL_STANDALONE EQU $ff
 
 ShowPokedexMenu:
@@ -588,6 +590,8 @@ ShowPokedexData:
 	callfar LoadPokedexTilePatterns
 
 ShowPokedexDataInternal:
+	xor a
+	ld [wPokedexTextControl], a
 	ld hl, wStatusFlags2
 	set BIT_NO_AUDIO_FADE_OUT, [hl]
 	ld a, $33
@@ -610,9 +614,11 @@ ShowPokedexDataInternal:
 	ld a, [wPokedexDetailPage]
 	cp DEX_DETAIL_STATS
 	jp z, .drawStatsPage
+	cp DEX_DETAIL_MOVES
+	jp z, .drawMovesPage
 	cp DEX_DETAIL_STANDALONE
 	jr z, .drawOverview
-	hlcoord 3, 0
+	hlcoord 9, 1
 	ld de, PokedexInfoPageTitle
 	call PlaceString
 .drawOverview
@@ -744,53 +750,127 @@ ShowPokedexDataInternal:
 	ldh [hDexWeight], a
 	pop hl
 	inc hl
+	; Only the interactive detail screen permits page changes during text.
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_STANDALONE
+	jr z, .startDescription
+	; Refresh the edge state so a direction held from the preceding page
+	; cannot immediately trigger another switch.
+	push hl
+	call Joypad
+	pop hl
+	ld a, $80
+	ld [wPokedexTextControl], a
+.startDescription
 	bccoord 1, 11
 	ld a, %10
 	ldh [hClearLetterPrintingDelayFlags], a
 	call TextCommandProcessor
 	xor a
 	ldh [hClearLetterPrintingDelayFlags], a
-	jr .waitForButtonPress
+	ld a, [wPokedexTextControl]
+	ld b, a
+	xor a
+	ld [wPokedexTextControl], a
+	ld a, b
+	and PAD_LEFT | PAD_RIGHT
+	jp nz, .applyPageDirection
+	jp .waitForButtonPress
 .drawStatsPage
 	farcall DrawPokedexStatsPage
+	jp .waitForButtonPress
+.drawMovesPage
+	farcall DrawPokedexMovesPage
 .waitForButtonPress
 	call JoypadLowSensitivity
 	ldh a, [hJoy5]
-	and PAD_A | PAD_B | PAD_SELECT | PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT
+	and PAD_A | PAD_B | PAD_SELECT | PAD_START | PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT
 	jr z, .waitForButtonPress
+	ld b, a
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_MOVES
+	ld a, b
+	jr z, .movesInput
 
 	bit B_PAD_SELECT, a
-	jr nz, .toggleShinyPreview
-
+	jp nz, .toggleShinyPreview
 	bit B_PAD_UP, a
 	jp nz, .previousPokedexEntry
-
 	bit B_PAD_DOWN, a
 	jp nz, .nextPokedexEntry
-
+	bit B_PAD_START, a
+	jr nz, .waitForButtonPress
 	and PAD_LEFT | PAD_RIGHT
 	jr nz, .switchDetailPage
 	jp .exitDataScreen
 
+.movesInput
+	bit B_PAD_B, a
+	jp nz, .exitDataScreen
+	bit B_PAD_A, a
+	jp nz, .exitDataScreen
+	bit B_PAD_SELECT, a
+	jp nz, .previousPokedexEntry
+	bit B_PAD_START, a
+	jp nz, .nextPokedexEntry
+	bit B_PAD_UP, a
+	jr nz, .scrollMovesUp
+	bit B_PAD_DOWN, a
+	jr nz, .scrollMovesDown
+	jr .switchDetailPage
+
+.scrollMovesUp
+	ld a, [wPokedexLearnsetOffset]
+	and a
+	jp z, .waitForButtonPress
+	dec a
+	jr .setMovesOffset
+.scrollMovesDown
+	ld a, [wPokedexLearnsetHasMore]
+	and a
+	jp z, .waitForButtonPress
+	ld a, [wPokedexLearnsetOffset]
+	inc a
+.setMovesOffset
+	ld [wPokedexLearnsetOffset], a
+	jp .drawMovesPage
+
 .switchDetailPage
 	ld a, [wPokedexDetailPage]
 	cp DEX_DETAIL_STANDALONE
-	jr z, .waitForButtonPress
+	jp z, .waitForButtonPress
 	; A held direction must not flip pages repeatedly during redraw.
 	ldh a, [hJoyPressed]
 	and PAD_LEFT | PAD_RIGHT
-	jr z, .waitForButtonPress
+	jp z, .waitForButtonPress
+.applyPageDirection
+	; A = newly pressed or latched direction.
+	bit B_PAD_LEFT, a
 	ld a, [wPokedexDetailPage]
-	xor 1 ; INFO <-> STATS
+	jr nz, .previousPage
+	inc a
+	cp DEX_DETAIL_COUNT
+	jr c, .setPage
+	xor a
+	jr .setPage
+.previousPage
+	and a
+	jr nz, .decrementPage
+	ld a, DEX_DETAIL_COUNT
+.decrementPage
+	dec a
+.setPage
 	ld [wPokedexDetailPage], a
+	xor a
+	ld [wPokedexLearnsetOffset], a
 	jp .reloadDetailPage
 
 .toggleShinyPreview
 	ld a, [wPokedexDetailPage]
 	cp DEX_DETAIL_STATS
-	jr z, .waitForButtonPress ; no picture on the stats page
+	jp z, .waitForButtonPress
 	call TogglePokedexShinyPreview
-	jr .waitForButtonPress
+	jp .waitForButtonPress
 
 .exitDataScreen
 	pop af
@@ -857,6 +937,8 @@ ShowPokedexDataInternal:
 
 	; Discard the previous internal species index.
 	pop af
+	xor a
+	ld [wPokedexLearnsetOffset], a
 
 	; Restore tile animation state before reopening.
 .reloadDetailPage
@@ -873,7 +955,7 @@ ShowPokedexDataInternal:
 	jp .waitForButtonPress
 
 PokedexInfoPageTitle:
-	db "INFO 1/2  L/R@"
+	db "INFO 1/3@"
 
 HeightWeightText:
 	db   "HT  ?′??″"

@@ -286,4 +286,20 @@ CopyVideoData9::
 	ld b, a
 	jp CopyVideoDataBankReady
 
+; Nonzero iff an interactive Pokédex description requested Left/Right.
+; Only A and flags are changed. The latch survives nested far-text calls,
+; letting each text processor return normally and restore its ROM bank.
+PokedexTextPageInput::
+	ld a, [wPokedexTextControl]
+	and a
+	ret z
+	and PAD_LEFT | PAD_RIGHT
+	ret nz
+	ldh a, [hJoyPressed]
+	and PAD_LEFT | PAD_RIGHT
+	ret z
+	or $80
+	ld [wPokedexTextControl], a
+	ret
+
 POPS

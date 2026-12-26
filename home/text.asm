@@ -50,9 +50,12 @@ PlaceString::
 	push hl
 
 PlaceNextChar::
+	call PokedexTextPageInput
+	jr nz, .Terminator
 	ld a, [de]
 	cp '@'
 	jr nz, .NotTerminator
+.Terminator
 	ld b, h
 	ld c, l
 	pop hl
@@ -251,11 +254,14 @@ PageChar::
 	ldcoord_a 18, 16
 	call ProtectedDelay3
 	call ManualTextScroll
+	call PokedexTextPageInput
+	jr nz, .resume
 	hlcoord 1, 10
 	lb bc, 7, 18
 	call ClearScreenArea
 	ld c, 20
 	rst _DelayFrames
+.resume
 	pop de
 	pop hl
 	hlcoord 1, 11
@@ -329,9 +335,12 @@ TextCommandProcessor::
 	ld [wTextDest + 1], a
 
 NextTextCommand::
+	call PokedexTextPageInput
+	jr nz, .finish
 	ld a, [hli]
 	cp TX_END
 	jr nz, .TextCommand
+.finish
 	pop af
 	ld [wLetterPrintingDelayFlags], a
 	ret

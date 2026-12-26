@@ -73,9 +73,12 @@ WaitForTextScrollButtonPress::
 	pop hl
 	call JoypadLowSensitivity
 	predef CableClub_Run
+	call PokedexTextPageInput
+	jr nz, .finish
 	ldh a, [hJoy5]
 	and PAD_A | PAD_B
 	jr z, .loop
+.finish
 	pop af
 	ldh [hDownArrowBlinkCount2], a
 	pop af
