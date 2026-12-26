@@ -15,6 +15,7 @@ INCLUDE "color/data/map_palettes_late_day.asm"
 INCLUDE "color/data/map_palettes_sunset.asm"
 INCLUDE "color/data/map_palettes_dusk.asm"
 INCLUDE "color/data/map_palette_sets.asm"
+INCLUDE "color/data/overworld_palette_profiles.asm"
 INCLUDE "color/data/map_palette_assignments.asm"
 INCLUDE "color/data/roofpalettes.asm"
 INCLUDE "color/data/roofpalettes_morning.asm"
@@ -458,5 +459,9 @@ CheckOverworldTimeOfDay::
 	pop bc
 	pop af
 	ret
+
+IF DEF(_DEBUG)
+INCLUDE "engine/debug/overworld_clock.asm"
+ENDC
 
 POPS

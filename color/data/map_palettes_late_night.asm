@@ -225,164 +225,164 @@ MapPalettesLateNight:
 	RGB 12,  3, 13
 	RGB  1,  1,  1
 
-; 0x25: MAP_PALETTE_25
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x25: OUTDOOR_VIOLET_FLOWERS (Reserved preset)
+	RGB 17, 16, 25
+	RGB 17,  8, 28
+	RGB 10,  2, 23
+	RGB  1,  1,  1
 
-; 0x26: MAP_PALETTE_26
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x26: OUTDOOR_WHITE_FLOWERS (Reserved preset)
+	RGB 17, 16, 25
+	RGB 20, 20, 28
+	RGB 17, 16, 19
+	RGB  1,  1,  1
 
-; 0x27: MAP_PALETTE_27
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x27: AUTUMN_AMBER_LEAVES (Reserved preset)
+	RGB 17, 14, 20
+	RGB 19, 11,  9
+	RGB 10,  4,  6
+	RGB  1,  1,  1
 
-; 0x28: MAP_PALETTE_28
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x28: AUTUMN_RED_LEAVES (Reserved preset)
+	RGB 18, 14, 21
+	RGB 19,  5,  9
+	RGB 11,  1,  7
+	RGB  1,  1,  1
 
-; 0x29: MAP_PALETTE_29
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x29: SPRING_GRASS (Reserved preset)
+	RGB 16, 17, 23
+	RGB 11, 18, 11
+	RGB  4, 10,  8
+	RGB  1,  1,  1
 
-; 0x2a: MAP_PALETTE_2A
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x2a: SUMMER_GRASS (Reserved preset)
+	RGB 17, 16, 23
+	RGB  4, 14, 12
+	RGB  0,  7,  9
+	RGB  1,  1,  1
 
-; 0x2b: MAP_PALETTE_2B
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x2b: WINTER_FOLIAGE (Reserved preset)
+	RGB 16, 17, 27
+	RGB  7, 12, 19
+	RGB  2,  7, 14
+	RGB  1,  1,  1
 
-; 0x2c: MAP_PALETTE_2C
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x2c: SNOW_GROUND (Reserved preset)
+	RGB 19, 18, 28
+	RGB 16, 18, 28
+	RGB  9, 13, 25
+	RGB  1,  1,  1
 
-; 0x2d: MAP_PALETTE_2D
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x2d: ICE_SURFACE (Reserved preset)
+	RGB 18, 18, 28
+	RGB 10, 17, 28
+	RGB  3,  9, 23
+	RGB  1,  1,  1
 
-; 0x2e: MAP_PALETTE_2E
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x2e: DESERT_SAND (Reserved preset)
+	RGB 19, 17, 20
+	RGB 17, 11, 12
+	RGB 11,  7,  9
+	RGB  1,  1,  1
 
-; 0x2f: MAP_PALETTE_2F
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x2f: DESERT_ROCK (Reserved preset)
+	RGB 19, 15, 18
+	RGB 15,  7, 10
+	RGB  8,  3,  7
+	RGB  1,  1,  1
 
-; 0x30: MAP_PALETTE_30
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x30: JUNGLE_CANOPY (Reserved preset)
+	RGB 15, 17, 21
+	RGB  2, 13, 11
+	RGB  0,  6,  9
+	RGB  1,  1,  1
 
-; 0x31: MAP_PALETTE_31
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x31: JUNGLE_GROUND (Reserved preset)
+	RGB 16, 16, 20
+	RGB  9, 11, 10
+	RGB  3,  6,  7
+	RGB  1,  1,  1
 
-; 0x32: MAP_PALETTE_32
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x32: TROPICAL_WATER (Reserved preset)
+	RGB 17, 18, 27
+	RGB  3, 16, 25
+	RGB  0,  7, 19
+	RGB  1,  1,  1
 
-; 0x33: MAP_PALETTE_33
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x33: DEEP_OCEAN (Reserved preset)
+	RGB 15, 16, 28
+	RGB  2,  6, 24
+	RGB  0,  1, 16
+	RGB  1,  1,  1
 
-; 0x34: MAP_PALETTE_34
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x34: MARSH_GROUND (Reserved preset)
+	RGB 15, 16, 20
+	RGB  9, 11, 11
+	RGB  3,  5,  7
+	RGB  1,  1,  1
 
-; 0x35: MAP_PALETTE_35
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x35: VOLCANIC_ROCK (Reserved preset)
+	RGB 15, 13, 23
+	RGB 10,  6, 14
+	RGB  5,  3, 10
+	RGB  1,  1,  1
 
-; 0x36: MAP_PALETTE_36
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x36: LAVA_SURFACE (Reserved preset)
+	RGB 18, 13, 15
+	RGB 20,  6,  6
+	RGB 16,  0,  5
+	RGB  1,  1,  1
 
-; 0x37: MAP_PALETTE_37
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x37: ROCKY_CLIFF (Reserved preset)
+	RGB 18, 16, 24
+	RGB 13, 11, 17
+	RGB  7,  5, 11
+	RGB  1,  1,  1
 
-; 0x38: MAP_PALETTE_38
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x38: SLATE_ROOF (Reserved preset)
+	RGB 17, 17, 27
+	RGB  9, 11, 24
+	RGB  4,  6, 17
+	RGB  1,  1,  1
 
-; 0x39: MAP_PALETTE_39
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x39: TERRACOTTA_ROOF (Reserved preset)
+	RGB 19, 16, 22
+	RGB 16,  6,  9
+	RGB  9,  2,  7
+	RGB  1,  1,  1
 
-; 0x3a: MAP_PALETTE_3A
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x3a: GOLD_ROOF (Reserved preset)
+	RGB 19, 17, 20
+	RGB 19, 13,  8
+	RGB 11,  7,  6
+	RGB  1,  1,  1
 
-; 0x3b: MAP_PALETTE_3B
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x3b: WEATHER_RAIN_GROUND (Reserved preset)
+	RGB 14, 14, 25
+	RGB  8,  9, 20
+	RGB  3,  4, 14
+	RGB  1,  1,  1
 
-; 0x3c: MAP_PALETTE_3C
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x3c: WEATHER_FOG_GROUND (Reserved preset)
+	RGB 17, 17, 27
+	RGB 14, 14, 23
+	RGB 10, 10, 19
+	RGB  1,  1,  1
 
-; 0x3d: MAP_PALETTE_3D
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x3d: WEATHER_OVERCAST_GRASS (Reserved preset)
+	RGB 15, 15, 23
+	RGB  6, 11, 13
+	RGB  2,  7,  9
+	RGB  1,  1,  1
 
-; 0x3e: MAP_PALETTE_3E
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x3e: WEATHER_STORM_WATER (Reserved preset)
+	RGB 14, 14, 27
+	RGB  3,  7, 22
+	RGB  0,  2, 15
+	RGB  1,  1,  1
 
-; 0x3f: MAP_PALETTE_3F
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x3f: STREETLAMP_GLOW (Reserved preset)
+	RGB 17, 15, 17
+	RGB 29, 24,  7
+	RGB 21, 12,  3
+	RGB  1,  1,  1

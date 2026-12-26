@@ -12,8 +12,15 @@ RedisplayStartMenu::
 	call UpdateSprites
 .loop
 	farcall PrintStartMenuClock
+IF DEF(_DEBUG)
+	; Same menu flow, but allow the clock tester to consume Left/Right.
+	; FarCall restores A to the caller bank; the debug wrapper returns keys in D.
+	farcall DebugStartMenuClockInput
+	ld a, d
+ELSE
 	farcall DrawMenuAccount
 	call HandleMenuInput
+ENDC
 	ld b, a
 ; check if Up pressed
 	bit B_PAD_UP, a

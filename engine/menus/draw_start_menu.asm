@@ -19,12 +19,22 @@ DrawStartMenu::
 
 	; Draw clock box in top-left
 	hlcoord 0, 0
+IF DEF(_DEBUG)
+	; Room for the debug clock shortcut; right-hand menu still begins at X=10.
+	ld b, 4
+	ld c, 8
+ELSE
 	ld b, 2
 	ld c, 5
+ENDC
 	call TextBoxBorder
 	call PrintStartMenuClock
 
+IF DEF(_DEBUG)
+	ld a, PAD_DOWN | PAD_UP | PAD_START | PAD_B | PAD_A | PAD_LEFT | PAD_RIGHT
+ELSE
 	ld a, PAD_DOWN | PAD_UP | PAD_START | PAD_B | PAD_A
+ENDC
 	ld [wMenuWatchedKeys], a
 	ld a, $02
 	ld [wTopMenuItemY], a ; Y position of first menu choice
