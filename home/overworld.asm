@@ -2468,8 +2468,7 @@ SwitchToMapRomBank::
     ldh [hMapROMBank], a
 	call BankswitchBack
 	ldh a, [hMapROMBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	pop bc
 	pop hl
 	ret

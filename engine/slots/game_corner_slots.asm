@@ -22,6 +22,8 @@ StartSlotMachine:
 	ld a, 250
 .next
 	ld [wSlotMachineSevenAndBarModeChance], a
+	ldh a, [hLoadedROMBankHigh]
+	ld [wSlotMachineSavedROMBankHigh], a
 	ldh a, [hLoadedROMBank]
 	ld [wSlotMachineSavedROMBank], a
 	call PromptUserToPlaySlots

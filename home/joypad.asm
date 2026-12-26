@@ -35,5 +35,10 @@ Joypad::
 ; [hJoyReleased]  keys released since last time
 ; [hJoyPressed]   keys pressed since last time
 ; [hJoyHeld] currently pressed keys
-	homecall _Joypad
+	ASSERT BANK(_Joypad) < $100, "Legacy helper requires a low bank"
+	mbc5_push_bank
+	ld a, BANK(_Joypad)
+	call SetRomBank
+	call _Joypad
+	mbc5_pop_bank
 	ret

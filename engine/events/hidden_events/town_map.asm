@@ -17,6 +17,5 @@ TownMapText::
 	res BIT_NO_TEXT_DELAY, [hl]
 	ld de, TextScriptEnd
 	push de
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	jp CloseTextDisplay

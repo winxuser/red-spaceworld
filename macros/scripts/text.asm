@@ -169,6 +169,7 @@ ENDM
 
 	const TX_FAR ; $17
 MACRO text_far
+	ASSERT BANK(\1) < $100, "Legacy far text requires a bank below $100"
 	db TX_FAR
 	dab \1 ; address of text commands
 ENDM

@@ -595,10 +595,10 @@ TextCommand_WAIT_BUTTON::
 	jp NextTextCommand
 
 TextCommand_FAR::
-; write text from a different bank (little endian)
+; Legacy far text: 16-bit pointer and eight-bit destination bank.
+; Preserve the complete caller bank across nested text commands.
 	pop hl
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 
 	ld a, [hli]
 	ld e, a
@@ -606,8 +606,7 @@ TextCommand_FAR::
 	ld d, a
 	ld a, [hli]
 
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	push hl
 	ld l, e
@@ -615,9 +614,7 @@ TextCommand_FAR::
 	call TextCommandProcessor
 	pop hl
 
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	jp NextTextCommand
 
 TextCommandJumpTable::

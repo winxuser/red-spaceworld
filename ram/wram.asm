@@ -426,9 +426,10 @@ NEXTU
 ; Otherwise, it equals 253, giving a 2/256 (~0.8%) chance.
 wSlotMachineSevenAndBarModeChance:: db
 	ds 2
-; ROM back to return to when the player is done with the slot machine
+; ROM bank to return to at the end of the text-display session.
 wSlotMachineSavedROMBank:: db
-	ds 166
+wSlotMachineSavedROMBankHigh:: db ; MBC5 bit 8, reuses existing padding
+	ds 165
 wLuckySlotHiddenEventIndex:: db
 
 NEXTU

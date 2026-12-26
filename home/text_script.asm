@@ -2,8 +2,7 @@
 ; INPUT: [hSpriteIndex] = sprite ID or [hTextID] = text ID
 DisplayTextID::
 	ASSERT hSpriteIndex == hTextID ; these are at the same memory location
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	farcall DisplayTextIDInit ; initialization
 	ld hl, wTextPredefFlag
 	bit BIT_TEXT_PREDEF, [hl]
@@ -103,6 +102,8 @@ HoldTextDisplayOpen::
 	jr nz, HoldTextDisplayOpen
 
 CloseTextDisplay::
+; Entry stack: low AF word, high AF word, return address (top first).
+; All direct entry points must use the mbc5_push_bank stack format.
 	ld a, [wCurMap]
 	call SwitchToMapRomBank
 	ld a, $90
@@ -123,9 +124,9 @@ CloseTextDisplay::
 	add hl, de
 	dec c
 	jr nz, .restoreSpriteFacingDirectionLoop
+	ASSERT BANK(InitMapSprites) < $100, "Legacy sprite reload requires a low bank"
 	ld a, BANK(InitMapSprites)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	call InitMapSprites ; reload sprite tile pattern data (since it was partially overwritten by text tile patterns)
 	ld hl, wFontLoaded
 	res BIT_FONT_LOADED, [hl]
@@ -133,9 +134,7 @@ CloseTextDisplay::
 	bit BIT_FLY_WARP, a
 	call z, LoadPlayerSpriteGraphics
 	call LoadCurrentMapView
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	jp UpdateSprites
 
 DisplayPokemartDialogue::

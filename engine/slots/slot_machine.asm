@@ -49,6 +49,9 @@ PromptUserToPlaySlots:
 	call LoadScreenTilesFromBuffer2
 	call Delay3
 	call GBPalNormal
+	; Match CloseTextDisplay's high-then-low bank stack frame.
+	ld a, [wSlotMachineSavedROMBankHigh]
+	push af
 	ld a, [wSlotMachineSavedROMBank]
 	push af
 	jp CloseTextDisplay
