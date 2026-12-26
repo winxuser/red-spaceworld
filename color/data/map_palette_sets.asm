@@ -48,7 +48,7 @@ OverworldPalSet:
 	db OUTDOOR_BLUE ; BG slot 3
 	db OUTDOOR_YELLOW ; BG slot 4
 	db OUTDOOR_BROWN ; BG slot 5
-	db OUTDOOR_ROOF ; BG slot 6
+	db OUTDOOR_PINK ; BG slot 6
 	db CRYS_TEXTBOX ; BG slot 7
 	ASSERT @ - OverworldPalSet == 8
 
@@ -323,7 +323,7 @@ OldCityPalSet:
 	db OUTDOOR_BLUE ; BG slot 3
 	db OUTDOOR_YELLOW ; BG slot 4
 	db OUTDOOR_BROWN ; BG slot 5
-	db OUTDOOR_ROOF ; BG slot 6
+	db OUTDOOR_PINK ; BG slot 6
 	db CRYS_TEXTBOX ; BG slot 7
 	ASSERT @ - OldCityPalSet == 8
 
