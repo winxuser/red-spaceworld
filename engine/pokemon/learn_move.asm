@@ -43,13 +43,11 @@ DontAbandonLearning:
 	push hl
 	push de
 	dec a
-	ld hl, Moves
+	ld hl, Moves + MOVE_PP
 	ld bc, MOVE_LENGTH
 	call AddNTimes
-	ld de, wBuffer
-	ld a, BANK(Moves)
-	call FarCopyData
-	ld a, [wBuffer + MOVE_PP]
+	ld bc, BANK(Moves)
+	call FarReadByte9
 	pop de
 	pop hl
 	ld [hl], a

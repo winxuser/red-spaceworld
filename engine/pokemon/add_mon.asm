@@ -258,12 +258,8 @@ AddPartyMon_WriteMovePP:
 	push hl
 	push de
 	push bc
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld de, wMoveData
-	ld a, BANK(Moves)
-	call FarCopyData
+	ASSERT BANK(AddPartyMon_WriteMovePP) == BANK(CopyMoveDataToWRAM9)
+	call CopyMoveDataToWRAM9
 	pop bc
 	pop de
 	pop hl

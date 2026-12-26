@@ -27,15 +27,15 @@ SpaceworldTrainerCard_LoadMainGFX::
     ld hl, SpaceworldTrainerCardGFX
     ld de, vChars2
     ld bc, SpaceworldTrainerCardGFXEnd - SpaceworldTrainerCardGFX
-    ld a, BANK(SpaceworldTrainerCardGFX)
-    jp FarCopyData
+    farcopy_data9 SpaceworldTrainerCardGFX
+    ret
 
 SpaceworldTrainerCard_LoadBadgeGFX::
     ld hl, SpaceworldTrainerCardLeadersGFX
     ld de, vChars2
     ld bc, SpaceworldTrainerCardLeadersGFXEnd - SpaceworldTrainerCardLeadersGFX
-    ld a, BANK(SpaceworldTrainerCardLeadersGFX)
-    jp FarCopyData
+    farcopy_data9 SpaceworldTrainerCardLeadersGFX
+    ret
 
 SpaceworldTrainerCard_PlaceTiles::
     ; DE = tile data terminated by $FF

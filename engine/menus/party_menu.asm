@@ -132,17 +132,15 @@ RedrawPartyMenu_::
 	ld c, a
 	add hl, bc
 	ld de, wEvoDataBuffer
-	ld a, BANK(EvosMovesPointerTable)
 	ld bc, 2
-	call FarCopyData
+	farcopy_data9 EvosMovesPointerTable
 	ld hl, wEvoDataBuffer
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	ld de, wEvoDataBuffer
-	ld a, BANK(EvosMovesPointerTable)
 	ld bc, wEvoDataBufferEnd - wEvoDataBuffer
-	call FarCopyData
+	farcopy_data9 EvosMovesPointerTable
 	ld hl, wEvoDataBuffer
 	ld de, NotAbleText
 

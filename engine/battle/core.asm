@@ -5303,8 +5303,7 @@ ReloadMoveData:
 	ld hl, Moves
 	ld bc, MOVE_LENGTH
 	call AddNTimes
-	ld a, BANK(Moves)
-	call FarCopyData ; copy the move's stats
+	farcopy_data9 Moves ; copy the move's stats
 	call IncrementMovePP
 ; the follow two function calls are used to reload the move name
 	call GetMoveName
@@ -6336,8 +6335,7 @@ GetCurrentMove:
 	ld hl, Moves
 	ld bc, MOVE_LENGTH
 	call AddNTimes
-	ld a, BANK(Moves)
-	call FarCopyData
+	farcopy_data9 Moves
 
 	ld a, MOVE_NAME
 	ld [wNameListType], a

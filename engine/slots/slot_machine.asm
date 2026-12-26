@@ -858,18 +858,15 @@ LoadSlotMachineTiles:
 	ld hl, SlotMachineTiles2
 	ld de, vChars0
 	ld bc, $1c tiles ; should be SlotMachineTiles2End - SlotMachineTiles2, or $18 tiles
-	ld a, BANK(SlotMachineTiles2)
-	call FarCopyData2
+	farcopy_data9 SlotMachineTiles2
 	ld hl, SlotMachineTiles1
 	ld de, vChars2
 	ld bc, SlotMachineTiles1End - SlotMachineTiles1
-	ld a, BANK(SlotMachineTiles1)
-	call FarCopyData2
+	farcopy_data9 SlotMachineTiles1
 	ld hl, SlotMachineTiles2
 	ld de, vChars2 tile $25
 	ld bc, $1c tiles ; should be SlotMachineTiles2End - SlotMachineTiles2, or $18 tiles
-	ld a, BANK(SlotMachineTiles2)
-	call FarCopyData2
+	farcopy_data9 SlotMachineTiles2
 	ld hl, SlotMachineMap
 	decoord 0, 0
 	ld bc, SlotMachineMapEnd - SlotMachineMap

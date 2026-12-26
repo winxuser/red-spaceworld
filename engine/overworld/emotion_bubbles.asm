@@ -9,8 +9,8 @@ EmotionBubble:
 	inc hl
 	ld d, [hl]
 	ld hl, vChars1 tile $78
-	lb bc, BANK(EmotionBubbles), 4
-	call CopyVideoData
+	load_vram_bank9 EmotionBubbles, 4
+	call CopyVideoData9
 	ld a, [wUpdateSpritesEnabled]
 	push af
 	ld a, $ff

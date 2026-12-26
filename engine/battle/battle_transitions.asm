@@ -171,8 +171,8 @@ LoadBattleTransitionTile:
 
 	ld hl, vChars1 tile $7f
 	ld de, BlackTile
-	lb bc, BANK(BlackTile), (BlackTileEnd - BlackTile) / $10
-	jp CopyVideoData
+	load_vram_bank9 BlackTile, (BlackTileEnd - BlackTile) / $10
+	jp CopyVideoData9
 
 
 SECTION "BattleTransition_BlackScreen", ROMX

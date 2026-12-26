@@ -118,3 +118,28 @@ MACRO mbc5_farptr
 	ASSERT \1 >= $4000 && \1 < $8000, "MBC5 far pointer must address ROMX"
 	dw BANK(\1), \1
 ENDM
+
+; Copy BC bytes from an already calculated HL in BANK(source_label) to DE.
+; Put the full bank and source on the stack; no shared scratch or ROM0 growth.
+; Same outputs as FarCopyData9 (AF unspecified, BC zero on nonempty copy).
+MACRO farcopy_data9
+	ASSERT BANK(\1) < $200, "MBC5 bank out of range"
+	push hl
+	ld hl, BANK(\1)
+	push hl
+	ld hl, sp+0
+	call FarCopyData9
+	inc sp
+	inc sp
+	inc sp
+	inc sp
+ENDM
+
+; Prepare a nine-bit source bank and tile count for CopyVideoData9.
+; Source address in DE and destination in HL are unchanged.
+MACRO load_vram_bank9
+	ASSERT BANK(\1) < $200, "MBC5 bank out of range"
+	lb bc, LOW(BANK(\1)), \2
+	ld a, HIGH(BANK(\1))
+	rra
+ENDM

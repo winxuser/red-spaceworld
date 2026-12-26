@@ -469,8 +469,7 @@ WriteMonMoves:
 	ld bc, MOVE_LENGTH
 	call AddNTimes
 	ld de, wBuffer
-	ld a, BANK(Moves)
-	call FarCopyData
+	farcopy_data9 Moves
 	ld a, [wBuffer + MOVE_PP]
 	pop hl
 	ld [hl], a

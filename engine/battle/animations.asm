@@ -387,25 +387,28 @@ LoadMoveAnimationTiles:
 	ld c, a
 	ld a, [hli]
 	ld e, a
-	ld d, [hl] ; de = address of tileset
+	ld a, [hli]
+	ld d, a
+	rlca ; packed address bit 15 is bank bit 8
+	res 7, d
+	ld b, [hl]
 	ld hl, vSprites tile $31
-	ld b, BANK(MoveAnimationTiles0) ; ROM bank
-	jp CopyVideoData ; load tileset
-
-	; Padding to prevent data shifting
-	nop
+	jp CopyVideoData9 ; load tileset
 
 MACRO anim_tileset
+	ASSERT BANK(\2) < $200
+	ASSERT \2 >= $4000 && \2 < $8000
 	db \1
-	dw \2
-	db -1 ; padding
+	dw \2 | (HIGH(BANK(\2)) << 15)
+	db LOW(BANK(\2))
 ENDM
 
 MoveAnimationTilesPointers:
-	; number of tiles, gfx pointer
+	; number of tiles, packed gfx pointer, bank low byte
 	anim_tileset 79, MoveAnimationTiles0
 	anim_tileset 79, MoveAnimationTiles1
 	anim_tileset 64, MoveAnimationTiles2
+	ASSERT @ - MoveAnimationTilesPointers == 3 * 4
 
 MoveAnimationTiles0:
 MoveAnimationTiles2:
@@ -2012,8 +2015,8 @@ AnimationSubstitute:
 
 CopyMonsterSpriteData:
 	ld bc, TILE_SIZE
-	ld a, BANK(MonsterSprite)
-	jp FarCopyData2
+	farcopy_data9 MonsterSprite
+	ret
 
 HideSubstituteShowMonAnim:
 	ldh a, [hWhoseTurn]

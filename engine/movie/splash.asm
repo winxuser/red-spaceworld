@@ -5,16 +5,16 @@ LoadShootingStarGraphics:
 	ldh [rOBP1], a
 	ld de, MoveAnimationTiles1 tile 3 ; star tile (top left quadrant)
 	ld hl, vChars1 tile $20
-	lb bc, BANK(MoveAnimationTiles1), 1
-	call CopyVideoData
+	load_vram_bank9 MoveAnimationTiles1, 1
+	call CopyVideoData9
 	ld de, MoveAnimationTiles1 tile 19 ; star tile (bottom left quadrant)
 	ld hl, vChars1 tile $21
-	lb bc, BANK(MoveAnimationTiles1), 1
-	call CopyVideoData
+	load_vram_bank9 MoveAnimationTiles1, 1
+	call CopyVideoData9
 	ld de, FallingStar
 	ld hl, vChars1 tile $22
-	lb bc, BANK(FallingStar), (FallingStarEnd - FallingStar) / TILE_SIZE
-	call CopyVideoData
+	load_vram_bank9 FallingStar, (FallingStarEnd - FallingStar) / TILE_SIZE
+	call CopyVideoData9
 	ld hl, GameFreakLogoOAMData
 	ld de, wShadowOAMSprite24
 	ld bc, GameFreakLogoOAMDataEnd - GameFreakLogoOAMData

@@ -23,18 +23,17 @@ SpaceworldLocation_GetCurrentMapName::
     add hl, bc
     add hl, bc
 
-    ; Read the name pointer from bank $1C.
+    ; Read the name pointer from the table's full bank.
     ld de, wNameBuffer
     ld bc, 2
-    ld a, BANK(Region2ExternalMapEntries)
-    call FarCopyData
+    farcopy_data9 Region2ExternalMapEntries
 
     ld a, [wNameBuffer]
     ld l, a
     ld a, [wNameBuffer + 1]
     ld h, a
 
-    ld a, BANK(Region2ExternalMapEntries)
+    ld bc, BANK(Region2ExternalMapEntries)
     jr .copyName
 
 .nihon
@@ -50,24 +49,16 @@ SpaceworldLocation_GetCurrentMapName::
     cp c
     jr z, .foundSpecial
 
-    ; Skip bank byte and 2-byte name pointer.
+    ; Skip the four-byte bank/address descriptor.
+    inc hl
     inc hl
     inc hl
     inc hl
     jr .searchSpecial
 
 .foundSpecial
-    ; Read the ROM bank.
-    ld a, [hli]
-    ld b, a
-
-    ; Read the name pointer into HL.
-    ld a, [hli]
-    ld h, [hl]
-    ld l, a
-
-    ld a, b
-    jr .copyName
+    ; HL already points at the full far descriptor.
+    jr .copyDescriptor
 
 .checkOutdoor
     ; Unknown indoor maps have no automatic banner.
@@ -85,21 +76,31 @@ SpaceworldLocation_GetCurrentMapName::
     ; Read the outdoor location's name pointer.
     ld de, wNameBuffer
     ld bc, 2
-    ld a, BANK(ExternalMapEntries)
-    call FarCopyData
+    farcopy_data9 ExternalMapEntries
 
     ld a, [wNameBuffer]
     ld l, a
     ld a, [wNameBuffer + 1]
     ld h, a
 
-    ld a, BANK(ExternalMapEntries)
+    ld bc, BANK(ExternalMapEntries)
 
 .copyName
-    ; Copy the selected name to WRAM.
+    ; BC = bank word, HL = source address. Build the descriptor on stack.
+    push hl
+    push bc
+    ld hl, sp+0
+    call .copyDescriptor
+    inc sp
+    inc sp
+    inc sp
+    inc sp
+    ret
+
+.copyDescriptor
     ld de, wNameBuffer
     ld bc, 14
-    call FarCopyData
+    call FarCopyData9
 
     ld a, '@'
     ld [wNameBuffer + 14], a
@@ -158,6 +159,7 @@ SpaceworldLocation_IsEligible::
     inc hl
     inc hl
     inc hl
+    inc hl
     jr .search
 
 .yes
@@ -194,8 +196,7 @@ SpaceworldLocation_LoadFont::
     ld hl, TextBoxGraphics
     ld de, vChars2 tile $60
     ld bc, TextBoxGraphicsEnd - TextBoxGraphics
-    ld a, BANK(TextBoxGraphics)
-    call FarCopyData2
+    farcopy_data9 TextBoxGraphics
 
     ; Restore VRAM bank 0.
     xor a
@@ -562,7 +563,7 @@ SpaceworldLocation_WriteVRAM::
     ret
 
 SpaceworldLocation_SpecialMaps:
-    db SILENT_HILLS, BANK(SilentHillsName)
-    dw SilentHillsName
+    db SILENT_HILLS
+    mbc5_farptr SilentHillsName
 
     db $ff ; End of table

@@ -145,15 +145,19 @@ OakSpeech:
 	rst _DelayFrames
 	ld de, RedSprite
 	ld hl, vSprites
-	lb bc, BANK(RedSprite), $0C
+	ld bc, BANK(RedSprite)
 	ld a, [wPlayerGender] ; check gender
-	and a      ; check gender
+	and a
 	jr z, .NotGreen3
 	ld de,GreenSprite
-	lb bc, BANK(GreenSprite), $0C
+	ld bc, BANK(GreenSprite)
 .NotGreen3:
+	ld a, b ; bank high
+	rra
+	ld b, c ; bank low
+	ld c, $0c
 	ld hl, vSprites
-	call CopyVideoData
+	call CopyVideoData9
 	ld de,ShrinkPic1
 	lb bc, LOW(BANK(ShrinkPic1)), ($00 | (HIGH(BANK(ShrinkPic1)) << 7))
 	call IntroDisplayPicCenteredOrUpperRight

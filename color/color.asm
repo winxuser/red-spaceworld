@@ -1414,8 +1414,8 @@ ShinySparkleGFXEnd::
 LoadShinySparkleGFX::
 	ld de, ShinySparkleGFX
 	ld hl, vSprites tile $31
-	lb bc, BANK(ShinySparkleGFX), 4
-	jp CopyVideoData
+	load_vram_bank9 ShinySparkleGFX, 4
+	jp CopyVideoData9
 
 ; Load a yellow GBC sprite palette for shiny sparkles.
 LoadShinySparklePalette::

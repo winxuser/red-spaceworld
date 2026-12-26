@@ -34,12 +34,7 @@ HealParty:
 	push de
 	push bc
 
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld de, wMoveData
-	ld a, BANK(Moves)
-	call FarCopyData
+	call CopyMoveDataToWRAM9
 	ld a, [wMoveData + MOVE_PP]
 
 	pop bc
@@ -96,4 +91,14 @@ HealParty:
 	inc [hl]
 	dec b
 	jr nz, .ppup
+	ret
+
+; Shared by the three bank-$03 PP loaders. A = zero-based move index.
+; Retain the full wMoveData record, just as the former individual copies did.
+CopyMoveDataToWRAM9::
+	ld hl, Moves
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld de, wMoveData
+	farcopy_data9 Moves
 	ret

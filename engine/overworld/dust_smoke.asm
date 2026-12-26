@@ -79,8 +79,8 @@ LoadSmokeTileFourTimes::
 
 LoadSmokeTile:
 	ld de, SSAnneSmokePuffTile
-	lb bc, BANK(SSAnneSmokePuffTile), (SSAnneSmokePuffTileEnd - SSAnneSmokePuffTile) / TILE_SIZE
-	jp CopyVideoData
+	load_vram_bank9 SSAnneSmokePuffTile, (SSAnneSmokePuffTileEnd - SSAnneSmokePuffTile) / TILE_SIZE
+	jp CopyVideoData9
 
 SSAnneSmokePuffTile:
 	INCBIN "gfx/overworld/smoke.2bpp"

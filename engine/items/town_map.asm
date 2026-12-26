@@ -143,8 +143,8 @@ LoadTownMap_Fly::
 	call LoadFontTilePatterns
 	ld de, BirdSprite
 	ld hl, vSprites tile BIRD_BASE_TILE
-	lb bc, BANK(BirdSprite), 12
-	call CopyVideoData
+	load_vram_bank9 BirdSprite, 12
+	call CopyVideoData9
 
 	hlcoord 0, 0
 	ld b, $12
@@ -157,8 +157,7 @@ LoadTownMap_Fly::
 	ld hl, WorldMapTileGraphics
 	ld de, vChars2
 	ld bc, WorldMapTileGraphicsEnd - WorldMapTileGraphics
-	ld a, BANK(WorldMapTileGraphics)
-	call FarCopyData2
+	farcopy_data9 WorldMapTileGraphics
 	ld hl, UncompressedMap
 	ld de, wTileMap
 	ld bc, UncompressedMapEnd - UncompressedMap - 1 ; exclude the sentinel
@@ -347,8 +346,7 @@ LoadTownMap:
 	ld hl, WorldMapTileGraphics
 	ld de, vChars2
 	ld bc, WorldMapTileGraphicsEnd - WorldMapTileGraphics
-	ld a, BANK(WorldMapTileGraphics)
-	call FarCopyData2
+	farcopy_data9 WorldMapTileGraphics
 	ld hl, MonNestIcon
 	ld de, vSprites tile $04
 	ld bc, MonNestIconEnd - MonNestIcon

@@ -3,9 +3,9 @@ LoadPokedexTilePatterns:
 	call LoadHpBarAndStatusTilePatterns
 	ld de, PokedexTileGraphics
 	ld hl, vChars2 tile $60
-	lb bc, BANK(PokedexTileGraphics), (PokedexTileGraphicsEnd - PokedexTileGraphics) / TILE_SIZE
-	call CopyVideoData
+	load_vram_bank9 PokedexTileGraphics, (PokedexTileGraphicsEnd - PokedexTileGraphics) / TILE_SIZE
+	call CopyVideoData9
 	ld de, PokeballTileGraphics
 	ld hl, vChars2 tile $72
-	lb bc, BANK(PokeballTileGraphics), 1
-	jp CopyVideoData ; load pokeball tile for marking caught mons
+	load_vram_bank9 PokeballTileGraphics, 1
+	jp CopyVideoData9 ; load pokeball tile for marking caught mons

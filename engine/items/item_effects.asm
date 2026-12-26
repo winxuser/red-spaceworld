@@ -2527,12 +2527,8 @@ GetMaxPP:
 	ld a, [hl]
 	dec a
 	push hl
-	ld hl, Moves
-	ld bc, MOVE_LENGTH
-	call AddNTimes
-	ld de, wMoveData
-	ld a, BANK(Moves)
-	call FarCopyData
+	ASSERT BANK(GetMaxPP) == BANK(CopyMoveDataToWRAM9)
+	call CopyMoveDataToWRAM9
 	ld de, wMoveData + MOVE_PP
 	ld a, [de]
 	ld b, a ; b = normal max PP

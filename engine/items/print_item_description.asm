@@ -521,14 +521,14 @@ LoadPackGraphics::
 	; Load the original PACK item icons.
 	ld de, PackIconGFX
 	ld hl, vChars2 tile $40
-	lb bc, BANK(PackIconGFX), 15
-	call CopyVideoData
+	load_vram_bank9 PackIconGFX, 15
+	call CopyVideoData9
 
 	; Load the pocket navigation graphics.
 	ld de, PackNavigationGFX
 	ld hl, vChars2 tile $4f
-	lb bc, BANK(PackNavigationGFX), 4
-	jp CopyVideoData
+	load_vram_bank9 PackNavigationGFX, 4
+	jp CopyVideoData9
 
 PackIconGFX::
     INCBIN "gfx/pack/pack_icons.2bpp"

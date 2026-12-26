@@ -83,12 +83,12 @@ InitCutAnimOAM:
 ; tree
 	ld de, Overworld_GFX tile $0e ; $2d ; cuttable tree sprite top row
 	ld hl, vChars1 tile $7c
-	lb bc, BANK(Overworld_GFX), 2
-	call CopyVideoData
+	load_vram_bank9 Overworld_GFX, 2
+	call CopyVideoData9
 	ld de, Overworld_GFX tile $0d ; $3d ; cuttable tree sprite bottom row
 	ld hl, vChars1 tile $7e
-	lb bc, BANK(Overworld_GFX), 2
-	call CopyVideoData
+	load_vram_bank9 Overworld_GFX, 2
+	call CopyVideoData9
 	jr WriteCutAnimationOAMBlock
 .grass
 	ld hl, vChars1 tile $7c
@@ -114,8 +114,8 @@ InitCutAnimOAM:
 
 LoadCutGrassAnimationTilePattern:
 	ld de, MoveAnimationTiles1 tile 6 ; tile depicting a leaf
-	lb bc, BANK(MoveAnimationTiles1), 1
-	jp CopyVideoData
+	load_vram_bank9 MoveAnimationTiles1, 1
+	jp CopyVideoData9
 
 ; HAX: this used to be called "WriteCutOrBoulderDustAnimationOAMBlock", but the boulder
 ; code got move out so they could use different palettes.
