@@ -10,7 +10,8 @@ GetMachinePrice::
 	ld c, a
 	ld b, 0
 	add hl, bc
-	ld a, [hl] ; a contains byte whose high or low nybble is the TM price (in thousands)
+	ld bc, BANK(TechnicalMachinePrices)
+	call FarReadByte9 ; a contains byte whose high or low nybble is the TM price (in thousands)
 	srl d
 	jr nc, .highNybbleIsPrice ; is TM id odd?
 	swap a

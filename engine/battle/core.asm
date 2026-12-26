@@ -6902,22 +6902,22 @@ LoadHudTilePatterns:
 	ld hl, BattleHudTiles1
 	ld de, vChars2 tile $6d
 	ld bc, BattleHudTiles1End - BattleHudTiles1
-	ld a, BANK(BattleHudTiles1)
-	call FarCopyDataDouble
+	load_data_bank9 BattleHudTiles1
+	call FarCopyDataDouble9
 	ld hl, BattleHudTiles2
 	ld de, vChars2 tile $73
 	ld bc, BattleHudTiles3End - BattleHudTiles2
-	ld a, BANK(BattleHudTiles2)
-	jp FarCopyDataDouble
+	load_data_bank9 BattleHudTiles2
+	jp FarCopyDataDouble9
 .lcdEnabled
 	ld de, BattleHudTiles1
 	ld hl, vChars2 tile $6d
-	lb bc, BANK(BattleHudTiles1), (BattleHudTiles1End - BattleHudTiles1) / TILE_1BPP_SIZE
-	call CopyVideoDataDouble
+	load_vram_bank9 BattleHudTiles1, (BattleHudTiles1End - BattleHudTiles1) / TILE_1BPP_SIZE
+	call CopyVideoDataDouble9
 	ld de, BattleHudTiles2
 	ld hl, vChars2 tile $73
-	lb bc, BANK(BattleHudTiles2), (BattleHudTiles3End - BattleHudTiles2) / TILE_1BPP_SIZE
-	jp CopyVideoDataDouble
+	load_vram_bank9 BattleHudTiles2, (BattleHudTiles3End - BattleHudTiles2) / TILE_1BPP_SIZE
+	jp CopyVideoDataDouble9
 
 PrintEmptyString:
 	ld hl, .emptyString

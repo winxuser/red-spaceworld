@@ -9,11 +9,10 @@ DisplayDiploma::
 	ld hl, wStatusFlags5
 	set BIT_NO_TEXT_DELAY, [hl]
 	call DisableLCD
-	ld hl, CircleTile
+	ld hl, DiplomaCircleFarPtr
 	ld de, vChars2 tile CIRCLE_TILE_ID
 	ld bc, TILE_SIZE
-	ld a, BANK(CircleTile)
-	call FarCopyData2
+	call FarCopyData9
 	hlcoord 0, 0
 	lb bc, 16, 18
 	predef Diploma_TextBoxBorder
@@ -116,3 +115,6 @@ DiplomaCongrats:
 
 DiplomaGameFreak:
 	db "GAME FREAK@"
+
+DiplomaCircleFarPtr:
+	mbc5_farptr CircleTile

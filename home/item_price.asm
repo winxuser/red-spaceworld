@@ -4,12 +4,13 @@ GetItemPrice::
 	mbc5_push_bank
 	ld a, [wListMenuID]
 	cp MOVESLISTMENU
-	ASSERT BANK(ItemPrices) < $100, "Legacy data lookup requires a low bank"
-	ld a, BANK(ItemPrices)
+	ASSERT BANK(ItemPrices) < $200
+	ld bc, BANK(ItemPrices)
 	jr nz, .ok
-	ld a, $f ; hardcoded Bank
+	ld bc, $f ; legacy MOVESLISTMENU bank
 .ok
-	call SetRomBank
+	ld a, c
+	call SetRomBank9
 	ld hl, wItemPrices
 	ld a, [hli]
 	ld h, [hl]
@@ -31,9 +32,10 @@ GetItemPrice::
 	ldh [hItemPrice], a
 	jr .done
 .getTMPrice
-	ASSERT BANK(GetMachinePrice) < $100, "Legacy data lookup requires a low bank"
-	ld a, BANK(GetMachinePrice)
-	call SetRomBank
+	ASSERT BANK(GetMachinePrice) < $200
+	ld bc, BANK(GetMachinePrice)
+	ld a, c
+	call SetRomBank9
 	call GetMachinePrice
 .done
 	ld de, hItemPrice

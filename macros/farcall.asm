@@ -143,3 +143,11 @@ MACRO load_vram_bank9
 	ld a, HIGH(BANK(\1))
 	rra
 ENDM
+
+; Bank argument for FarCopyDataDouble9. Preserve BC, DE and HL.
+MACRO load_data_bank9
+	ASSERT BANK(\1) < $200, "MBC5 bank out of range"
+	ld a, HIGH(BANK(\1))
+	rra
+	ld a, LOW(BANK(\1))
+ENDM

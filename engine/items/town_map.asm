@@ -26,8 +26,8 @@ DisplayTownMap:
 	rst _CopyData
 	ld hl, vSprites tile BIRD_BASE_TILE
 	ld de, TownMapCursor
-	lb bc, BANK(TownMapCursor), (TownMapCursorEnd - TownMapCursor) / TILE_1BPP_SIZE
-	call CopyVideoDataDouble
+	load_vram_bank9 TownMapCursor, (TownMapCursorEnd - TownMapCursor) / TILE_1BPP_SIZE
+	call CopyVideoDataDouble9
 	xor a
 	ld [wWhichTownMapLocation], a
 	pop af
@@ -350,8 +350,8 @@ LoadTownMap:
 	ld hl, MonNestIcon
 	ld de, vSprites tile $04
 	ld bc, MonNestIconEnd - MonNestIcon
-	ld a, BANK(MonNestIcon)
-	call FarCopyDataDouble
+	load_data_bank9 MonNestIcon
+	call FarCopyDataDouble9
 	ld hl, UncompressedMap
 	ld de, wTileMap
 	ld bc, UncompressedMapEnd - UncompressedMap - 1 ; exclude the sentinel

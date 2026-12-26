@@ -17,14 +17,27 @@ ReadTrainer:
 ; get the pointer to trainer data for this class
 	ld a, [wCurOpponent]
 	sub OPP_ID_OFFSET + 1 ; convert value from pokemon to trainer
+	ld c, a
 	add a
-	ld hl, TrainerDataPointers
+	add c ; three bytes per trainer class
+	ASSERT NUM_TRAINERS <= 85
 	ld c, a
 	ld b, 0
-	add hl, bc ; hl points to trainer class
+	ld hl, TrainerDataPointers
+	add hl, bc
 	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	ld c, a ; bank low
+	ld a, [hli]
+	ld e, a
+	ld a, [hl]
+	ld d, a
+	rlca ; bank bit 8
+	res 7, d
+	ld b, 0
+	rl b
+	push bc ; retain full class-data bank across AddPartyMon calls
+	ld h, d
+	ld l, e
 	ld a, [wTrainerNo]
 	ld b, a
 ; At this point b contains the trainer number,
@@ -35,7 +48,7 @@ ReadTrainer:
 	dec b
 	jr z, .IterateTrainer
 .SkipTrainer
-	ld a, [hli]
+	call .ReadPartyByte
 	and a
 	jr nz, .SkipTrainer
 	jr .CheckNextTrainer
@@ -46,14 +59,14 @@ ReadTrainer:
 ; - if [wLoneAttackNo] != 0, one pokemon on the team has a special move
 ; else the first byte is the level of every pokemon on the team
 .IterateTrainer
-	ld a, [hli]
+	call .ReadPartyByte
 	cp $FF ; is the trainer special?
 	jr z, .SpecialTrainer ; if so, check for special moves
 	ld [wCurEnemyLevel], a
 .LoopTrainerData
-	ld a, [hli]
+	call .ReadPartyByte
 	and a ; have we reached the end of the trainer data?
-	jr z, .FinishUp
+	jp z, .FinishUp
 	ld [wCurPartySpecies], a
 	ld a, ENEMY_PARTY_DATA
 	ld [wMonDataLocation], a
@@ -66,11 +79,11 @@ ReadTrainer:
 ; - each pokemon has a specific level
 ;      (as opposed to the whole team being of the same level)
 ; - if [wLoneAttackNo] != 0, one pokemon on the team has a special move
-	ld a, [hli]
+	call .ReadPartyByte
 	and a ; have we reached the end of the trainer data?
 	jr z, .AddLoneMove
 	ld [wCurEnemyLevel], a
-	ld a, [hli]
+	call .ReadPartyByte
 	ld [wCurPartySpecies], a
 	ld a, ENEMY_PARTY_DATA
 	ld [wMonDataLocation], a
@@ -142,6 +155,8 @@ ReadTrainer:
 	ld a, b
 	ld [wEnemyMon6Moves + 2], a
 .FinishUp
+	inc sp
+	inc sp ; discard saved trainer-data bank word
 ; clear wAmountMoneyWon addresses
 	xor a
 	ld de, wAmountMoneyWon
@@ -163,4 +178,19 @@ ReadTrainer:
 	inc de
 	dec b
 	jr nz, .LastLoop ; repeat wCurEnemyLevel times
+	ret
+
+; Called only from the party-data scan, with the class bank word at the
+; top of ReadTrainer's stack. Preserve its cursor and BC loop counter.
+.ReadPartyByte
+	push bc
+	push hl
+	ld hl, sp+6 ; saved bank beneath return address, BC and HL
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+	pop hl
+	call FarReadByte9
+	inc hl
+	pop bc
 	ret

@@ -39,31 +39,27 @@ DisplayTitleScreen:
 	call ClearScreen
 	call DisableLCD
 	call LoadFontTilePatterns
-	ld hl, NintendoCopyrightLogoGraphics
+	ld hl, TitleGraphicsFarPtrs.copyright
 	ld de, vTitleLogo2 tile 16
 	ld bc, 5 tiles
-	ld a, BANK(NintendoCopyrightLogoGraphics)
-	call FarCopyData2
-	ld hl, GameFreakLogoGraphics
+	call FarCopyData9
+	ld hl, TitleGraphicsFarPtrs.gameFreak
 	ld de, vTitleLogo2 tile (16 + 5)
 	ld bc, 9 tiles
-	ld a, BANK(GameFreakLogoGraphics)
-	call FarCopyData2
-	ld hl, PokemonLogoGraphics
+	call FarCopyData9
+	ld hl, TitleGraphicsFarPtrs.logo
 	ld de, vTitleLogo
 	ld bc, $60 tiles
-	ld a, BANK(PokemonLogoGraphics)
-	call FarCopyData2          ; first chunk
-	ld hl, PokemonLogoGraphics tile $60
+	call FarCopyData9          ; first chunk
+	ld hl, TitleGraphicsFarPtrs.logoSecond
 	ld de, vTitleLogo2
 	ld bc, $10 tiles
-	ld a, BANK(PokemonLogoGraphics)
-	call FarCopyData2          ; second chunk
+	call FarCopyData9          ; second chunk
 	ld hl, Version_GFX
 	ld de, vChars2 tile $60 + (10 tiles - (Version_GFXEnd - Version_GFX) * 2) / 2
 	ld bc, Version_GFXEnd - Version_GFX
-	ld a, BANK(Version_GFX)
-	call FarCopyDataDouble
+	load_data_bank9 Version_GFX
+	call FarCopyDataDouble9
 	call ClearBothBGMaps
 
 ; place tiles for pokemon logo (except for the last row)
@@ -321,11 +317,10 @@ ScrollTitleScreenGameVersion:
 	ret
 
 DrawPlayerCharacter:
-	ld hl, PlayerCharacterTitleGraphics
+	ld hl, TitleGraphicsFarPtrs.player
 	ld de, vSprites
 	ld bc, PlayerCharacterTitleGraphicsEnd - PlayerCharacterTitleGraphics
-	ld a, BANK(PlayerCharacterTitleGraphics)
-	call FarCopyData2
+	call FarCopyData9
 	call ClearSprites
 	xor a
 	ld [wPlayerCharacterOAMTile], a
@@ -383,8 +378,8 @@ LoadCopyrightAndTextBoxTiles:
 LoadCopyrightTiles:
 	ld de, NintendoCopyrightLogoGraphics
 	ld hl, vChars2 tile $60
-	lb bc, BANK(NintendoCopyrightLogoGraphics), (GameFreakLogoGraphicsEnd - NintendoCopyrightLogoGraphics) / TILE_SIZE
-	call CopyVideoData
+	load_vram_bank9 NintendoCopyrightLogoGraphics, (GameFreakLogoGraphicsEnd - NintendoCopyrightLogoGraphics) / TILE_SIZE
+	call CopyVideoData9
 	hlcoord 2, 7
 	ld de, CopyrightTextString
 	jp PlaceString
@@ -417,3 +412,15 @@ DebugNewGamePlayerName:
 
 DebugNewGameRivalName:
 	db "SONY@"
+
+TitleGraphicsFarPtrs:
+.copyright
+	mbc5_farptr NintendoCopyrightLogoGraphics
+.gameFreak
+	mbc5_farptr GameFreakLogoGraphics
+.logo
+	mbc5_farptr PokemonLogoGraphics
+.logoSecond
+	dw BANK(PokemonLogoGraphics), PokemonLogoGraphics tile $60
+.player
+	mbc5_farptr PlayerCharacterTitleGraphics

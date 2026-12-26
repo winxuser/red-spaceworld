@@ -342,7 +342,6 @@ PrintListMenuEntries::
 ; print item price
 	push hl
 	call ReadInventoryListByteDE
-	ld de, ItemPrices
 	ld [wCurItem], a
 	call GetItemPrice
 	pop hl

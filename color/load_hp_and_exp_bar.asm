@@ -1,28 +1,30 @@
-; This file only included if GEN_2_GRAPHICS is set
+; This file only included if GEN_2_GRAPHICS is set.
+; Use the full bank for each source, both with the LCD on and off.
 
 LoadHPBarAndEXPBar::
+	ldh a, [rLCDC]
+	bit B_LCDC_ENABLE, a
+	jr z, .lcdOff
+
 	ld de, HpBarAndStatusGraphics
 	ld hl, vChars2 tile $62
-	lb bc, BANK(HpBarAndStatusGraphics), (HpBarAndStatusGraphicsEnd - HpBarAndStatusGraphics) / $10
-	call GoodCopyVideoData
+	load_vram_bank9 HpBarAndStatusGraphics, (HpBarAndStatusGraphicsEnd - HpBarAndStatusGraphics) / TILE_SIZE
+	call CopyVideoData9
 	ld de, EXPBarGraphics
 	ld hl, vChars1 tile $40
-	lb bc, BANK(EXPBarGraphics), (EXPBarGraphicsEnd - EXPBarGraphics) / $10
-GoodCopyVideoData:
-	ldh a, [rLCDC]
-	bit 7, a ; is the LCD enabled?
-	jp nz, CopyVideoData ; if LCD is on, transfer during V-blank
-	ld a, b
-	push hl
-	push de
-	ld h, 0
-	ld l, c
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	ld b, h
-	ld c, l
-	pop hl
-	pop de
-	jp FarCopyData2 ; if LCD is off, transfer all at once
+	load_vram_bank9 EXPBarGraphics, (EXPBarGraphicsEnd - EXPBarGraphics) / TILE_SIZE
+	jp CopyVideoData9
+
+.lcdOff
+	ld hl, .hpPtr
+	ld de, vChars2 tile $62
+	ld bc, HpBarAndStatusGraphicsEnd - HpBarAndStatusGraphics
+	call FarCopyData9
+	ld hl, .expPtr
+	ld de, vChars1 tile $40
+	ld bc, EXPBarGraphicsEnd - EXPBarGraphics
+	jp FarCopyData9
+.hpPtr
+	mbc5_farptr HpBarAndStatusGraphics
+.expPtr
+	mbc5_farptr EXPBarGraphics
