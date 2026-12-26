@@ -80,9 +80,9 @@ DisplayTownMap:
 	pop hl
 	pop af
 	ld [hl], a
-	; The Town Map overwrites sprite tiles. Reload the complete current
-	; map sprite set, not merely the player's tiles, before returning.
-	jp ReloadMapSpriteTilePatterns
+	; The normal menu/dialogue close path restores overworld sprites.
+	; Do not reinitialize the map's sprite set while still in the Town Map.
+	ret
 .pressedUp
 	ld a, [wWhichTownMapLocation]
 	inc a
