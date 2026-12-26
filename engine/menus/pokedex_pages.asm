@@ -1548,7 +1548,7 @@ ShowPokedexSelectedMove::
 	pop af
 	ld [wPlayerMoveType], a
 
-	hlcoord 2, 6
+	hlcoord 2, 5
 	ld de, .category
 	call PlaceString
 	ld hl, sp+MOVE_EFFECT
@@ -1570,10 +1570,10 @@ ShowPokedexSelectedMove::
 	jr c, .printCategory
 	ld de, .special
 .printCategory
-	hlcoord 11, 6
+	hlcoord 11, 5
 	call PlaceString
 
-	hlcoord 2, 8
+	hlcoord 2, 6
 	ld de, .power
 	call PlaceString
 	ld hl, sp+MOVE_EFFECT
@@ -1588,7 +1588,7 @@ ShowPokedexSelectedMove::
 	jr z, .noPower
 	ld d, h
 	ld e, l
-	hlcoord 11, 8
+	hlcoord 11, 6
 	lb bc, 1, 3
 	call PrintNumber
 	jr .accuracyField
@@ -1598,11 +1598,11 @@ ShowPokedexSelectedMove::
 .noPower
 	ld de, .noValue
 .printPowerText
-	hlcoord 11, 8
+	hlcoord 11, 6
 	call PlaceString
 
 .accuracyField
-	hlcoord 2, 10
+	hlcoord 2, 7
 	ld de, .accuracy
 	call PlaceString
 	ld hl, sp+MOVE_EFFECT
@@ -1616,27 +1616,38 @@ ShowPokedexSelectedMove::
 	ld hl, sp+1
 	ld d, h
 	ld e, l
-	hlcoord 11, 10
+	hlcoord 11, 7
 	lb bc, 1, 3
 	call PrintNumber
 	pop af
-	hlcoord 14, 10
+	hlcoord 14, 7
 	ld [hl], '%'
 	jr .ppField
 .alwaysHits
-	hlcoord 11, 10
+	hlcoord 11, 7
 	ld de, .always
 	call PlaceString
 .ppField
-	hlcoord 2, 12
+	hlcoord 2, 8
 	ld de, .pp
 	call PlaceString
 	ld hl, sp+MOVE_PP
 	ld d, h
 	ld e, l
-	hlcoord 11, 12
+	hlcoord 11, 8
 	lb bc, 1, 3
 	call PrintNumber
+
+	hlcoord 2, 10
+	ld de, .effectLabel
+	call PlaceString
+	ld hl, sp+MOVE_LENGTH+1
+	ld b, [hl]
+	ld hl, sp+MOVE_EFFECT
+	ld a, [hl]
+	call GetDexMoveDescription
+	hlcoord 2, 11
+	call PlaceString
 
 	hlcoord 2, 16
 	ld de, .back
@@ -1679,6 +1690,7 @@ ShowPokedexSelectedMove::
 .accuracy: db "ACCURACY@"
 .always:   db "ALWAYS@"
 .pp:       db "BASE PP@"
+.effectLabel: db "EFFECT@"
 .back:     db "A/B BACK@"
 
 ; A = power, B = effect. Carry means damage is fixed, variable or an
@@ -1718,3 +1730,36 @@ DexMoveAccuracyPercent:
 .done
 	ld a, b
 	ret
+
+; A = effect ID, B = move ID. Return the description pointer in DE.
+GetDexMoveDescription:
+	ld c, a
+	ld hl, DexMoveDescriptionOverrides
+.loop
+	ld a, [hli]
+	and a
+	jr z, .effect
+	cp b
+	jr z, .found
+	inc hl
+	inc hl
+	jr .loop
+.effect
+	ld a, c
+	cp NUM_MOVE_EFFECTS + 1
+	jr nc, .fallback
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, DexMoveEffectDescriptionPointers
+	add hl, de
+.found
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	ret
+.fallback
+	ld de, DexMoveEffectDesc_NO_ADDITIONAL_EFFECT
+	ret
+
+INCLUDE "data/moves/dex_descriptions.asm"
