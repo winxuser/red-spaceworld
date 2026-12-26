@@ -170,9 +170,7 @@ FarCopyDataImpl:
 	mbc5_push_bank
 	ld a, [wBuffer]
 	call SetRomBank
-	rst _CopyData
-	mbc5_pop_bank
-	ret
+	jp FarCopyDataRestore
 
 ; Read one byte from a nine-bit ROM bank.
 ; BC = bank ($000-$1ff), HL = source address ($4000-$7fff).
@@ -212,9 +210,7 @@ FarCopyData9::
 	pop af
 	call SetRomBank9
 	pop bc
-	rst _CopyData
-	mbc5_pop_bank
-	ret
+	jp FarCopyDataRestore
 
 ; Relocate the expanded far-text handler out of the fixed
 ; LoadMonFrontSprite ROM0 range (ends immediately before $1DD9).

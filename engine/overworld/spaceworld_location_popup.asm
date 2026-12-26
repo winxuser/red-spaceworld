@@ -188,8 +188,8 @@ SpaceworldLocation_LoadFont::
     ld hl, FontGraphics
     ld de, vFont
     ld bc, FontGraphicsEnd - FontGraphics
-    ld a, BANK(FontGraphics)
-    call FarCopyDataDouble
+    load_data_bank9 FontGraphics
+    call FarCopyDataDouble9
 
     ; Load the Gold/Silver textbox border graphics
     ; into VRAM bank 1 as well.

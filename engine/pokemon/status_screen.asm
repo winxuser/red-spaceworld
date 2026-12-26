@@ -452,20 +452,20 @@ StatusScreen:
 .LoadStatusScreenGraphics:
 	ld de, BattleHudTiles1
 	ld hl, vChars2 tile $6d
-	lb bc, BANK(BattleHudTiles1), 3
-	call CopyVideoDataDouble
+	load_vram_bank9 BattleHudTiles1, 3
+	call CopyVideoDataDouble9
 	ld de, BattleHudTiles2
 	ld hl, vChars2 tile $78
-	lb bc, BANK(BattleHudTiles2), 1
-	call CopyVideoDataDouble
+	load_vram_bank9 BattleHudTiles2, 1
+	call CopyVideoDataDouble9
 	ld de, BattleHudTiles3
 	ld hl, vChars2 tile $76
-	lb bc, BANK(BattleHudTiles3), 2
-	call CopyVideoDataDouble
+	load_vram_bank9 BattleHudTiles3, 2
+	call CopyVideoDataDouble9
 	ld de, PTile
 	ld hl, vChars2 tile $72
-	lb bc, BANK(PTile), 1
-	jp CopyVideoDataDouble
+	load_vram_bank9 PTile, 1
+	jp CopyVideoDataDouble9
 
 PrintStatsBox:
 	ld a, d

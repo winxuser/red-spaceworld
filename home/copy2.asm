@@ -5,35 +5,43 @@ FarCopyData2::
 	mbc5_push_bank
 	ldh a, [hROMBankTemp]
 	call SetRomBank
+FarCopyDataRestore::
 	rst _CopyData
 	mbc5_pop_bank
 	ret
 
 FarCopyData3::
-; Copy bc bytes from a:de to hl.
-	ldh [hROMBankTemp], a
-	mbc5_push_bank
-	ldh a, [hROMBankTemp]
-	call SetRomBank
+; Copy bc bytes from a:de to hl, preserving both pointers.
 	push hl
 	push de
-	push de
-	ld d, h
-	ld e, l
-	pop hl
-	rst _CopyData
+	push hl
+	ld h, d
+	ld l, e
+	pop de
+	call FarCopyData2
 	pop de
 	pop hl
-	mbc5_pop_bank
 	ret
 
 FarCopyDataDouble::
-; Expand bc bytes of 1bpp image data
-; from a:hl to 2bpp data at de.
+; Legacy low-bank entry. Save original flags before clearing the high bit.
 	ldh [hROMBankTemp], a
 	mbc5_push_bank
+	and a
+	jr FarCopyDataDoubleSelectBank
+
+FarCopyDataDouble9::
+; Carry = bank bit 8, A = bank low, HL = source, DE = destination.
+; Expand BC nonzero bytes of 1bpp to 2bpp with the LCD off.
+	ldh [hROMBankTemp], a
+	mbc5_push_bank
+FarCopyDataDoubleSelectBank:
 	ldh a, [hROMBankTemp]
-	call SetRomBank
+	push bc
+	ld b, 0
+	rl b
+	call SetRomBank9
+	pop bc
 .loop
 	ld a, [hli]
 	ld [de], a
@@ -82,6 +90,7 @@ CopyVideoDataBankReady::
 
 .done
 	ldh [hVBlankCopySize], a
+.finish
 	call DelayFrame
 	mbc5_pop_bank
 	pop af
@@ -98,18 +107,27 @@ CopyVideoDataBankReady::
 	jr .loop
 
 CopyVideoDataDouble::
-; Wait for the next VBlank, then copy c 1bpp
-; tiles from b:de to hl, 8 tiles at a time.
-; This takes c/8 frames.
+; Legacy low-bank entry. Preserve the original auto-transfer flags.
 	ldh a, [hAutoBGTransferEnabled]
 	push af
-	xor a ; disable auto-transfer while copying
+	xor a
+	jr CopyVideoDataDoubleSelectBank
+
+CopyVideoDataDouble9::
+; Carry = bank bit 8; B = bank low; C = 1bpp tiles.
+; DE = source, HL = destination. Transfer eight tiles per VBlank.
+	ldh a, [hAutoBGTransferEnabled]
+	push af
+	ld a, 0 ; preserve incoming carry
+CopyVideoDataDoubleSelectBank:
 	ldh [hAutoBGTransferEnabled], a
 	mbc5_push_bank
-	ldh [hROMBankTemp], a ; keep the legacy scratch value
-
+	ldh [hROMBankTemp], a
 	ld a, b
-	call SetRomBank
+	ld b, 0
+	rl b
+	call SetRomBank9
+	ld b, a
 
 	ld a, e
 	ldh [hVBlankCopyDoubleSource], a
@@ -128,11 +146,7 @@ CopyVideoDataDouble::
 
 .done
 	ldh [hVBlankCopyDoubleSize], a
-	call DelayFrame
-	mbc5_pop_bank
-	pop af
-	ldh [hAutoBGTransferEnabled], a
-	ret
+	jp CopyVideoDataBankReady.finish
 
 .keepgoing
 	ld a, 8

@@ -243,6 +243,7 @@ ROMX $45
 ROMX $46
 	"Overworld Time Palettes"
 ROMX $47
+	"HP and EXP Graphics Loader"
 ROMX $48
     "Extended Tileset Graphics 1"
 ROMX $49

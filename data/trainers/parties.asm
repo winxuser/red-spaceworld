@@ -1,52 +1,60 @@
+; Trainer class pointer: low bank byte, address with bank bit 8 in bit 15.
+MACRO trainer_party_ptr
+	ASSERT BANK(\1) < $200
+	ASSERT \1 >= $4000 && \1 < $8000
+	db LOW(BANK(\1))
+	dw \1 | (HIGH(BANK(\1)) << 15)
+ENDM
+
 TrainerDataPointers:
-	table_width 2
-	dw YoungsterData
-	dw BugCatcherData
-	dw LassData
-	dw SailorData
-	dw JrTrainerMData
-	dw JrTrainerFData
-	dw PokemaniacData
-	dw SuperNerdData
-	dw HikerData
-	dw BikerData
-	dw BurglarData
-	dw EngineerData
-	dw UnusedJugglerData
-	dw FisherData
-	dw SwimmerData
-	dw CueBallData
-	dw GamblerData
-	dw BeautyData
-	dw PsychicData
-	dw RockerData
-	dw JugglerData
-	dw TamerData
-	dw BirdKeeperData
-	dw BlackbeltData
-	dw Rival1Data
-	dw ProfOakData
-	dw ChiefData
-	dw ScientistData
-	dw GiovanniData
-	dw RocketData
-	dw CooltrainerMData
-	dw CooltrainerFData
-	dw BrunoData
-	dw BrockData
-	dw MistyData
-	dw LtSurgeData
-	dw ErikaData
-	dw KogaData
-	dw BlaineData
-	dw SabrinaData
-	dw GentlemanData
-	dw Rival2Data
-	dw Rival3Data
-	dw LoreleiData
-	dw ChannelerData
-	dw AgathaData
-	dw LanceData
+	table_width 3
+	trainer_party_ptr YoungsterData
+	trainer_party_ptr BugCatcherData
+	trainer_party_ptr LassData
+	trainer_party_ptr SailorData
+	trainer_party_ptr JrTrainerMData
+	trainer_party_ptr JrTrainerFData
+	trainer_party_ptr PokemaniacData
+	trainer_party_ptr SuperNerdData
+	trainer_party_ptr HikerData
+	trainer_party_ptr BikerData
+	trainer_party_ptr BurglarData
+	trainer_party_ptr EngineerData
+	trainer_party_ptr UnusedJugglerData
+	trainer_party_ptr FisherData
+	trainer_party_ptr SwimmerData
+	trainer_party_ptr CueBallData
+	trainer_party_ptr GamblerData
+	trainer_party_ptr BeautyData
+	trainer_party_ptr PsychicData
+	trainer_party_ptr RockerData
+	trainer_party_ptr JugglerData
+	trainer_party_ptr TamerData
+	trainer_party_ptr BirdKeeperData
+	trainer_party_ptr BlackbeltData
+	trainer_party_ptr Rival1Data
+	trainer_party_ptr ProfOakData
+	trainer_party_ptr ChiefData
+	trainer_party_ptr ScientistData
+	trainer_party_ptr GiovanniData
+	trainer_party_ptr RocketData
+	trainer_party_ptr CooltrainerMData
+	trainer_party_ptr CooltrainerFData
+	trainer_party_ptr BrunoData
+	trainer_party_ptr BrockData
+	trainer_party_ptr MistyData
+	trainer_party_ptr LtSurgeData
+	trainer_party_ptr ErikaData
+	trainer_party_ptr KogaData
+	trainer_party_ptr BlaineData
+	trainer_party_ptr SabrinaData
+	trainer_party_ptr GentlemanData
+	trainer_party_ptr Rival2Data
+	trainer_party_ptr Rival3Data
+	trainer_party_ptr LoreleiData
+	trainer_party_ptr ChannelerData
+	trainer_party_ptr AgathaData
+	trainer_party_ptr LanceData
 	assert_table_length NUM_TRAINERS
 
 ; if first byte != $FF, then

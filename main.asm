@@ -41,9 +41,12 @@ INCLUDE "engine/events/display_pokedex.asm"
 ; Hooks for color hack
 INCLUDE "color/cable_club.asm"
 INCLUDE "color/oak_intro.asm"
+PUSHS
+SECTION "HP and EXP Graphics Loader", ROMX
 IF GEN_2_GRAPHICS
 INCLUDE "color/load_hp_and_exp_bar.asm"
 ENDC
+POPS
 
 
 SECTION "Pokemart Engine", ROMX
