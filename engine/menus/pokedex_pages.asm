@@ -56,42 +56,42 @@ DrawPokedexDetailTileLine:
 	pop bc
 	ret
 
-; Original 2bpp line art: one-pixel rails with accented corners and a
-; matching information-page divider. Colour zero is the background.
+; Original 2bpp line art: one-pixel frame and divider. All strokes use
+; palette colour 2 consistently; colour zero is the background.
 PokedexDetailFrameGfx:
 	; TOP_LEFT
-	db $00, $00, $70, $7f, $40, $40, $40, $40
-	db $40, $00, $40, $00, $40, $00, $40, $00
+	db $00, $00, $00, $7f, $00, $40, $00, $40
+	db $00, $40, $00, $40, $00, $40, $00, $40
 	; TOP
 	db $00, $00, $00, $ff, $00, $00, $00, $00
 	db $00, $00, $00, $00, $00, $00, $00, $00
 	; TOP_RIGHT
-	db $00, $00, $0e, $fe, $02, $02, $02, $02
-	db $02, $00, $02, $00, $02, $00, $02, $00
+	db $00, $00, $00, $fe, $00, $02, $00, $02
+	db $00, $02, $00, $02, $00, $02, $00, $02
 	; LEFT
-	db $40, $00, $40, $00, $40, $00, $40, $00
-	db $40, $00, $40, $00, $40, $00, $40, $00
+	db $00, $40, $00, $40, $00, $40, $00, $40
+	db $00, $40, $00, $40, $00, $40, $00, $40
 	; RIGHT
-	db $02, $00, $02, $00, $02, $00, $02, $00
-	db $02, $00, $02, $00, $02, $00, $02, $00
+	db $00, $02, $00, $02, $00, $02, $00, $02
+	db $00, $02, $00, $02, $00, $02, $00, $02
 	; BOT_LEFT
-	db $40, $00, $40, $00, $40, $00, $40, $00
-	db $40, $40, $40, $40, $70, $7f, $00, $00
+	db $00, $40, $00, $40, $00, $40, $00, $40
+	db $00, $40, $00, $40, $00, $7f, $00, $00
 	; BOTTOM
 	db $00, $00, $00, $00, $00, $00, $00, $00
 	db $00, $00, $00, $00, $00, $ff, $00, $00
 	; BOT_RIGHT
-	db $02, $00, $02, $00, $02, $00, $02, $00
-	db $02, $02, $02, $02, $0e, $fe, $00, $00
+	db $00, $02, $00, $02, $00, $02, $00, $02
+	db $00, $02, $00, $02, $00, $fe, $00, $00
 	; DIV_LEFT
-	db $40, $00, $40, $00, $40, $00, $40, $00
-	db $7f, $00, $40, $00, $40, $00, $40, $00
+	db $00, $40, $00, $40, $00, $40, $00, $40
+	db $00, $7f, $00, $40, $00, $40, $00, $40
 	; DIVIDER
 	db $00, $00, $00, $00, $00, $00, $00, $00
-	db $ff, $00, $00, $00, $00, $00, $00, $00
+	db $00, $ff, $00, $00, $00, $00, $00, $00
 	; DIV_RIGHT
-	db $02, $00, $02, $00, $02, $00, $02, $00
-	db $fe, $00, $02, $00, $02, $00, $02, $00
+	db $00, $02, $00, $02, $00, $02, $00, $02
+	db $00, $fe, $00, $02, $00, $02, $00, $02
 PokedexDetailFrameGfxEnd:
 	ASSERT PokedexDetailFrameGfxEnd - PokedexDetailFrameGfx == (DEX_FRAME_DIV_RIGHT - DEX_FRAME_TOP_LEFT + 1) * TILE_SIZE
 	ASSERT DEX_FRAME_DIV_RIGHT < $60
