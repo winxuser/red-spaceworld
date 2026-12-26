@@ -11,10 +11,10 @@ MapPalettesAfternoon:
 	RGB 13, 11, 11
 	RGB  7,  7,  7
 
-; 0x02: OUTDOOR_RED (Flowers, Roof Accents)
+; 0x02: OUTDOOR_RED (Pink Flowers, Red Accents)
 	RGB 30, 26, 18
-	RGB 31, 13, 11
-	RGB 20,  5,  4
+	RGB 31, 15, 20
+	RGB 22,  7, 11
 	RGB  7,  7,  7
 
 ; 0x03: OUTDOOR_GREEN (Grass)

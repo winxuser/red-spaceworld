@@ -241,6 +241,7 @@ ROMX $45
 	"Map Header Pointers"
 	"Map Header Banks"
 ROMX $46
+	"Overworld Time Palettes"
 ROMX $47
 ROMX $48
     "Extended Tileset Graphics 1"

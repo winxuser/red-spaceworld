@@ -1,13 +1,111 @@
+; Keep the expanded tables and their loader together in an MBC5 ROM bank.
+PUSHS
+SECTION "Overworld Time Palettes", ROMX, BANK[$46]
+
 INCLUDE "color/data/map_palettes.asm"
 INCLUDE "color/data/map_palettes_morning.asm"
-INCLUDE "color/data/map_palettes_afternoon.asm"
 INCLUDE "color/data/map_palettes_night.asm"
+INCLUDE "color/data/map_palettes_afternoon.asm"
+INCLUDE "color/data/map_palettes_midnight.asm"
+INCLUDE "color/data/map_palettes_late_night.asm"
+INCLUDE "color/data/map_palettes_dawn.asm"
+INCLUDE "color/data/map_palettes_sunrise.asm"
+INCLUDE "color/data/map_palettes_midday.asm"
+INCLUDE "color/data/map_palettes_late_day.asm"
+INCLUDE "color/data/map_palettes_sunset.asm"
+INCLUDE "color/data/map_palettes_dusk.asm"
 INCLUDE "color/data/map_palette_sets.asm"
 INCLUDE "color/data/map_palette_assignments.asm"
 INCLUDE "color/data/roofpalettes.asm"
 INCLUDE "color/data/roofpalettes_morning.asm"
-INCLUDE "color/data/roofpalettes_afternoon.asm"
 INCLUDE "color/data/roofpalettes_night.asm"
+INCLUDE "color/data/roofpalettes_afternoon.asm"
+INCLUDE "color/data/roofpalettes_midnight.asm"
+INCLUDE "color/data/roofpalettes_late_night.asm"
+INCLUDE "color/data/roofpalettes_dawn.asm"
+INCLUDE "color/data/roofpalettes_sunrise.asm"
+INCLUDE "color/data/roofpalettes_midday.asm"
+INCLUDE "color/data/roofpalettes_late_day.asm"
+INCLUDE "color/data/roofpalettes_sunset.asm"
+INCLUDE "color/data/roofpalettes_dusk.asm"
+
+DEF TIME_STAGE_DAY EQU 0
+DEF TIME_STAGE_MORNING EQU 1
+DEF TIME_STAGE_NIGHT EQU 2
+DEF TIME_STAGE_AFTERNOON EQU 3
+DEF TIME_STAGE_MIDNIGHT EQU 4
+DEF TIME_STAGE_LATE_NIGHT EQU 5
+DEF TIME_STAGE_DAWN EQU 6
+DEF TIME_STAGE_SUNRISE EQU 7
+DEF TIME_STAGE_MIDDAY EQU 8
+DEF TIME_STAGE_LATE_DAY EQU 9
+DEF TIME_STAGE_SUNSET EQU 10
+DEF TIME_STAGE_DUSK EQU 11
+DEF NUM_TIME_STAGES EQU 12
+
+; One entry per two-hour interval; preserve the existing four stage IDs.
+TimeOfDayStagesByTwoHours:
+	db TIME_STAGE_MIDNIGHT ; 00:00-01:59
+	db TIME_STAGE_LATE_NIGHT ; 02:00-03:59
+	db TIME_STAGE_DAWN ; 04:00-05:59
+	db TIME_STAGE_SUNRISE ; 06:00-07:59
+	db TIME_STAGE_MORNING ; 08:00-09:59
+	db TIME_STAGE_DAY ; 10:00-11:59
+	db TIME_STAGE_MIDDAY ; 12:00-13:59
+	db TIME_STAGE_LATE_DAY ; 14:00-15:59
+	db TIME_STAGE_AFTERNOON ; 16:00-17:59
+	db TIME_STAGE_SUNSET ; 18:00-19:59
+	db TIME_STAGE_DUSK ; 20:00-21:59
+	db TIME_STAGE_NIGHT ; 22:00-23:59
+	ASSERT @ - TimeOfDayStagesByTwoHours == 12
+
+TimeMapPalettePointers:
+	table_width 2, TimeMapPalettePointers
+	dw MapPalettes ; TIME_STAGE_DAY
+	dw MapPalettesMorning ; TIME_STAGE_MORNING
+	dw MapPalettesNight ; TIME_STAGE_NIGHT
+	dw MapPalettesAfternoon ; TIME_STAGE_AFTERNOON
+	dw MapPalettesMidnight ; TIME_STAGE_MIDNIGHT
+	dw MapPalettesLateNight ; TIME_STAGE_LATE_NIGHT
+	dw MapPalettesDawn ; TIME_STAGE_DAWN
+	dw MapPalettesSunrise ; TIME_STAGE_SUNRISE
+	dw MapPalettesMidday ; TIME_STAGE_MIDDAY
+	dw MapPalettesLateDay ; TIME_STAGE_LATE_DAY
+	dw MapPalettesSunset ; TIME_STAGE_SUNSET
+	dw MapPalettesDusk ; TIME_STAGE_DUSK
+	assert_table_length NUM_TIME_STAGES
+
+TimeRoofPointers:
+	table_width 2, TimeRoofPointers
+	dw RoofPalettes ; TIME_STAGE_DAY
+	dw RoofPalettesMorning ; TIME_STAGE_MORNING
+	dw RoofPalettesNight ; TIME_STAGE_NIGHT
+	dw RoofPalettesAfternoon ; TIME_STAGE_AFTERNOON
+	dw RoofPalettesMidnight ; TIME_STAGE_MIDNIGHT
+	dw RoofPalettesLateNight ; TIME_STAGE_LATE_NIGHT
+	dw RoofPalettesDawn ; TIME_STAGE_DAWN
+	dw RoofPalettesSunrise ; TIME_STAGE_SUNRISE
+	dw RoofPalettesMidday ; TIME_STAGE_MIDDAY
+	dw RoofPalettesLateDay ; TIME_STAGE_LATE_DAY
+	dw RoofPalettesSunset ; TIME_STAGE_SUNSET
+	dw RoofPalettesDusk ; TIME_STAGE_DUSK
+	assert_table_length NUM_TIME_STAGES
+
+TimeRegion2RoofPointers:
+	table_width 2, TimeRegion2RoofPointers
+	dw Region2RoofPalettes ; TIME_STAGE_DAY
+	dw Region2RoofPalettesMorning ; TIME_STAGE_MORNING
+	dw Region2RoofPalettesNight ; TIME_STAGE_NIGHT
+	dw Region2RoofPalettesAfternoon ; TIME_STAGE_AFTERNOON
+	dw Region2RoofPalettesMidnight ; TIME_STAGE_MIDNIGHT
+	dw Region2RoofPalettesLateNight ; TIME_STAGE_LATE_NIGHT
+	dw Region2RoofPalettesDawn ; TIME_STAGE_DAWN
+	dw Region2RoofPalettesSunrise ; TIME_STAGE_SUNRISE
+	dw Region2RoofPalettesMidday ; TIME_STAGE_MIDDAY
+	dw Region2RoofPalettesLateDay ; TIME_STAGE_LATE_DAY
+	dw Region2RoofPalettesSunset ; TIME_STAGE_SUNSET
+	dw Region2RoofPalettesDusk ; TIME_STAGE_DUSK
+	assert_table_length NUM_TIME_STAGES
 
 DEF TILESET_SIZE EQU $60
 
@@ -20,17 +118,36 @@ LoadTilesetPalette::
 	ld d, a
 	xor a
 	ldh [rWBK], a
-	ld a, [wCurMapTileset] ; Located in wram bank 1
+	ld a, [wCurMapTileset] ; WRAM bank 1
 	ld b, a
+	call GetTimeOfDayStage
+	ld [wLastTimeOfDayStage], a
+	ld e, a ; Snapshot the stage for terrain and roofs.
 	ld a, $02
 	ldh [rWBK], a
-	push de ; push previous wram bank
+	push de ; Previous WRAM bank and clock stage.
 
 	ld a, 1
 	ld [W2_TileBasedPalettes], a
 
 	ld a, b ; Get wCurMapTileset
 	push af
+
+	; Resolve the palette table once for all eight hardware BG palettes.
+	cp FOREST
+	jr z, .forestStage
+	call IsTimedOutdoorTileset
+	ld a, TIME_STAGE_DAY
+	jr nz, .selectPalette
+	ld a, e
+	jr .selectPalette
+.forestStage
+	ld a, TIME_STAGE_NIGHT
+.selectPalette
+	call GetTimeMapPaletteTable
+	push hl
+
+	ld a, b
 	ld hl, MapPaletteSets
 	ld b, 0
 	ld c, a
@@ -57,70 +174,11 @@ LoadTilesetPalette::
 	rl d
 	push hl
 
-; Only swap tables for specific tilesets
-	xor a
-	ldh [rWBK], a
-	ld a, [wCurMapTileset]
-	ld h, a
-	ld a, 2
-	ldh [rWBK], a
-	ld a, h
-
-; Force Forest to permanently use night palettes
-	and a              ; Is it tileset 0 (OVERWORLD)?
-	jr z, .checkTime
-	cp PLATEAU
-	jr z, .checkTime
-	cp OLD_CITY_TS
-	jr z, .checkTime
-	cp WEST_CITY_TS
-	jr z, .checkTime
-	cp BIRDON_TS
-	jr z, .checkTime
-	cp FONT_TS
-	jr z, .checkTime
-	cp HIGH_TECH_TS
-	jr z, .checkTime
-	cp KANTO_TS
-	jr z, .checkTime
-	cp NORTH_CITY_TS
-	jr z, .checkTime
-	cp SOUTH_CITY_TS
-	jr z, .checkTime
-	cp FOREST
-	jr z, .nightPalettes
-
-; If it isn't any of the outside tilesets, use standard day palettes permanently (indoors/caves)
-	jr .dayPalettes
-
-.checkTime
-	call GetTimeOfDayStage
-	cp 1
-	jr z, .morningPalettes
-	cp 2
-	jr z, .nightPalettes
-	cp 3
-	jr z, .afternoonPalettes
-	jr .dayPalettes
-
-.dayPalettes
-	; Day (0)
-	ld hl, MapPalettes
-	jr .applyOffset
-
-.morningPalettes
-	ld hl, MapPalettesMorning
-	jr .applyOffset
-
-.afternoonPalettes
-	ld hl, MapPalettesAfternoon
-	jr .applyOffset
-
-.nightPalettes
-	ld hl, MapPalettesNight
-	jr .applyOffset
-
-.applyOffset
+	; Stack: destination, next palette index, selected table, tileset, bank/stage.
+	ld hl, sp + 4
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
 	add hl, de
 	ld d, h
 	ld e, l ; de now points to map's palette data
@@ -136,6 +194,7 @@ LoadTilesetPalette::
 	jp nz, .nextPalette
 
 	; Start copying palette assignments
+	pop hl ; Discard selected time palette table.
 	pop af ; Retrieve wCurMapTileset
 	ld hl, MapPaletteAssignments
 	ld b, 0
@@ -163,16 +222,18 @@ LoadTilesetPalette::
 	dec b
 	jr nz, .fillLoop
 
-	; Switch to wram bank 1 just to read wCurMap
+	; Read both map identifiers from WRAM bank 1.
 	xor a
 	ldh [rWBK], a
 	ld a, [wCurMap]
 	ld b, a
+	ld a, [wCurMapGroup]
+	ld c, a
 	ld a, 2
 	ldh [rWBK], a
 
 	; Nihon-specific map palette overrides.
-	ld a, [wCurMapGroup]
+	ld a, c
 	cp MAPGROUP_NIHON
 	jr nz, .notCeladonRoof
 
@@ -189,7 +250,7 @@ LoadTilesetPalette::
 	ld [hli], a
 .notCeladonRoof
 	; Check for celadon 1st floor (change bench color from blue to yellow)
-	ld a, [wCurMapGroup]
+	ld a, c
 	cp MAPGROUP_NIHON
 	jr nz, .notCeladon1st
 	ld a, b
@@ -204,234 +265,198 @@ LoadTilesetPalette::
 	ld [hli], a
 .notCeladon1st
 
-; Retrieve former wram bank
-	pop af
-	ld b, a
+; Retrieve former WRAM bank and snapshotted stage.
+	pop de
 
 	xor a
 	ldh [rWBK], a
 	ld a, [wCurMapTileset]
 	ld c, a
 
-	ld a, b
-	ldh [rWBK], a ; Restore previous wram bank
+	ld a, d
+	ldh [rWBK], a
 
 	; Load town roof palettes only for supported outdoor tilesets.
 	ld a, c
-	and a
-	jr z, .loadTownRoofs
+	call IsTimedOutdoorTileset
+	call z, LoadTownPalette
 
-	cp PLATEAU
-	jr z, .loadTownRoofs
-	cp OLD_CITY_TS
-	jr z, .loadTownRoofs
-	cp WEST_CITY_TS
-	jr z, .loadTownRoofs
-	cp BIRDON_TS
-	jr z, .loadTownRoofs
-	cp FONT_TS
-	jr z, .loadTownRoofs
-	cp HIGH_TECH_TS
-	jr z, .loadTownRoofs
-	cp KANTO_TS
-	jr z, .loadTownRoofs
-	cp NORTH_CITY_TS
-	jr z, .loadTownRoofs
-	cp SOUTH_CITY_TS
-	jr z, .loadTownRoofs
-
-	jr .doneTownRoofs
-
-.loadTownRoofs
-	call LoadTownPalette
-
-.doneTownRoofs
 	pop hl
 	pop de
 	pop bc
 	ret
 
-; Towns have different roof colors while using the same tileset
+; Return Z for tilesets that follow the clock. Preserve all registers.
+IsTimedOutdoorTileset:
+	and a ; OVERWORLD
+	ret z
+	cp PLATEAU
+	ret z
+	cp OLD_CITY_TS
+	ret z
+	cp WEST_CITY_TS
+	ret z
+	cp BIRDON_TS
+	ret z
+	cp FONT_TS
+	ret z
+	cp HIGH_TECH_TS
+	ret z
+	cp KANTO_TS
+	ret z
+	cp NORTH_CITY_TS
+	ret z
+	cp SOUTH_CITY_TS
+	ret
+
+; A = visual time stage. HL = pointer to RGB555 map palette table.
+GetTimeMapPaletteTable:
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, TimeMapPalettePointers
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ret
+
+; Towns share a tileset but have individual roof colors.
+; E = same raw time stage used for terrain.
 LoadTownPalette:
 	ldh a, [rWBK]
 	ld b, a
 	xor a
 	ldh [rWBK], a
-
-
-	; Get the current map's roof palette offset.
 	ld a, [wCurMap]
-	add a
 	ld c, a
-
-	; Read the map group while WRAM bank 0 is selected.
 	ld a, [wCurMapGroup]
-	push af
+	cp MAPGROUP_NIHON
+	jr z, .nihon
+	cp MAPGROUP_REGION_2
+	jr nz, .restore
 
-	; Switch back to WRAM bank 2.
-	ld a, $02
+	; Do not index missing or indoor roof entries.
+	ld a, c
+	cp FIRST_REGION2_INDOOR_MAP
+	jr nc, .restore
+	ld hl, TimeRegion2RoofPointers
+	jr .select
+.nihon
+	ld a, c
+	cp FIRST_INDOOR_MAP
+	jr nc, .restore
+	ld hl, TimeRoofPointers
+
+.select
+	ld a, e
+	add a
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+
+	; The map ID is a full byte; use a 16-bit offset.
+	ld e, c
+	ld d, 0
+	sla e
+	rl d
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+
+	ld a, 2
 	ldh [rWBK], a
-
-	; Recover map group and preserve the previous WRAM bank.
-	pop af
-	push bc
-	ld b, a ; B = current map group
-	push de
-	push hl
-
-	call GetTimeOfDayStage
-	cp 1
-	jr z, .morningRoofs
-	cp 2
-	jr z, .nightRoofs
-	cp 3
-	jr z, .afternoonRoofs
-
-	; Day (0)
-	ld hl, RoofPalettes
-	ld a, b
-	cp MAPGROUP_REGION_2
-	jr nz, .applyRoofOffset
-	ld hl, Region2RoofPalettes
-	jr .applyRoofOffset
-
-.morningRoofs
-	ld hl, RoofPalettesMorning
-	ld a, b
-	cp MAPGROUP_REGION_2
-	jr nz, .applyRoofOffset
-	ld hl, Region2RoofPalettesMorning
-	jr .applyRoofOffset
-
-.afternoonRoofs
-	ld hl, RoofPalettesAfternoon
-	ld a, b
-	cp MAPGROUP_REGION_2
-	jr nz, .applyRoofOffset
-	ld hl, Region2RoofPalettesAfternoon
-	jr .applyRoofOffset
-
-.nightRoofs
-	ld hl, RoofPalettesNight
-	ld a, b
-	cp MAPGROUP_REGION_2
-	jr nz, .applyRoofOffset
-	ld hl, Region2RoofPalettesNight
-
-.applyRoofOffset
-	ld b, 0
-	add hl, bc
-	ld e, [hl]
-	inc hl
-	ld d, [hl]
-	ld hl, W2_BgPaletteData + $32
-	ld b, $04
-.copyLoop
-	ld a, [de]
-	inc de
-	ld [hli], a
-	dec b
-	jr nz, .copyLoop
-	pop hl
-	pop de
-
-	ld a, [wCurMap]
+	ld a, c
 	ld [W2_TownMapLoaded], a
-
-	pop af
-	ldh [rWBK], a ; Restore wram bank
+	ld de, W2_BgPaletteData + $32
+	ld c, 4
+.copy
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .copy
+.restore
+	ld a, b
+	ldh [rWBK], a
 	ret
 
+; Read the existing software clock. Preserve BC, DE, HL and WRAM bank.
 GetTimeOfDayStage::
 	push bc
-;	jr z, .afternoon ; to test the maps for palette changes
-
-	; 1. Save current WRAM bank (Bank 2) and switch to Bank 0
+	push hl
 	ldh a, [rWBK]
 	ld b, a
 	xor a
 	ldh [rWBK], a
-
-	; 2. Fetch actual RTC hour into C
 	ld a, [wRTCHours]
 	ld c, a
-
-	; 3. Restore Bank 2
 	ld a, b
 	ldh [rWBK], a
 
-	; 4. Evaluate hour stored in C
 	ld a, c
-
-.check_time
-	cp 4
-	jr c, .night        ; 00:00 - 03:59 -> Night (2)
-	cp 9
-	jr c, .morning      ; 04:00 - 08:59 -> Morning (1)
-	cp 16
-	jr c, .day          ; 09:00 - 15:59 -> Day (0)
-	cp 18
-	jr c, .afternoon    ; 16:00 - 17:59 -> Afternoon (3)
-	jr .night           ; 18:00 - 23:59 -> Night (2)
-
-.night
+	cp 24
+	jr c, .validHour
+	xor a
+.validHour
+	srl a
+	ld c, a
+	ld b, 0
+	ld hl, TimeOfDayStagesByTwoHours
+	add hl, bc
+	ld a, [hl]
+	pop hl
 	pop bc
-	ld a, 2
-	ret
-.morning
-	pop bc
-	ld a, 1
-	ret
-.day
-	pop bc
-	xor a               ; 0 = Day
-	ret
-.afternoon
-	pop bc
-	ld a, 3             ; 3 = Afternoon
 	ret
 
 CheckOverworldTimeOfDay::
-    push af
-    push bc
-    push de
-    push hl
-	; Save the currently selected WRAM bank.
-    ldh a, [rWBK]
-    push af
+	push af
+	push bc
+	push de
+	push hl
+	ldh a, [rWBK]
+	push af
 
-    ; Determine the current time-of-day stage.
-    call GetTimeOfDayStage
+	; Overworld callers run with WRAM bank 1 selected.
+	and 7
+	cp 2
+	jr nc, .done
 
-    ; Compare against the previous stage.
-    ld b, a
-    ld a, [wLastTimeOfDayStage]
-    cp b
-    jr z, .done
+	call GetTimeOfDayStage
+	ld b, a
+	ld a, [wLastTimeOfDayStage]
+	cp b
+	jr z, .done
 
-    ; Record the new stage.
-    ld a, b
-    ld [wLastTimeOfDayStage], a
+	ld a, b
+	ld [wLastTimeOfDayStage], a
 
-    ; Request an overworld palette refresh.
-    ld a, 1
-    ld [wTimeOfDayPalettesNeedUpdate], a
+	; Indoors and the permanently dark forest do not change lighting.
+	ld a, [wCurMapTileset]
+	call IsTimedOutdoorTileset
+	jr nz, .done
 
-    ; Keep the existing working palette refresh.
-    ld b, SET_PAL_OVERWORLD
-    call RunPaletteCommand
+	ld a, 1
+	ld [wTimeOfDayPalettesNeedUpdate], a
 
-    ; Clear the update flag.
-    xor a
-    ld [wTimeOfDayPalettesNeedUpdate], a
+	; Use the same working palette refresh path as the four-stage system.
+	ld b, SET_PAL_OVERWORLD
+	call RunPaletteCommand
+
+	xor a
+	ld [wTimeOfDayPalettesNeedUpdate], a
 
 .done
-    ; Restore the original WRAM bank.
-    pop af
-    ldh [rWBK], a
+	pop af
+	ldh [rWBK], a
+	pop hl
+	pop de
+	pop bc
+	pop af
+	ret
 
-    pop hl
-    pop de
-    pop bc
-    pop af
-    ret
+POPS

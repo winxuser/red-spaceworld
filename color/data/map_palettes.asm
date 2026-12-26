@@ -14,10 +14,10 @@ MapPalettes:
 	RGB  9, 10, 12
 	RGB  7,  7,  7
 
-; 0x02: OUTDOOR_RED (Flowers, Roof Accents)
+; 0x02: OUTDOOR_RED (Pink Flowers, Red Accents)
 	RGB 28, 28, 27
-	RGB 31, 12, 12
-	RGB 19,  4,  5
+	RGB 31, 17, 22
+	RGB 21,  7, 12
 	RGB  7,  7,  7
 
 ; 0x03: OUTDOOR_GREEN (Main Grass)

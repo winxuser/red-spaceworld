@@ -13,8 +13,8 @@ MapPalettesNight:
 
 ; 0x02: OUTDOOR_RED
 	RGB 15,14,24
-	RGB 14,7,17
-	RGB 13,2,8
+	RGB 17,  8, 19
+	RGB 11,  3, 12
 	RGB 0,0,0
 
 ; 0x03: OUTDOOR_GREEN (Night)
