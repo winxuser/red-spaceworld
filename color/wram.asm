@@ -5,8 +5,11 @@ DEF W2_LastBGP  EQU $d080
 DEF W2_LastOBP0 EQU $d081
 DEF W2_LastOBP1 EQU $d082
 
-; If W2_TileBasedPalettes is set, each number corresponds to a tile. (takes $180 bytes)
-; Otherwise this is a 20x18 map of palettes. (takes $168 bytes)
+; W2_TileBasedPalettes modes:
+; 0 = screen-based palette grid (20x18, takes $168 bytes)
+; 1 = tile-based with optional overworld snapshot
+; 2 = tile-based without an overworld snapshot (Town Map)
+; Tile-based palette maps take $180 bytes.
 DEF W2_TilesetPaletteMap           EQU $d200
 
 ; Each number here corresponds to a tile, but this isn't used for

@@ -233,6 +233,11 @@ RefreshWindowPalettesPreVBlank:
 
 	jp .palettesDone
 .tileBasedPalettes: ; Palettes are loaded based on the tile at that location
+    ; Mode 2 is for the Town Map: matching tile IDs are coincidental.
+    ; Use only its own palette table, with no overworld bank/flip bits.
+    cp 1
+    jr nz, .legacyTileBasedPalettes
+
     ; Check whether an overworld snapshot is available.
     ld a, [W2_OverworldAttributesValid]
     and a

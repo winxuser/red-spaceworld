@@ -544,10 +544,14 @@ StartMenu_TownMap::
 	call LoadScreenTilesFromBuffer2
 	call RunDefaultPaletteCommand
 	call ReloadMapData
+	; Refresh the attribute snapshot from the rebuilt overworld, before
+	; drawing the menu again. Finish all three window transfers while white.
+	farcall SaveOverworldAttributeSnapshot
+	call DrawStartMenu
+	call Delay3
 	call LoadGBPal
 	pop af
 	ldh [hTileAnimations], a
-	call DrawStartMenu
 	jp RedisplayStartMenu
 
 StartMenu_TrainerInfo::

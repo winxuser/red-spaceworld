@@ -3,12 +3,14 @@ DEF NOT_VISITED EQU $fe
 DEF BIRD_BASE_TILE EQU $04
 
 DisplayTownMap:
-	call LoadTownMap
+	; Own the OAM buffer before loading any Town Map graphics.
 	ld hl, wUpdateSpritesEnabled
 	ld a, [hl]
 	push af
 	ld [hl], $ff
 	push hl
+	call ClearSprites
+	call LoadTownMap
 	ld a, $1
 	ldh [hJoy7], a
 	ld a, [wCurMap]
@@ -78,7 +80,9 @@ DisplayTownMap:
 	pop hl
 	pop af
 	ld [hl], a
-	ret
+	; The Town Map overwrites sprite tiles. Reload the complete current
+	; map sprite set, not merely the player's tiles, before returning.
+	jp ReloadMapSpriteTilePatterns
 .pressedUp
 	ld a, [wWhichTownMapLocation]
 	inc a
@@ -105,12 +109,13 @@ TownMapCursor:
 TownMapCursorEnd:
 
 LoadTownMap_Nest:
-	call LoadTownMap
 	ld hl, wUpdateSpritesEnabled
 	ld a, [hl]
 	push af
 	ld [hl], $ff
 	push hl
+	call ClearSprites
+	call LoadTownMap
 	call DisplayWildLocations
 	call GetMonName
 	hlcoord 1, 16
@@ -147,6 +152,8 @@ LoadTownMap_Fly::
 	call TextBoxBorder
 
 	call DisableLCD
+	xor a
+	ldh [rVBK], a
 	ld hl, WorldMapTileGraphics
 	ld de, vChars2
 	ld bc, WorldMapTileGraphicsEnd - WorldMapTileGraphics
@@ -154,7 +161,7 @@ LoadTownMap_Fly::
 	call FarCopyData2
 	ld hl, UncompressedMap
 	ld de, wTileMap
-	ld bc, UncompressedMapEnd - UncompressedMap
+	ld bc, UncompressedMapEnd - UncompressedMap - 1 ; exclude the sentinel
 	rst _CopyData
 	call EnableLCD
 
@@ -329,12 +336,14 @@ BuildFlyLocationsList:
 LoadTownMap:
 	call GBPalWhiteOutWithDelay3
 	call ClearScreen
-	call UpdateSprites
 	hlcoord 0, 0
 	ld b, $12
 	ld c, $12
 	call TextBoxBorder
 	call DisableLCD
+	; Town Map art is in VRAM bank 0, not the extended overworld bank.
+	xor a
+	ldh [rVBK], a
 	ld hl, WorldMapTileGraphics
 	ld de, vChars2
 	ld bc, WorldMapTileGraphicsEnd - WorldMapTileGraphics
@@ -347,7 +356,7 @@ LoadTownMap:
 	call FarCopyDataDouble
 	ld hl, UncompressedMap
 	ld de, wTileMap
-	ld bc, UncompressedMapEnd - UncompressedMap
+	ld bc, UncompressedMapEnd - UncompressedMap - 1 ; exclude the sentinel
 	rst _CopyData
 	call EnableLCD
 	ld b, SET_PAL_TOWN_MAP
@@ -364,6 +373,7 @@ UncompressedMap: ; Uses the Gen 2 format
 	INCBIN "gfx/town_map/town_map.map"
 	db $ff ; Marks the end of the map data
 UncompressedMapEnd:
+ASSERT UncompressedMapEnd - UncompressedMap - 1 <= SCREEN_AREA, "Town Map tile data exceeds the screen buffer"
 
 ExitTownMap:
 ; clear town map graphics data and load usual graphics data
@@ -372,10 +382,12 @@ ExitTownMap:
 	call GBPalWhiteOut
 	call ClearScreen
 	call ClearSprites
+	xor a
+	ldh [rVBK], a
 	call LoadPlayerSpriteGraphics
 	call LoadFontTilePatterns
 	call ReloadTilesetTilePatterns
-	call UpdateSprites
+	; The caller restores the saved sprite update mode after this.
 	jp RunDefaultPaletteCommand
 
 DrawPlayerOrBirdSprite:

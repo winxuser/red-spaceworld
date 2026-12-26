@@ -326,7 +326,8 @@ SetPal_TownMap:
 	ld e, 1
 	farcall LoadSGBPalette
 
-	ld a, 1
+	; Tile-based, but never reuse the saved overworld's bank/palette bits.
+	ld a, 2
 	ld [W2_TileBasedPalettes], a
 
 	ld hl, W2_TilesetPaletteMap
