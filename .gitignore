@@ -13,6 +13,8 @@
 
 # rgbds extras
 *.sym
+pokeblue_mbc5_test.map
+layout_mbc5_test.link
 
 # tool binaries
 *.exe

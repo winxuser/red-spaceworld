@@ -131,6 +131,10 @@ Init::
 	dec a
 	ld [wUpdateSpritesEnabled], a
 
+IF DEF(_MBC5_TEST)
+	jp MBC5Diagnostic
+ENDC
+
 	predef PlayIntro
 
 	call DisableLCD
