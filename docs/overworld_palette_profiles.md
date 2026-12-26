@@ -19,6 +19,27 @@ forest and return outside; then check a Town Map exit, battle return, map
 connection, and save/reload. To test an automatic transition, allow the
 software clock to tick across an hour boundary.
 
+## Selecting palettes now
+
+In the debug Start menu, press SELECT to open the palette picker. UP/DOWN
+selects hardware slot 0–6, LEFT/RIGHT chooses a hexadecimal palette ID
+00–3F, A applies the preview and closes the menu, B cancels, and SELECT
+clears the override and closes the menu. The preview persists across map
+loads and time changes until cleared or a game reset. It is not saved.
+Slot 7 is excluded from the live picker so text stays readable.
+
+For permanent assignments in any ROM build, edit the desired tileset's
+eight `db` entries in `color/data/map_palette_sets.asm`. Each tileset has
+its own independent row; the source names and numeric IDs in the library
+are all supported. For example, changing the NorthCityPalSet slot 0 to
+SNOW_GROUND changes the ground (and all other tiles assigned slot 0) to
+the snow palette. Tile attributes still use slot numbers 0–7, not IDs
+00–3F. A custom slot 6 source is honored instead of overwritten by the
+town roof system; OUTDOOR_ROOF retains the existing town-specific behavior.
+
+The seven profile labels (e.g. OverworldPaletteProfileSnow) can also be
+selected directly by replacing a tileset pointer in MapPaletteSets.
+
 ## Stored RGB555 palettes versus hardware slots
 
 Every stage contains 64 stored four-color palette IDs. Only eight background
@@ -64,9 +85,8 @@ names for compatibility with existing tools.
 
 Future weather and area profiles in color/data/overworld_palette_profiles.asm
 describe eight source IDs (clear, rain, overcast, fog, snow, desert, jungle).
-They are data only; no weather behavior or palette dispatch changes are
-enabled yet. A future map profile selector can use them with the current
-time-stage palette table. Check the per-metatile attributes before activating
+They are selectable through MapPaletteSets, but automatic weather behavior
+is not enabled yet. The loader uses the current time-stage palette table. Check the per-metatile attributes before activating
 any profile: tiles sharing a hardware slot will share the loaded colors.
 
 Pink flowers are still not active. The original flower and red Center

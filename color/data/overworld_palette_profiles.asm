@@ -1,5 +1,6 @@
 ; Future map/area/weather profiles: one source palette ID per BG slot.
-; Data only -- the active MapPaletteSets dispatch is not changed.
+; Select a row by its label in MapPaletteSets to activate it for a tileset.
+; No weather behavior or automatic dispatch is enabled.
 ; All IDs select the appropriate color table for the current time stage.
 ; Keep the fixed red building, roof and textbox allocations intact.
 DEF OW_PALETTE_PROFILE_CLEAR EQU 0
@@ -14,11 +15,18 @@ DEF NUM_OW_PALETTE_PROFILES EQU 7
 OverworldPaletteProfiles::
 	table_width 8, OverworldPaletteProfiles
 	; ground, red, vegetation, water, yellow, brown, roof, text
+OverworldPaletteProfileClear:
 	db OUTDOOR_GRAY, OUTDOOR_RED, OUTDOOR_GREEN, OUTDOOR_BLUE, OUTDOOR_YELLOW, OUTDOOR_BROWN, OUTDOOR_ROOF, CRYS_TEXTBOX
+OverworldPaletteProfileRain:
 	db WEATHER_RAIN_GROUND, OUTDOOR_RED, WEATHER_OVERCAST_GRASS, WEATHER_STORM_WATER, OUTDOOR_YELLOW, OUTDOOR_BROWN, OUTDOOR_ROOF, CRYS_TEXTBOX
+OverworldPaletteProfileOvercast:
 	db WEATHER_RAIN_GROUND, OUTDOOR_RED, WEATHER_OVERCAST_GRASS, OUTDOOR_BLUE, OUTDOOR_YELLOW, OUTDOOR_BROWN, OUTDOOR_ROOF, CRYS_TEXTBOX
+OverworldPaletteProfileFog:
 	db WEATHER_FOG_GROUND, OUTDOOR_RED, WEATHER_OVERCAST_GRASS, OUTDOOR_BLUE, OUTDOOR_YELLOW, OUTDOOR_BROWN, OUTDOOR_ROOF, CRYS_TEXTBOX
+OverworldPaletteProfileSnow:
 	db SNOW_GROUND, OUTDOOR_RED, WINTER_FOLIAGE, ICE_SURFACE, OUTDOOR_YELLOW, OUTDOOR_BROWN, OUTDOOR_ROOF, CRYS_TEXTBOX
+OverworldPaletteProfileDesert:
 	db DESERT_SAND, OUTDOOR_RED, SUMMER_GRASS, OUTDOOR_BLUE, OUTDOOR_YELLOW, DESERT_ROCK, OUTDOOR_ROOF, CRYS_TEXTBOX
+OverworldPaletteProfileJungle:
 	db JUNGLE_GROUND, OUTDOOR_RED, JUNGLE_CANOPY, TROPICAL_WATER, OUTDOOR_YELLOW, OUTDOOR_BROWN, OUTDOOR_ROOF, CRYS_TEXTBOX
 	assert_table_length NUM_OW_PALETTE_PROFILES

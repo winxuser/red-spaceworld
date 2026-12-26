@@ -8,12 +8,18 @@ DebugStartMenuClockInput::
 	ld de, .hint
 	call PlaceString
 
+	hlcoord 1, 5
+	ld de, .palHint
+	call PlaceString
+
 	call HandleMenuInput
 	ld d, a
 	; Ordinary menu actions take precedence over the debug shortcut.
 	and PAD_UP | PAD_DOWN | PAD_A | PAD_B | PAD_START
 	ret nz
 	ld a, d
+	cp PAD_SELECT
+	jp z, DebugOverworldPalettePicker
 	and PAD_LEFT | PAD_RIGHT
 	cp PAD_LEFT
 	jr z, .previous
@@ -67,3 +73,5 @@ DebugStartMenuClockInput::
 
 .hint:
 	db "L/R TIME@"
+.palHint:
+	db "SEL PALS@"

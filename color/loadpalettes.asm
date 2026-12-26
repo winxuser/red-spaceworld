@@ -3,17 +3,29 @@ PUSHS
 SECTION "Overworld Time Palettes", ROMX, BANK[$46]
 
 INCLUDE "color/data/map_palettes.asm"
+ASSERT @ - MapPalettes == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_morning.asm"
+ASSERT @ - MapPalettesMorning == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_night.asm"
+ASSERT @ - MapPalettesNight == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_afternoon.asm"
+ASSERT @ - MapPalettesAfternoon == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_midnight.asm"
+ASSERT @ - MapPalettesMidnight == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_late_night.asm"
+ASSERT @ - MapPalettesLateNight == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_dawn.asm"
+ASSERT @ - MapPalettesDawn == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_sunrise.asm"
+ASSERT @ - MapPalettesSunrise == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_midday.asm"
+ASSERT @ - MapPalettesMidday == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_late_day.asm"
+ASSERT @ - MapPalettesLateDay == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_sunset.asm"
+ASSERT @ - MapPalettesSunset == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palettes_dusk.asm"
+ASSERT @ - MapPalettesDusk == NUM_MAP_PALETTE_IDS * 8
 INCLUDE "color/data/map_palette_sets.asm"
 INCLUDE "color/data/overworld_palette_profiles.asm"
 INCLUDE "color/data/map_palette_assignments.asm"
@@ -162,8 +174,31 @@ LoadTilesetPalette::
 	ld b, $08
 .nextPalette
 	ld c, $08
-	ld a, [de] ; # at de is the palette index for MapPalettes
+	ld a, [de] ; source palette ID, not a hardware attribute
 	inc de
+IF DEF(_DEBUG)
+	push af
+	ld a, [W2_DebugPaletteActive]
+	and a
+	jr z, .useConfiguredID
+	ld a, 8
+	sub b ; hardware slot = 8 - countdown
+	ld c, a
+	ld a, [W2_DebugPaletteSlot]
+	cp c
+	jr nz, .useConfiguredID
+	pop af
+	ld a, [W2_DebugPaletteID]
+	jr .resolvedID
+.useConfiguredID
+	pop af
+.resolvedID
+	ld c, 8
+ENDC
+	cp NUM_MAP_PALETTE_IDS
+	jr c, .validID
+	ld a, OUTDOOR_GRAY
+.validID
 	push de
 	ld d, 0
 	ld e, a
@@ -280,7 +315,7 @@ LoadTilesetPalette::
 	; Load town roof palettes only for supported outdoor tilesets.
 	ld a, c
 	call IsTimedOutdoorTileset
-	call z, LoadTownPalette
+	call z, LoadSelectedTownRoofPalette
 
 	pop hl
 	pop de
@@ -321,6 +356,42 @@ GetTimeMapPaletteTable:
 	ld h, [hl]
 	ld l, a
 	ret
+
+; Only the standard OUTDOOR_ROOF source ID requests the town-specific
+; overlay. A custom slot-6 source must retain its own four colors.
+; C = tileset, E = raw clock stage.
+LoadSelectedTownRoofPalette:
+IF DEF(_DEBUG)
+	ldh a, [rWBK]
+	ld b, a
+	ld a, 2
+	ldh [rWBK], a
+	ld a, [W2_DebugPaletteActive]
+	and a
+	jr z, .restoreDebugBank
+	ld a, [W2_DebugPaletteSlot]
+	cp PAL_BG_ROOF
+	jr nz, .restoreDebugBank
+	ld a, b
+	ldh [rWBK], a
+	ret
+.restoreDebugBank
+	ld a, b
+	ldh [rWBK], a
+ENDC
+	ld b, 0
+	ld hl, MapPaletteSets
+	add hl, bc
+	add hl, bc
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld bc, PAL_BG_ROOF
+	add hl, bc
+	ld a, [hl]
+	cp OUTDOOR_ROOF
+	ret nz
+	jp LoadTownPalette
 
 ; Towns share a tileset but have individual roof colors.
 ; E = same raw time stage used for terrain.
@@ -462,6 +533,7 @@ CheckOverworldTimeOfDay::
 
 IF DEF(_DEBUG)
 INCLUDE "engine/debug/overworld_clock.asm"
+INCLUDE "engine/debug/overworld_palette_picker.asm"
 ENDC
 
 POPS

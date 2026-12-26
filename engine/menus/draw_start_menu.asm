@@ -21,7 +21,7 @@ DrawStartMenu::
 	hlcoord 0, 0
 IF DEF(_DEBUG)
 	; Room for the debug clock shortcut; right-hand menu still begins at X=10.
-	ld b, 4
+	ld b, 8
 	ld c, 8
 ELSE
 	ld b, 2
@@ -31,7 +31,7 @@ ENDC
 	call PrintStartMenuClock
 
 IF DEF(_DEBUG)
-	ld a, PAD_DOWN | PAD_UP | PAD_START | PAD_B | PAD_A | PAD_LEFT | PAD_RIGHT
+	ld a, PAD_DOWN | PAD_UP | PAD_START | PAD_B | PAD_A | PAD_LEFT | PAD_RIGHT | PAD_SELECT
 ELSE
 	ld a, PAD_DOWN | PAD_UP | PAD_START | PAD_B | PAD_A
 ENDC

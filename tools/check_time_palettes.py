@@ -53,13 +53,42 @@ def main():
         require(len(row) == 8, "profile exceeds hardware palette capacity")
         require(row[1] == "OUTDOOR_RED" and row[6] == "OUTDOOR_ROOF"
                 and row[7] == "CRYS_TEXTBOX", "building or textbox palette replaced")
+    sets = (DATA / "map_palette_sets.asm").read_text()
+    source = (DATA / "map_palette_constants.asm").read_text()
+    aliases = dict(re.findall(r"(?m)^DEF (\w+) EQU (MAP_PALETTE_[0-9A-F]{2})$", source))
+    stored_ids = {}
+    for index, symbol in enumerate(re.findall(r"(?m)^\s*const (\w+)", source)[:64]):
+        stored_ids[symbol] = index
+    for alias, symbol in aliases.items():
+        stored_ids[alias] = stored_ids[symbol]
+    assignments = re.findall(r"(?m)^\s*dw (\w+)", sets)
+    require(len(assignments) == 35, "expected 35 tileset pointers")
+    row_data = sets + "\n" + profiles
+    for label in assignments:
+        match = re.search(r"(?m)^" + label + r":\n((?:[ \t]*db [^\n]+\n)+)", row_data)
+        require(match is not None, label + ": missing palette row")
+        entries = []
+        for line in match.group(1).splitlines():
+            entries.extend(v.strip() for v in line.strip()[3:].split(";")[0].split(","))
+        require(len(entries) == 8, label + ": expected eight slot mappings")
+        for symbol in entries:
+            if symbol.startswith("$"):
+                value = int(symbol[1:], 16)
+            elif symbol.isdecimal():
+                value = int(symbol)
+            else:
+                value = stored_ids.get(symbol, -1)
+            require(0 <= value < 64, label + ": invalid source palette " + symbol)
+    require(set(stored_ids.values()) == set(range(64)), "palette source range")
+    for palette_id in range(64):
+        require(palette_id * 8 + 7 < 64 * 8, "palette offset out of range")
     for hour in range(24):
         boundary = hour & 0xfe
         require(((boundary + 2) % 24) // 2 == (hour // 2 + 1) % 12,
                 "next-stage wrap failed")
         require(((boundary - 2) % 24) // 2 == (hour // 2 - 1) % 12,
                 "previous-stage wrap failed")
-    print("PASS: 12 stage tables, 24 clock hours, 64 palette IDs, 12 roof tables, 7 profiles")
+    print("PASS: 12 stage tables, 24 clock hours, 64 palette IDs, 12 roof tables, 7 profiles, 35 tileset rows, 64 selectable IDs")
 
 if __name__ == "__main__":
     main()

@@ -63,6 +63,14 @@ DEF W2_ShinyPaletteBackup          EQU $d800
 ; Used by "WindowTransferBgRowsAndColors" function. Analagous to H_VBCOPYBGNUMROWS.
 DEF W2_VBCOPYBGNUMROWS             EQU $d78d
 
+IF DEF(_DEBUG)
+; Temporary palette preview, cleared by ClearGbcMemory; not saved.
+DEF W2_DebugPaletteActive EQU $d78e
+DEF W2_DebugPaletteSlot   EQU $d78f
+DEF W2_DebugPaletteID     EQU $d790
+ASSERT W2_DebugPaletteID < W2_ShinyPaletteBackup
+ENDC
+
 ; In bank 1, the stack starts at $dfff. So, that's also the stack here when bank 2 is
 ; loaded. Don't use anything too close to there.
 
