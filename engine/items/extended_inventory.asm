@@ -1257,7 +1257,41 @@ HandlePackItemSwapping::
 	ret
 
 AddItemToPack::
-	jp AddItemToPocket
+	; Verify the increase for all normal inventory additions, including
+	; shops and gifts. Roll back if read-back doesn't match the request.
+	push bc
+	push de
+	push hl
+	call BackupPackTransferData
+	ld a, [wCurItem]
+	call GetPocketItemQuantity
+	push de
+	call AddItemToPocket
+	jr nc, .addFailed
+	ld a, [wCurItem]
+	call GetPocketItemQuantity
+	pop bc
+	ld a, e
+	sub c
+	ld e, a
+	ld a, d
+	sbc b
+	jr nz, .rollback
+	ld a, [wItemQuantity]
+	cp e
+	jr nz, .rollback
+	scf
+	jr .done
+.addFailed
+	pop bc
+.rollback
+	call RestorePackTransferData
+	and a
+.done
+	pop hl
+	pop de
+	pop bc
+	ret
 
 GetPackItemQuantity8::
 	ld a, e
@@ -1314,11 +1348,15 @@ SavePackSelection::
 .validCount
 	ld b, a
 
-	; Validate the selected stack index.
-	ld a, [wWhichPokemon]
+	; Derive the selected stack from the PACK cursor, not the shared
+	; party/item index or item ID (other menu routines reuse them).
+	ld a, [wCurrentMenuItem]
+	ld c, a
+	ld a, [wListScrollOffset]
+	add c
+	jr c, .failure
 	cp b
 	jr nc, .failure
-
 	ld c, a
 
 	; Calculate the selected item ID address.
@@ -1327,13 +1365,25 @@ SavePackSelection::
 	ld e, a
 	ld d, 0
 	add hl, de
-
-	; Confirm the selected item ID matches.
 	call ReadExtendedRAMByte
+	and a
+	jr z, .failure
+	cp $ff
+	jr z, .failure
 	ld b, a
-	ld a, [wCurItem]
-	cp b
-	jr nz, .failure
+	inc hl
+	call ReadExtendedRAMByte
+	and a
+	jr z, .failure
+	cp 100
+	jr nc, .failure
+
+	; Restore the working selection from the actual inventory.
+	ld [wMaxItemQuantity], a
+	ld a, b
+	ld [wCurItem], a
+	ld a, c
+	ld [wWhichPokemon], a
 
 	; Store the selected stack index.
 	ld hl, wPackSelectedStack
@@ -1710,6 +1760,206 @@ RestorePCInventory::
 	dec b
 	jr nz, .loop
 
+	pop hl
+	pop de
+	pop bc
+	pop af
+	ret
+
+; Restore the chosen item from the saved PACK context after a submenu,
+; graphics reload, or party operation has reused the legacy variables.
+; Carry = valid selection. Does not change wItemQuantity.
+RestoreSelectedPackItem::
+	push bc
+	push de
+	push hl
+	ld hl, wPackSelectionValid
+	call ReadExtendedRAMByte
+	cp 1
+	jr nz, .failure
+
+	ld hl, wPackSelectedPocket
+	call ReadExtendedRAMByte
+	call GetPocketPointer
+	jr nc, .failure
+	call ReadExtendedRAMByte
+	cp b
+	jr z, .validCount
+	jr nc, .failure
+.validCount
+	ld b, a
+	push hl
+	ld hl, wPackSelectedStack
+	call ReadExtendedRAMByte
+	pop hl
+	cp b
+	jr nc, .failure
+	ld c, a
+	add a
+	inc a
+	ld e, a
+	ld d, 0
+	add hl, de
+
+	call ReadExtendedRAMByte
+	and a
+	jr z, .failure
+	cp $ff
+	jr z, .failure
+	ld b, a
+	push hl
+	ld hl, wPackSelectedItem
+	call ReadExtendedRAMByte
+	pop hl
+	cp b
+	jr nz, .failure
+	inc hl
+	call ReadExtendedRAMByte
+	and a
+	jr z, .failure
+	cp 100
+	jr nc, .failure
+	ld [wMaxItemQuantity], a
+	ld a, b
+	ld [wCurItem], a
+	ld [wNamedObjectIndex], a
+	ld a, c
+	ld [wWhichPokemon], a
+	scf
+	jr .done
+.failure
+	and a
+.done
+	pop hl
+	pop de
+	pop bc
+	ret
+
+; Read and validate the selected PC stack, not stale menu item data.
+; Carry = valid stack. Restore item ID and maximum quantity.
+ReadSelectedPCItem::
+	push bc
+	push de
+	push hl
+	ld a, [wNumBoxItems]
+	and a
+	jr z, .failure
+	cp PC_ITEM_CAPACITY + 1
+	jr nc, .failure
+	ld b, a
+	ld a, [wWhichPokemon]
+	cp b
+	jr nc, .failure
+	add a
+	inc a
+	ld l, a
+	ld h, 0
+	ld de, wNumBoxItems
+	add hl, de
+	ld a, [hli]
+	and a
+	jr z, .failure
+	cp $ff
+	jr z, .failure
+	ld b, a
+	ld a, [hl]
+	and a
+	jr z, .failure
+	cp 100
+	jr nc, .failure
+	ld [wMaxItemQuantity], a
+	ld a, b
+	ld [wCurItem], a
+	ld [wNamedObjectIndex], a
+	scf
+	jr .done
+.failure
+	and a
+.done
+	pop hl
+	pop de
+	pop bc
+	ret
+
+; Transfer the selected PC quantity to the PACK as one operation.
+; The source is validated first and is only removed after insertion.
+; Carry = transferred. On failure neither inventory is modified.
+WithdrawPCItemToPack::
+	push bc
+	push de
+	push hl
+	call ReadSelectedPCItem
+	jr nc, .failure
+	ld a, [wItemQuantity]
+	and a
+	jr z, .failure
+	ld b, a
+	ld a, [wMaxItemQuantity]
+	cp b
+	jr c, .failure
+	; Public insertion verifies the quantity and rolls back on failure.
+	call AddItemToPack
+	jr nc, .failure
+
+	ld hl, wNumBoxItems
+	call RemoveItemFromInventory
+
+	; Show the receiving pocket when the PACK is next opened.
+	ld a, [wCurItem]
+	call GetItemPocket
+	jr nc, .success
+	ld hl, wPackCurrentPocket
+	call WriteExtendedRAMByte
+.success
+	scf
+	jr .done
+.failure
+	and a
+.done
+	pop hl
+	pop de
+	pop bc
+	ret
+
+; These buffers both reside in WRAM3. Do not use the stack while WRAM3
+; is selected. The backup is temporary and is not part of PACK saves.
+BackupPackTransferData:
+	push af
+	push bc
+	push de
+	push hl
+	ld hl, wPackDataStart
+	ld de, wPackTransferBackup
+	jr CopyPackTransferData
+
+RestorePackTransferData:
+	push af
+	push bc
+	push de
+	push hl
+	ld hl, wPackTransferBackup
+	ld de, wPackDataStart
+
+CopyPackTransferData:
+	ld bc, PACK_DATA_SIZE
+	ldh a, [rIE]
+	push af
+	xor a
+	ldh [rIE], a
+	ld a, 3
+	ldh [rWBK], a
+.loop
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec bc
+	ld a, b
+	or c
+	jr nz, .loop
+	xor a
+	ldh [rWBK], a
+	pop af
+	ldh [rIE], a
 	pop hl
 	pop de
 	pop bc

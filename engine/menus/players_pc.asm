@@ -180,6 +180,7 @@ PlayerPCDeposit:
 
 PlayerPCWithdraw:
 	xor a
+	ld [wPackMenuActive], a
 	ld [wCurrentMenuItem], a
 	ld [wListScrollOffset], a
 	ld a, [wNumBoxItems]
@@ -202,6 +203,8 @@ PlayerPCWithdraw:
 	ld [wListMenuID], a
 	call DisplayListMenuID
 	jp c, PlayerPCMenu
+	farcall ReadSelectedPCItem
+	jp nc, .loop
 	call IsKeyItem
 	ld a, 1
 	ld [wItemQuantity], a
@@ -215,15 +218,12 @@ PlayerPCWithdraw:
 	cp $ff
 	jp z, .loop
 .next
-	ld hl, wNumBagItems
-	call AddItemToInventory
+	farcall WithdrawPCItemToPack
 	jr c, .roomAvailable
 	ld hl, CantCarryMoreText
 	rst _PrintText
 	jp .loop
 .roomAvailable
-	ld hl, wNumBoxItems
-	call RemoveItemFromInventory
 	call WaitForSoundToFinish
 	ld a, SFX_WITHDRAW_DEPOSIT
 	rst _PlaySound

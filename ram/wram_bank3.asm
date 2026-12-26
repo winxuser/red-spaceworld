@@ -43,6 +43,9 @@ wPCInventoryBackup::
 	ds PC_ITEM_CAPACITY * 2 + 2
 wPCInventoryBackupEnd::
 
+; Temporary PACK transaction snapshot, not included in SRAM data.
+wPackTransferBackup:: ds PACK_DATA_SIZE
+
 wExtendedRAMUsedEnd::
 
 ; Reserve remaining space for future expansion.

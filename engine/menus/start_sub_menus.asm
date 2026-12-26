@@ -420,7 +420,10 @@ StartMenu_Item::
 	bit B_PAD_B, a
 	jr nz, .cancelPackAction
 
-	; USE or TOSS.
+	; Graphics and menu code share the legacy item variables.
+	; Restore the selected stack before dispatching USE or TOSS.
+	farcall RestoreSelectedPackItem
+	jp nc, .cancelPackAction
 	ld a, [wCurrentMenuItem]
 	and a
 	jp z, .useOrTossItem
@@ -472,6 +475,8 @@ StartMenu_Item::
 	; Restore overworld graphics overwritten by PACK icons
 	; before running item animations or changing vehicles.
 	call ReloadMapData
+	farcall RestoreSelectedPackItem
+	jp nc, ItemMenuLoop
 	call UseItem
 	ld a, [wActionResultOrTookBattleTurn]
 	and a
@@ -495,6 +500,8 @@ StartMenu_Item::
 	ld [wUpdateSpritesEnabled], a
 	jp ItemMenuLoop
 .tossItem
+	ld a, 1
+	ld [wItemQuantity], a
 	call IsKeyItem
 	ld a, [wIsKeyItem]
 	and a
@@ -506,6 +513,8 @@ StartMenu_Item::
 	inc a
 	jr z, .tossZeroItems
 .skipAskingQuantity
+	farcall RestoreSelectedPackItem
+	jr nc, .tossZeroItems
 	ld hl, wNumBagItems
 	call TossItem
 

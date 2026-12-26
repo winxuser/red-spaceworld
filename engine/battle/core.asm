@@ -2461,11 +2461,18 @@ DisplayPlayerBag:
 	farcall SavePackSelection
 	jp nc, DisplayPlayerBag
 
-	jp BattlePackCancelled
+	; Restore battle graphics before entering the existing use-item path.
+	call RestoreBattlePackScreen
+	farcall RestoreSelectedPackItem
+	jp nc, DisplayPlayerBag
+	jp UseBagItem
 
 BattlePackCancelled:
 	farcall ClearPackSelection
+	call RestoreBattlePackScreen
+	jp DisplayBattleMenu
 
+RestoreBattlePackScreen:
 	call ClearSprites
 	call GBPalWhiteOut
 
@@ -2482,9 +2489,7 @@ BattlePackCancelled:
 
 	; Restore the battle palettes.
 	call RunDefaultPaletteCommand
-	call GBPalNormal
-
-	jp DisplayBattleMenu
+	jp GBPalNormal
 
 DisplayBagMenu:
 	xor a
