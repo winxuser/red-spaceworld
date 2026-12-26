@@ -126,17 +126,14 @@ UpdateSound::
 ;	push bc
 ;	push af
 
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	ASSERT BANK(_UpdateSound) < $100, "Audio requires a low ROM bank"
 	ld a, BANK(_UpdateSound)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	call _UpdateSound
 
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 
 ;	pop af
 ;	pop bc
@@ -146,15 +143,20 @@ UpdateSound::
 
 _LoadMusicByte::
 ; [wCurMusicByte] = [a:de]
+; Internal hot path: audio entry points select a low engine bank.
+; A is an eight-bit source bank ID. Bit 8 must already be clear.
+; Keep the fast low-byte switch for each byte. The interrupt wrapper
+; synchronizes the hardware from the shadow on entry.
+	ASSERT BANK(LoadMusicByte) < $100, "Audio byte reader requires a low engine bank"
 	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld [rROMB0], a
 
 	ld a, [de]
 	ld [wCurMusicByte], a
 	ld a, BANK(LoadMusicByte)
 
 	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld [rROMB0], a
 	ret
 
 PlayMusic::
@@ -168,11 +170,11 @@ PlayMusic::
 	push bc
 	push af
 
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	ASSERT BANK(_InitSound) == BANK(_PlayMusic), "Audio init and playback must share a bank"
+	ASSERT BANK(_PlayMusic) < $100, "Audio requires a low ROM bank"
 	ld a, BANK(_PlayMusic) ; aka BANK(_InitSound)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld a, e
 	and a
@@ -185,9 +187,7 @@ PlayMusic::
 	call _InitSound
 
 .end
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	pop af
 	pop bc
 	pop de
@@ -237,19 +237,26 @@ PlayCry::
 	push af
 
 	ld [wPokedexNum], a
+	mbc5_push_bank
+	; The predef dispatcher still requires a low caller bank. Preserve
+	; the real caller above and enter a low bank only when necessary.
+	ldh a, [hLoadedROMBankHigh]
+	and a
+	jr z, .predefReady
+	ASSERT BANK(_PlayCry) < $100, "Audio requires a low ROM bank"
+	ld a, BANK(_PlayCry)
+	call SetRomBank
+.predefReady
 	predef IndexToPokedex
 	ld a, [wPokedexNum]
 	dec a
 	ld e, a
 	ld d, 0
 
-	ldh a, [hLoadedROMBank]
-	push af
-
 	; Cries are stuck in one bank.
+	ASSERT BANK(PokemonCries) < $100, "Audio requires a low ROM bank"
 	ld a, BANK(PokemonCries)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld hl, PokemonCries
 rept 6 ; MON_CRY_LENGTH
@@ -270,15 +277,13 @@ endr
 	ld a, [hl]
 	ld [wCryLength + 1], a
 
+	ASSERT BANK(_PlayCry) < $100, "Audio requires a low ROM bank"
 	ld a, BANK(_PlayCry)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	call _PlayCry
 
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	
 	call WaitForSoundToFinish
 
@@ -309,20 +314,17 @@ PlayBattleSound::
 	xor a
 	ld d, a
 
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 
+	ASSERT BANK(_PlayBattleSound) < $100, "Audio requires a low ROM bank"
 	ld a, BANK(_PlayBattleSound)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld a, e
 	ld [wCurSFX], a
 	call _PlayBattleSound
 
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 
 	pop af
 	pop bc
@@ -349,19 +351,16 @@ PlaySFX::
 ;	jr c, .done
 
 .play
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	ASSERT BANK(_PlaySFX) < $100, "Audio requires a low ROM bank"
 	ld a, BANK(_PlaySFX)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld a, e
 	ld [wCurSFX], a
 	call _PlaySFX
 
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 
 .done
 	pop af

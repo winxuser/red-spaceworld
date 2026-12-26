@@ -53,15 +53,7 @@ VBlank::
 	ldh [hFrameCounter], a
 .skipDec
 
-	; The legacy audio routines still write only the lower ROM bank byte.
-	; If the frame began in a high bank and skipped OAM, select a low
-	; bank before running them. The full frame bank is restored below.
-	ldh a, [hLoadedROMBankHigh]
-	and a
-	jr z, .audioBankReady
-	ld a, BANK(_UpdateSound)
-	call SetRomBank
-.audioBankReady
+	; UpdateSound now preserves both bank bytes itself.
 	call UpdateSound
 
 	farcall TrackPlayTime
