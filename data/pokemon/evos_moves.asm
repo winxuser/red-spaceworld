@@ -1,5 +1,5 @@
 ; Evos+moves data structure:
-; - Evolution methods:
+; - Evolution methods (targets use internal species IDs, never DEX_* IDs):
 ;    * db EVOLVE_LEVEL, level, species
 ;    * db EVOLVE_ITEM, used item, min level (1), species
 ;    * db EVOLVE_TRADE, min level (1), species
@@ -632,7 +632,7 @@ PinsirEvosMoves:
 
 TangelaEvosMoves:
 ; Evolutions
-	dex_evo_record TangelaEvosMoves, EVOLVE_LEVEL, 44, DEX_JARANRA
+	dex_evo_record TangelaEvosMoves, EVOLVE_LEVEL, 44, JARANRA
 	db 0
 ; Learnset
 	db 29, ABSORB
@@ -645,7 +645,7 @@ TangelaEvosMoves:
 
 HappaEvosMoves:
 ; Evolutions
-	dex_evo_record HappaEvosMoves, EVOLVE_LEVEL, 16, DEX_HANAMOGURA
+	dex_evo_record HappaEvosMoves, EVOLVE_LEVEL, 16, HANAMOGURA
 	db 0 ; no more evolutions
 ; Learnset
 	db  1, TACKLE
@@ -661,7 +661,7 @@ HappaEvosMoves:
 
 HanamoguraEvosMoves:
 ; Evolutions
-	dex_evo_record HanamoguraEvosMoves, EVOLVE_LEVEL, 31, DEX_HANARYU
+	dex_evo_record HanamoguraEvosMoves, EVOLVE_LEVEL, 31, HANARYU
 	db 0 ; no more evolutions
 ; Learnset
 	db  1, TACKLE
@@ -905,7 +905,7 @@ MagmarEvosMoves:
 	db 0
 
 HonogumaEvosMoves:
-	dex_evo_record HonogumaEvosMoves, EVOLVE_LEVEL, 16, DEX_BORUBEA
+	dex_evo_record HonogumaEvosMoves, EVOLVE_LEVEL, 16, BORUBEA
 	db 0 ; no more evolutions
 	db  1, SCRATCH
 	db  5, LEER
@@ -1025,7 +1025,7 @@ DainabeaEvosMoves:
 	db 0 ; no more level-up moves
 
 KurusuEvosMoves:
-	dex_evo_record KurusuEvosMoves, EVOLVE_LEVEL, 16, DEX_AKUA
+	dex_evo_record KurusuEvosMoves, EVOLVE_LEVEL, 16, AKUA
 	db 0 ; no more evolutions
 	db  1, TACKLE
 	db  4, GROWL
@@ -1098,7 +1098,7 @@ AkueriaEvosMoves:
 	db 0 ; no more level-up moves
 
 HohoEvosMoves:
-	dex_evo_record HohoEvosMoves, EVOLVE_LEVEL, 20, DEX_BOBO
+	dex_evo_record HohoEvosMoves, EVOLVE_LEVEL, 20, BOBO
 	db 0 ; no more evolutions
 	db  1, PECK
 	db  1, GROWL
@@ -1214,7 +1214,7 @@ KrabbyEvosMoves:
 	db 0
 
 PachimeEvosMoves:
-	dex_evo_record PachimeEvosMoves, EVOLVE_LEVEL, 16, DEX_MOKOKO
+	dex_evo_record PachimeEvosMoves, EVOLVE_LEVEL, 16, MOKOKO
 	db 0 ; no more evolutions
 	db  1, TACKLE
 	db  1, GROWL
@@ -1225,7 +1225,7 @@ PachimeEvosMoves:
 	db 0 ; no more level-up moves
 
 MokokoEvosMoves:
-	dex_evo_record MokokoEvosMoves, EVOLVE_LEVEL, 30, DEX_DENRYU
+	dex_evo_record MokokoEvosMoves, EVOLVE_LEVEL, 30, DENRYU
 	db 0 ; no more evolutions
 	db  1, TACKLE
 	db  1, GROWL
@@ -1283,7 +1283,7 @@ RaichuEvosMoves:
 	db 0
 
 MikonEvosMoves:
-	dex_evo_record MikonEvosMoves, EVOLVE_LEVEL, 13, DEX_VULPIX
+	dex_evo_record MikonEvosMoves, EVOLVE_LEVEL, 13, VULPIX
 	db 0 ; no more evolutions
 	db  1, SCRATCH
 	db  1, LEER
@@ -1292,7 +1292,7 @@ MikonEvosMoves:
 	db 0 ; no more level-up moves
 
 MonjaEvosMoves:
-	dex_evo_record MonjaEvosMoves, EVOLVE_LEVEL, 22, DEX_TANGELA
+	dex_evo_record MonjaEvosMoves, EVOLVE_LEVEL, 22, TANGELA
 	db 0 ; no more evolutions
 	db  1, CONSTRICT
 	db  1, BIND

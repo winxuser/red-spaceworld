@@ -800,14 +800,22 @@ SetDexFamilyMember:
 	ret
 
 ; E = logical edge index, A = nonzero on success, HL = full edge pointer.
+; List root evolutions first, then links from evolved species. All current
+; families have at most two evolution steps, including branching families.
 FindDexFamilyLink:
+	ld d, 0 ; pass 0: roots; pass 1: evolved sources
+.startPass
 	ld hl, PokedexEvolutionEdges
 .loop
 	ld a, [hl]
 	and a
-	ret z
+	jr z, .endPass
 	call TestDexFamilyMember
 	jr z, .next
+	ld a, [hl]
+	call DexEvolutionHasParent
+	cp d
+	jr nz, .next
 	ld a, e
 	and a
 	jr z, .found
@@ -816,8 +824,40 @@ FindDexFamilyLink:
 	ld bc, DEX_FAMILY_EDGE_SIZE
 	add hl, bc
 	jr .loop
+.endPass
+	ld a, d
+	and a
+	jr nz, .missing
+	inc d
+	jr .startPass
+.missing
+	xor a
+	ret
 .found
 	ld a, 1
+	ret
+
+; A = internal species. Return 1 if any evolution leads to it, otherwise 0.
+; Preserve the edge pointer and both the pass and logical index in DE.
+DexEvolutionHasParent:
+	push bc
+	push hl
+	ld c, a
+	ld hl, PokedexEvolutionEdges
+.loop
+	ld a, [hli]
+	and a
+	jr z, .done
+	inc hl
+	inc hl
+	inc hl
+	ld a, [hli]
+	cp c
+	jr nz, .loop
+	ld a, 1
+.done
+	pop hl
+	pop bc
 	ret
 
 ; HL = source-name row (column 2), E = logical family edge number.
