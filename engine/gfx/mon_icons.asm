@@ -289,6 +289,15 @@ UnusedPartyMonSpriteFunction:
 	push af
 	ld hl, vSprites tile $00
 	call .LoadTilePatterns
+	pop af
+	add $54
+	ld hl, vSprites tile $04
+	call .LoadTilePatterns
+	xor a
+	ld [wMonPartySpriteSpecies], a
+	jr WriteMonPartySpriteOAMBySpecies
+
+.LoadTilePatterns
 	; The original index arithmetic is unreliable; never read past the table.
 	add a
 	ret c
