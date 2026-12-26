@@ -4,11 +4,11 @@
 	const_export BILLSHOUSE_BILL2
 
 BillsHouse_Object:
-	db $d ; border block
+	db $00 ; border block
 
 	def_warp_events
-	warp_event  2,  7, LAST_MAP, 1
-	warp_event  3,  7, LAST_MAP, 1
+	warp_event  3,  7, OLD_CITY, 14
+	warp_event  4,  7, OLD_CITY, 14
 
 	def_bg_events
 

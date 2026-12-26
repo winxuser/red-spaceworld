@@ -15,6 +15,7 @@ OldCity_Object:
 	warp_event 12, 17, OLD_CITY_TOWER_1F, 2
 	warp_event 10, 26, OLD_CITY_HOUSE, 1
 	warp_event  3, 31, OLD_CITY_KURTS_HOUSE, 1
+	warp_event 30, 22, BILLS_HOUSE, 1
 
 	def_bg_events
 
