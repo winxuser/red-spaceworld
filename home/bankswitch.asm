@@ -218,9 +218,13 @@ FarCopyData9::
 
 ; Relocate the expanded far-text handler out of the fixed
 ; LoadMonFrontSprite ROM0 range (ends immediately before $1DD9).
+TextCommand_FAR_UPPER::
+	; TX_FAR_UPPER encodes bit 8. The legacy CP TX_FAR leaves carry clear.
+	scf
+	jr TextCommand_FAR
 TextCommand_FAR::
-; Legacy far text: 16-bit pointer and eight-bit destination bank.
-; Preserve the complete caller bank across nested text commands.
+; Both commands have a 16-bit pointer and one low bank byte.
+; Carry on entry selects the upper half; preserve the full caller bank.
 	pop hl
 	mbc5_push_bank
 
@@ -230,7 +234,12 @@ TextCommand_FAR::
 	ld d, a
 	ld a, [hli]
 
-	call SetRomBank
+	; Loads and mbc5_push_bank leave carry untouched.
+	push bc
+	ld b, 0
+	rl b
+	call SetRomBank9
+	pop bc
 
 	push hl
 	ld l, e

@@ -338,6 +338,8 @@ NextTextCommand::
 
 .TextCommand:
 	push hl
+	cp TX_FAR_UPPER
+	jp z, TextCommand_FAR_UPPER
 	cp TX_FAR
 	jp z, TextCommand_FAR
 	cp TX_SOUND_POKEDEX_RATING

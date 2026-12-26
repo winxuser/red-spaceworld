@@ -108,6 +108,7 @@ MACRO hidden_event
 	db \2 ; y coord
 	db \1 ; x coord
 	db \4 ; function argument
+	ASSERT BANK(\3) < $100, "Legacy hidden event handler must remain in a low bank"
 	dba \3 ; event function
 ENDM
 
@@ -115,6 +116,7 @@ MACRO hidden_text_predef
 	db \2 ; y coord
 	db \1 ; x coord
 	db_tx_pre \4 ; text id
+	ASSERT BANK(\3) < $100, "Legacy hidden event handler must remain in a low bank"
 	dba \3 ; event function
 ENDM
 

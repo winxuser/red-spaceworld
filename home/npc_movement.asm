@@ -21,25 +21,35 @@ RunNPCMovementScript::
 	ret z
 	dec a
 	add a
+	add a ; four-byte bank word + address word
 	ld d, 0
 	ld e, a
 	ld hl, .NPCMovementScriptPointerTables
 	add hl, de
+	mbc5_push_bank
+	; The pointer table is in ROM0, so its address bytes are still
+	; accessible after the switch. Derive the bank from the actual table.
+	push bc
+	ld a, [hli]
+	ld b, [hl]
+	inc hl
+	call SetRomBank9
+	pop bc
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	mbc5_push_bank
-	ld a, [wNPCMovementScriptBank]
-	call SetRomBank
 	ld a, [wNPCMovementScriptFunctionNum]
 	call CallFunctionInTable
 	mbc5_pop_bank
 	ret
 
 .NPCMovementScriptPointerTables
-	dw PalletMovementScriptPointerTable
-	dw PewterMuseumGuyMovementScriptPointerTable
-	dw PewterGymGuyMovementScriptPointerTable
+	mbc5_farptr PalletMovementScriptPointerTable
+	mbc5_farptr PewterMuseumGuyMovementScriptPointerTable
+	mbc5_farptr PewterGymGuyMovementScriptPointerTable
+IF DEF(_MBC5_TEST)
+	mbc5_farptr MBC5DiagnosticNPCMovementTable
+ENDC
 .playerStepOutFromDoor
 	farjp PlayerStepOutFromDoor
 

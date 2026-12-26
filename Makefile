@@ -170,8 +170,8 @@ pokered_vc.gbc:     RGBFIXFLAGS += -p 0x00 -t "POKEMON RED"
 pokeblue_vc.gbc:    RGBFIXFLAGS += -p 0x00 -t "POKEMON BLUE"
 
 # Only the diagnostic build places test code in the reserved banks.
-layout_mbc5_test.link: layout.link
-	awk '{ print } $$0 == "ROMX $$FF" { print "\t\"MBC5 Diagnostic FF\"" } $$0 == "ROMX $$100" { print "\t\"MBC5 Diagnostic 100\"" } $$0 == "ROMX $$1FF" { print "\t\"MBC5 Diagnostic 1FF\"" }' $< > $@
+layout_mbc5_test.link: layout.link Makefile
+	awk '{ print } $$0 ~ /"LoadMonFrontSprite"/ { print "\t\"MBC5 Diagnostic Map Helper\"" } $$0 == "ROMX $$FF" { print "\t\"MBC5 Diagnostic FF\"" } $$0 == "ROMX $$100" { print "\t\"MBC5 Diagnostic 100\"" } $$0 == "ROMX $$1FF" { print "\t\"MBC5 Diagnostic 1FF\"" }' $< > $@
 
 pokeblue_mbc5_test.gbc: $(pokeblue_mbc5_test_obj) layout_mbc5_test.link
 	$(RGBLINK) $(RGBLINKFLAGS) -p 0x00 -l layout_mbc5_test.link -m $(@:.gbc=.map) -n $(@:.gbc=.sym) -o $@ $(filter %.o,$^)

@@ -174,6 +174,14 @@ MACRO text_far
 	dab \1 ; address of text commands
 ENDM
 
+	const TX_FAR_UPPER ; $18
+MACRO text_far9
+	; Pack bit 8 into the opcode. Keep the existing three-byte operand.
+	ASSERT BANK(\1) < $200, "MBC5 far text bank out of range"
+	db TX_FAR + HIGH(BANK(\1))
+	dw \1
+	db LOW(BANK(\1))
+ENDM
 
 	const_next $50
 

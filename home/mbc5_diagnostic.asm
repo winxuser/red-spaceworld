@@ -23,6 +23,8 @@ MBC5Diagnostic:
 ; Called through Bankswitch9 because SwitchToMapRomBank changes the
 ; selected ROMX bank. Return its selected bank and a byte at $4100.
 ; E = test map ID; returns DE = bank, L = mapped byte.
+PUSHS
+SECTION "MBC5 Diagnostic Map Helper", ROM0
 MBC5DiagnosticMapBank:
 	ld a, e
 	call SwitchToMapRomBank
@@ -32,6 +34,7 @@ MBC5DiagnosticMapBank:
 	ld a, [$4100]
 	ld l, a
 	ret
+POPS
 
 PUSHS
 SECTION "MBC5 Diagnostic FF", ROMX[$4000], BANK[$ff]
@@ -72,6 +75,26 @@ MBC5DiagnosticShow:
 MBC5DiagnosticDataFF:
 	db $5a, $96, $3c, $e1
 
+MBC5DiagnosticLowText:
+	text_asm
+	ldh a, [hLoadedROMBankHigh]
+	and a
+	jr nz, .fail
+	ldh a, [hLoadedROMBank]
+	cp $ff
+	jr nz, .fail
+	ld hl, wNPCMovementScriptFunctionNum
+	inc [hl]
+	jr .done
+.fail
+	ld a, $80
+	ld [wNPCMovementScriptFunctionNum], a
+.done
+	ld hl, .end
+	ret
+.end
+	text_end
+
 SECTION "MBC5 Diagnostic 100", ROMX[$4000], BANK[$100]
 MBC5DiagnosticBank100:
 	call .checkBank
@@ -88,6 +111,8 @@ MBC5DiagnosticBank100:
 	call .testData
 	ret nc
 	call MBC5DiagnosticMapBankTests
+	ret nc
+	call MBC5DiagnosticScriptTests
 	ret nc
 	call .checkBank
 	ret nc
@@ -218,6 +243,42 @@ MBC5DiagnosticMapBankTests:
 	xor a
 	ret
 
+MBC5DiagnosticScriptTests:
+	; Exercise the actual NPC movement table dispatcher.
+	ld a, 4
+	ld [wNPCMovementScriptPointerTableNum], a
+	xor a
+	ld [wNPCMovementScriptFunctionNum], a
+	ld [wMovementFlags], a
+	call RunNPCMovementScript
+	xor a
+	ld [wNPCMovementScriptPointerTableNum], a
+	ld a, [wNPCMovementScriptFunctionNum]
+	cp $5a
+	jr nz, .fail
+
+	; Test upper text, nested legacy lower text, and the new macro
+	; targeting a lower bank. No display or user input is needed.
+	xor a
+	ld [wNPCMovementScriptFunctionNum], a
+	ld hl, .textCommands
+	ld bc, wTileMap
+	call TextCommandProcessor
+	ld a, [wNPCMovementScriptFunctionNum]
+	cp 3
+	jr nz, .fail
+	xor a
+	ld [wNPCMovementScriptFunctionNum], a
+	scf
+	ret
+.fail
+	xor a
+	ret
+.textCommands
+	text_far9 MBC5DiagnosticUpperText
+	text_far9 MBC5DiagnosticLowText
+	text_end
+
 SECTION "MBC5 Diagnostic 1FF", ROMX[$4000], BANK[$1ff]
 MBC5DiagnosticBank1FF:
 	call .checkBank
@@ -249,4 +310,38 @@ MBC5DiagnosticBank1FF:
 	ds $100 - (@ - MBC5DiagnosticBank1FF), 0
 MBC5DiagnosticData1FF:
 	db $a5, $69, $c3, $1e
+
+MBC5DiagnosticNPCMovementTable:
+	dw MBC5DiagnosticNPCMovement
+MBC5DiagnosticNPCMovement:
+	ldh a, [hLoadedROMBankHigh]
+	cp 1
+	ret nz
+	ldh a, [hLoadedROMBank]
+	cp $ff
+	ret nz
+	ld a, $5a
+	ld [wNPCMovementScriptFunctionNum], a
+	ret
+
+MBC5DiagnosticUpperText:
+	text_far MBC5DiagnosticLowText
+	text_asm
+	ldh a, [hLoadedROMBankHigh]
+	cp 1
+	jr nz, .fail
+	ldh a, [hLoadedROMBank]
+	cp $ff
+	jr nz, .fail
+	ld hl, wNPCMovementScriptFunctionNum
+	inc [hl]
+	jr .done
+.fail
+	ld a, $80
+	ld [wNPCMovementScriptFunctionNum], a
+.done
+	ld hl, .end
+	ret
+.end
+	text_end
 POPS
