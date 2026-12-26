@@ -559,7 +559,11 @@ ReadPokedexEvoByte:
 ; family, including branching evolutions and multiple possible parents.
 DEF DEX_FAMILY_SET_BYTES EQU 32
 DEF DEX_FAMILY_EDGE_SIZE EQU 5
-DEF DEX_FAMILY_VISIBLE_LINKS EQU 3
+DEF DEX_FAMILY_VISIBLE_LINKS EQU 2
+DEF DEX_EVO_ICON_BASE EQU $40
+DEF DEX_EVO_ICON_PALETTE_BASE EQU 2
+ASSERT DEX_EVO_ICON_BASE + 4 * DEX_FAMILY_VISIBLE_LINKS * 2 <= $60
+ASSERT DEX_EVO_ICON_PALETTE_BASE + DEX_FAMILY_VISIBLE_LINKS * 2 <= 8
 
 DrawPokedexEvolutionPage::
 	ASSERT BANK(PokedexEvolutionEdges) == BANK(DrawPokedexEvolutionPage)
@@ -573,9 +577,12 @@ DrawPokedexEvolutionPage::
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 	call ClearScreenArea
+	call InitDexEvolutionPaletteMap
 	hlcoord 2, 1
 	ld de, .title
 	call PlaceString
+	ld a, [wPokedexNum]
+	ld [wNamedObjectIndex], a
 	call GetMonName
 	hlcoord 2, 2
 	call PlaceString
@@ -617,24 +624,18 @@ DrawPokedexEvolutionPage::
 
 	ld a, [wPokedexLearnsetOffset]
 	ld e, a
-	hlcoord 2, 4
-	call DrawDexEvolutionLink
+	ld d, 0 ; icon slots 0 and 1
+	hlcoord 5, 4
+	call DrawDexEvolutionCard
 	and a
 	jr z, .noLinks
 
 	ld a, [wPokedexLearnsetOffset]
 	inc a
 	ld e, a
-	hlcoord 2, 8
-	call DrawDexEvolutionLink
-	and a
-	jr z, .scrollStatus
-
-	ld a, [wPokedexLearnsetOffset]
-	add 2
-	ld e, a
-	hlcoord 2, 12
-	call DrawDexEvolutionLink
+	ld d, 2 ; icon slots 2 and 3
+	hlcoord 5, 9
+	call DrawDexEvolutionCard
 	and a
 	jr z, .scrollStatus
 
@@ -687,6 +688,8 @@ DrawPokedexEvolutionPage::
 	call PlaceString
 	pop af
 	ld [wPokedexNum], a
+	ld [wNamedObjectIndex], a
+	call RefreshDexEvolutionPaletteMap
 	ld a, 1
 	ldh [hAutoBGTransferEnabled], a
 	call Delay3
@@ -853,29 +856,49 @@ DexEvolutionHasParent:
 	pop bc
 	ret
 
-; HL = source-name row (column 2), E = logical family edge number.
-; Three lines: FROM, requirement, TO. Mark the selected species.
+; HL = name coordinate (column 5), E = logical edge, D = first icon slot.
+; Draw the text and then the two 16x16 party icons. No OAM is used, so
+; leaving the page does not require restoring sprite state.
+DrawDexEvolutionCard:
+	push hl
+	push de
+	call DrawDexEvolutionLink
+	pop de
+	pop hl
+	and a
+	ret z
+	ld bc, -3
+	add hl, bc ; icon column 2
+	call DrawDexEvolutionIconsForLink
+	ld a, 1
+	ret
+
+; HL = name coordinate, E = logical family edge number.
+; The downward arrow and requirement connect two named stages.
 DrawDexEvolutionLink:
 	push hl
 	call FindDexFamilyLink
 	and a
 	jr z, .missing
-	pop de ; row coordinate
+	pop de
 	push hl ; record pointer
 	push de ; row coordinate
-	ld a, [hl] ; source
+	ld a, [hl]
 	ld h, d
 	ld l, e
-	ld de, .from
 	call DrawDexEvolutionName
 
 	pop hl
 	pop de
-	push de ; record pointer
-	push hl ; first row
-	ld bc, SCREEN_WIDTH + 3
-	add hl, bc ; indent the requirement on the following row
+	push de
+	push hl
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	ld [hl], '▼'
+	inc hl
+	inc hl
 	call DrawDexEvolutionCondition
+
 	pop hl
 	pop de
 	ld bc, 2 * SCREEN_WIDTH
@@ -884,8 +907,7 @@ DrawDexEvolutionLink:
 	inc de
 	inc de
 	inc de
-	ld a, [de] ; destination
-	ld de, .to
+	ld a, [de]
 	call DrawDexEvolutionName
 	ld a, 1
 	ret
@@ -894,13 +916,10 @@ DrawDexEvolutionLink:
 	xor a
 	ret
 
-.from: db "FROM@"
-.to:   db "TO@"
-
-; DE = prefix, HL = tilemap position, A = species.
+; HL = tilemap position, A = internal species.
 DrawDexEvolutionName:
-	push af
 	push hl
+	push af
 	ld b, a
 	ld a, [wPokedexNum]
 	cp b
@@ -908,24 +927,163 @@ DrawDexEvolutionName:
 	dec hl
 	ld [hl], '▶'
 .notSelected
-	pop hl
-	push hl
-	call PlaceString
-	pop hl
-	ld bc, 6
-	add hl, bc ; leave two blank tiles after FROM
 	pop af
-	push hl
-	ld b, a
-	ld a, [wPokedexNum]
-	push af
-	ld a, b
 	ld [wNamedObjectIndex], a
 	call GetMonName
-	pop af
-	ld [wPokedexNum], a
 	pop hl
 	jp PlaceString
+
+; HL = icon coordinate, E = logical edge, D = first icon slot.
+DrawDexEvolutionIconsForLink:
+	push de
+	push hl
+	call FindDexFamilyLink
+	and a
+	jr z, .missing
+	ld a, [hli]
+	inc hl
+	inc hl
+	inc hl
+	ld b, [hl] ; destination species
+	pop hl
+	pop de
+	push bc
+	push hl
+	push de
+	ld e, a
+	call DrawDexEvolutionIcon
+	pop de
+	pop hl
+	pop bc
+	inc d
+	ld e, b
+	ld bc, 2 * SCREEN_WIDTH
+	add hl, bc
+	jp DrawDexEvolutionIcon
+.missing
+	pop hl
+	pop de
+	ret
+
+; The detail palette command normally reserves the top-left for a large
+; portrait. For this page fill the whole static palette grid with text
+; palette 1, then reserve individual slots for the two pairs of icons.
+InitDexEvolutionPaletteMap:
+	ld a, 2
+	ldh [rWBK], a
+	ld hl, W2_TilesetPaletteMap
+	ld bc, SCREEN_AREA
+	ld a, 1
+	call FillMemory
+	xor a
+	ld [W2_TileBasedPalettes], a
+	ldh [rWBK], a
+	ret
+
+RefreshDexEvolutionPaletteMap:
+	ld a, 2
+	ldh [rWBK], a
+	ld a, 3
+	ld [W2_StaticPaletteMapChanged], a
+	ld a, 1
+	ld [W2_ForceBGPUpdate], a
+	xor a
+	ldh [rWBK], a
+	ret
+
+; HL = icon tilemap coordinate, D = slot (0..3), E = internal species.
+; Use the first animation frame from the project's own party icons.
+; Missing custom art uses the original category fallback.
+DrawDexEvolutionIcon:
+	push hl
+	push de
+	ld a, [wPokedexNum]
+	push af
+	farcall FindCustomPartyIconGfx
+	ld a, e
+	and a
+	jr nz, .gfxFound
+	pop af
+	pop de
+	push de
+	push af
+	farcall GetOriginalPartyIconCategory
+	farcall GetFallbackPartyIconGfx
+.gfxFound
+	ld b, d ; source ROM bank
+	ld d, h
+	ld e, l ; source graphics
+	pop af
+	ld [wPokedexNum], a
+	pop hl ; H = slot, L = species
+	push hl
+	ld a, h
+	swap a
+	add a
+	add a ; slot * 4 tiles * 16 bytes
+	ld l, a
+	ld h, HIGH(vChars2 tile DEX_EVO_ICON_BASE)
+	xor a
+	ldh [rVBK], a
+	ld c, 4
+	call CopyVideoData
+	pop de
+	pop hl
+
+	; Icons use the same row-major tile order as the party menu.
+	push hl
+	push de
+	ld a, d
+	add a
+	add a
+	add DEX_EVO_ICON_BASE
+	ld [hli], a
+	inc a
+	ld [hl], a
+	ld bc, SCREEN_WIDTH - 1
+	add hl, bc
+	inc a
+	ld [hli], a
+	inc a
+	ld [hl], a
+	pop de
+	pop hl
+
+	; Convert the tilemap coordinate to the static palette grid address.
+	ld bc, W2_TilesetPaletteMap - wTileMap
+	add hl, bc
+	push hl
+	ld a, d
+	add DEX_EVO_ICON_PALETTE_BASE
+	push af
+	ld a, [wPokedexNum]
+	push af
+	ld a, e
+	ld [wPokedexNum], a
+	predef IndexToPokedex
+	ld a, [wPokedexNum]
+	ld d, a ; dex number for the color loader
+	pop af
+	ld [wPokedexNum], a
+	pop af
+	ld e, a ; palette slot
+	pop hl
+
+	; No values are pushed in bank 1 and popped in bank 2. The far
+	; palette loader's call stack is entirely in bank 2, as in SetPal_Pokedex.
+	ld a, 2
+	ldh [rWBK], a
+	ld a, e
+	ld [hli], a
+	ld [hl], a
+	ld bc, SCREEN_WIDTH - 1
+	add hl, bc
+	ld [hli], a
+	ld [hl], a
+	farcall LoadPokemonPalette
+	xor a
+	ldh [rWBK], a
+	ret
 
 ; HL = screen coordinate and DE = edge pointer. All number/item names
 ; come from the actual evolution fields. Print optional minimum levels.
