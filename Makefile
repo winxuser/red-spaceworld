@@ -177,7 +177,15 @@ pokeblue_mbc5_test.gbc: $(pokeblue_mbc5_test_obj) layout_mbc5_test.link
 	$(RGBLINK) $(RGBLINKFLAGS) -p 0x00 -l layout_mbc5_test.link -m $(@:.gbc=.map) -n $(@:.gbc=.sym) -o $@ $(filter %.o,$^)
 	$(RGBFIX) $(RGBFIXFLAGS) -p 0x00 -t "MBC5 BANK TEST" $@
 
-%.gbc: $(%_obj) layout.link
+# Declare each object list explicitly: ordinary expansion of the old
+# %_obj prerequisite produced an empty input list for rgblink.
+pokered.gbc: $(pokered_obj)
+pokeblue.gbc: $(pokeblue_obj)
+pokeblue_debug.gbc: $(pokeblue_debug_obj)
+pokered_vc.gbc: $(pokered_vc_obj)
+pokeblue_vc.gbc: $(pokeblue_vc_obj)
+
+$(roms) $(patches:.patch=_vc.gbc): %.gbc: layout.link
 	$(RGBLINK) $(RGBLINKFLAGS) -l layout.link -m $*.map -n $*.sym -o $@ $(filter %.o,$^)
 	$(RGBFIX) $(RGBFIXFLAGS) $@
 
