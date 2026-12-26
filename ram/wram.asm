@@ -1979,7 +1979,11 @@ wTilesetTalkingOverTiles:: ds 3
 
 wGrassTile:: db
 
-	ds 4
+; Nine-bit bank and graphics pointer for FarCopyData9.
+; Reuse four reserved bytes to preserve the legacy header and save offsets.
+wTilesetGfxFarPtr::
+	dw
+	dw
 
 wNumBoxItems:: db
 ; item, quantity

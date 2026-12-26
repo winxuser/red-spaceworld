@@ -1,13 +1,16 @@
 MACRO tileset
-	db BANK(\1_GFX)
+	; Graphics and blocks share one nine-bit ROM bank.
+	ASSERT BANK(\1_GFX) == BANK(\1_Block)
+	db LOW(BANK(\1_GFX))
 	dw \1_Block, \1_GFX, \1_Coll
 	db \2, \3, \4 ; counter tiles
 	db \5         ; grass tile
 	db \6         ; animations (TILEANIM_* value)
+	db HIGH(BANK(\1_GFX))
 ENDM
 
 Tilesets:
-	table_width 12
+	table_width 13
 	; name, 3 counter tiles, grass tile, animations
 	tileset Overworld,     -1, -1, -1, $04, TILEANIM_WATER_FLOWER
 	tileset RedsHouse1,    -1, -1, -1,  -1, TILEANIM_NONE

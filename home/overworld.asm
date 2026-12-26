@@ -882,14 +882,10 @@ INCLUDE "data/tilesets/bike_riding_tilesets.asm"
 
 ; load the tile pattern data of the current tileset into VRAM
 LoadTilesetTilePatternData::
-	ld a, [wTilesetGfxPtr]
-	ld l, a
-	ld a, [wTilesetGfxPtr + 1]
-	ld h, a
+	ld hl, wTilesetGfxFarPtr
 	ld de, vTileset
 	ld bc, MAP_TILESET_SIZE tiles
-	ld a, [wTilesetBank]
-    jp LoadTilesetGraphicsHome
+	jp LoadTilesetGraphicsHome
 
 ; this loads the current map's complete tile map (which references blocks, not individual tiles) to wOverworldMap
 ; it can also load partial tile maps of connected maps into a border of length 3 around the current map
@@ -1452,8 +1448,10 @@ INCLUDE "data/tilesets/pair_collision_tile_ids.asm"
 ; this builds a tile map from the tile block map based on the current X/Y coordinates of the player's character
 LoadCurrentMapView::
 	mbc5_push_bank
-	ld a, [wTilesetBank]
-	call SetRomBank
+	ld hl, wTilesetGfxFarPtr
+	ld a, [hli]
+	ld b, [hl]
+	call SetRomBank9
 	ld a, [wCurrentTileBlockMapViewPointer] ; address of upper left corner of current map view
 	ld e, a
 	ld a, [wCurrentTileBlockMapViewPointer + 1]

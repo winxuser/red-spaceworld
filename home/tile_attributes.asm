@@ -87,8 +87,9 @@ GenerateMapAttributesHome::
 ; Load both banks of overworld tileset graphics.
 
 LoadTilesetGraphicsHome::
+    ; HL is the four-byte far pointer; DE and BC are destination and size.
     ; Load the original VRAM bank 0 graphics.
-    call FarCopyData2
+    call FarCopyData9
 
     ; Load optional VRAM bank 1 graphics.
     farjp LoadTilesetBank1Graphics

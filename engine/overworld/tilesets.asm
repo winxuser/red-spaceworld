@@ -6,10 +6,12 @@ LoadTilesetHeader:
 	ld e, a
 	ld h, d
 	ld l, e
+	; 13 bytes per tileset header.
 	add hl, hl
 	add hl, de
 	add hl, hl
 	add hl, hl
+	add hl, de
 	ld de, Tilesets
 	add hl, de
 	ld de, wTilesetBank
@@ -20,8 +22,17 @@ LoadTilesetHeader:
 	inc de
 	dec c
 	jr nz, .copyTilesetHeaderLoop
-	ld a, [hl]
+	ld a, [hli]
 	ldh [hTileAnimations], a
+	; The extra high bank byte follows the original header.
+	ld a, [hl]
+	ld [wTilesetGfxFarPtr + 1], a
+	ld a, [wTilesetBank]
+	ld [wTilesetGfxFarPtr], a
+	ld a, [wTilesetGfxPtr]
+	ld [wTilesetGfxFarPtr + 2], a
+	ld a, [wTilesetGfxPtr + 1]
+	ld [wTilesetGfxFarPtr + 3], a
 	xor a
 	ldh [hMovingBGTilesCounter1], a
 	pop hl

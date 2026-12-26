@@ -905,10 +905,15 @@ CableClub_Run:
 	ld hl, Club_GFX
 	ld a, h
 	ld [wTilesetGfxPtr + 1], a
+	ld [wTilesetGfxFarPtr + 3], a
 	ld a, l
 	ld [wTilesetGfxPtr], a
-	ld a, BANK(Club_GFX)
+	ld [wTilesetGfxFarPtr + 2], a
+	ld a, LOW(BANK(Club_GFX))
 	ld [wTilesetBank], a
+	ld [wTilesetGfxFarPtr], a
+	ld a, HIGH(BANK(Club_GFX))
+	ld [wTilesetGfxFarPtr + 1], a
 	ld hl, Club_Coll
 	ld a, h
 	ld [wTilesetCollisionPtr + 1], a
