@@ -20,6 +20,19 @@ MBC5Diagnostic:
 	; Keep the result renderer in a low test bank to save ROM0 space.
 	farjp MBC5DiagnosticShow
 
+; Called through Bankswitch9 because SwitchToMapRomBank changes the
+; selected ROMX bank. Return its selected bank and a byte at $4100.
+; E = test map ID; returns DE = bank, L = mapped byte.
+MBC5DiagnosticMapBank:
+	ld a, e
+	call SwitchToMapRomBank
+	ld e, a
+	ldh a, [hLoadedROMBankHigh]
+	ld d, a
+	ld a, [$4100]
+	ld l, a
+	ret
+
 PUSHS
 SECTION "MBC5 Diagnostic FF", ROMX[$4000], BANK[$ff]
 MBC5DiagnosticBankFF:
@@ -73,6 +86,8 @@ MBC5DiagnosticBank100:
 	call .checkBank
 	ret nc
 	call .testData
+	ret nc
+	call MBC5DiagnosticMapBankTests
 	ret nc
 	call .checkBank
 	ret nc
@@ -159,6 +174,49 @@ MBC5DiagnosticBank100:
 	ds $100 - (@ - MBC5DiagnosticBank100), 0
 MBC5DiagnosticData100:
 	db $c3, $81, $42, $7e
+
+MBC5DiagnosticMapBankTests:
+	ld a, MAPGROUP_NIHON
+	ld [wCurMapGroup], a
+	; These unused map IDs point at synthetic data only in the diagnostic.
+	ld e, UNUSED_MAP_EE
+	farcall9 MBC5DiagnosticMapBank
+	ld a, d
+	cp 1
+	jr nz, .fail
+	ld a, e
+	cp $ff
+	jr nz, .fail
+	ld a, l
+	cp $a5
+	jr nz, .fail
+
+	ld e, UNUSED_MAP_F1
+	farcall9 MBC5DiagnosticMapBank
+	ld a, d
+	cp 1
+	jr nz, .fail
+	ld a, e
+	and a
+	jr nz, .fail
+	ld a, l
+	cp $c3
+	jr nz, .fail
+
+	; An unchanged low-bank entry must still return a zero high bit.
+	ld e, UNUSED_MAP_F2
+	farcall9 MBC5DiagnosticMapBank
+	ld a, d
+	and a
+	jr nz, .fail
+	ld a, e
+	cp $11
+	jr nz, .fail
+	scf
+	ret
+.fail
+	xor a
+	ret
 
 SECTION "MBC5 Diagnostic 1FF", ROMX[$4000], BANK[$1ff]
 MBC5DiagnosticBank1FF:

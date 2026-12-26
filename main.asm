@@ -55,7 +55,6 @@ SECTION "bank3", ROMX
 
 INCLUDE "engine/joypad.asm"
 INCLUDE "data/maps/songs.asm"
-INCLUDE "data/maps/map_header_banks.asm"
 INCLUDE "engine/overworld/clear_variables.asm"
 INCLUDE "engine/overworld/player_state.asm"
 INCLUDE "engine/events/poison.asm"

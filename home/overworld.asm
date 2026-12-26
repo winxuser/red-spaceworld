@@ -2458,7 +2458,8 @@ SwitchToMapRomBank::
     ldh [hMapROMBank], a
 	call BankswitchBack
 	ldh a, [hMapROMBank]
-	call SetRomBank
+	; GetMapHeaderBankByGroup returned bit 8 in B, which BankswitchBack preserved.
+	call SetRomBank9
 	pop bc
 	pop hl
 	ret

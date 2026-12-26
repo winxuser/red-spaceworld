@@ -236,6 +236,7 @@ ROMX $44
     "Tile Attribute Engine"
 ROMX $45
 	"Map Header Pointers"
+	"Map Header Banks"
 ROMX $46
 ROMX $47
 ROMX $48
