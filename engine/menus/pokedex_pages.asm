@@ -127,6 +127,8 @@ DrawPokedexStatsPage::
 	push af
 	xor a
 	ldh [hAutoBGTransferEnabled], a
+	; No portrait on this page: use the normal dex UI palette everywhere.
+	call InitDexEvolutionPaletteMap
 
 	hlcoord 2, 1
 	ld de, .title
@@ -182,6 +184,7 @@ DrawPokedexStatsPage::
 	dex_stat_row 8, .defense, wMonHBaseDefense
 	dex_stat_row 9, .speed, wMonHBaseSpeed
 	dex_stat_row 10, .special, wMonHBaseSpecial
+	call LoadDexStatBarPalettes
 
 	hlcoord 2, 11
 	ld de, .total
@@ -250,6 +253,7 @@ DrawPokedexStatsPage::
 	call PlaceString
 	pop af
 	ld [wPokedexNum], a
+	call RefreshDexEvolutionPaletteMap
 	ld a, 1
 	ldh [hAutoBGTransferEnabled], a
 	call Delay3
@@ -338,6 +342,91 @@ PokedexStatBarTiles:
 PokedexStatBarTilesEnd:
 	ASSERT PokedexStatBarTilesEnd - PokedexStatBarTiles == DEX_STAT_BAR_TILE_COUNT * TILE_SIZE
 
+
+; Five page-local CGB palettes. Slots 0 and 1 are reserved for the
+; species portrait and version-specific dex UI. Only meter cells use 2..6.
+DEF DEX_STAT_PALETTE_BASE EQU 2
+ASSERT NUM_STATS == 5
+ASSERT DEX_STAT_PALETTE_BASE + NUM_STATS <= 8
+
+LoadDexStatBarPalettes:
+	ld a, 2
+	ldh [rWBK], a
+	ld hl, DexStatBarPalettes
+	ld de, W2_BgPaletteData + DEX_STAT_PALETTE_BASE * 8
+	ld b, DexStatBarPalettesEnd - DexStatBarPalettes
+.copy
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .copy
+
+	; Match the background of palette 1 exactly (both versions).
+	ld a, [W2_BgPaletteData + 8]
+	ld c, a
+	ld a, [W2_BgPaletteData + 9]
+	ld b, a
+	ld hl, W2_BgPaletteData + DEX_STAT_PALETTE_BASE * 8
+	ld de, 7
+	ld a, NUM_STATS
+.background
+	ld [hl], c
+	inc hl
+	ld [hl], b
+	add hl, de
+	dec a
+	jr nz, .background
+
+	; The existing five-cell meters occupy columns 13..17, rows 6..10.
+	ld hl, W2_TilesetPaletteMap + 6 * SCREEN_WIDTH + 13
+	ld de, SCREEN_WIDTH - DEX_STAT_BAR_CELLS
+	ld b, NUM_STATS
+	ld a, DEX_STAT_PALETTE_BASE
+.row
+	ld c, DEX_STAT_BAR_CELLS
+.cell
+	ld [hli], a
+	dec c
+	jr nz, .cell
+	add hl, de
+	inc a
+	dec b
+	jr nz, .row
+	xor a
+	ldh [rWBK], a
+	ret
+
+; RGB555: background (replaced with UI white), pale track, spare
+; mid-tone, saturated fill. The current meter tiles use colours 0, 1, 3.
+DexStatBarPalettes:
+	; HP - green
+	RGB 31, 31, 31
+	RGB 24, 28, 24
+	RGB 13, 22, 13
+	RGB  4, 19,  6
+	; Attack - red
+	RGB 31, 31, 31
+	RGB 30, 24, 24
+	RGB 25, 15, 15
+	RGB 23,  5,  6
+	; Defense - blue
+	RGB 31, 31, 31
+	RGB 24, 27, 31
+	RGB 14, 20, 29
+	RGB  5, 12, 25
+	; Speed - amber
+	RGB 31, 31, 31
+	RGB 31, 29, 21
+	RGB 29, 22, 10
+	RGB 24, 15,  2
+	; Special - violet
+	RGB 31, 31, 31
+	RGB 29, 25, 31
+	RGB 22, 15, 28
+	RGB 17,  7, 24
+DexStatBarPalettesEnd:
+	ASSERT DexStatBarPalettesEnd - DexStatBarPalettes == NUM_STATS * 8
 
 ; Starting moves and the real level-up learnset, without a duplicate table.
 DEF DEX_LEARNSET_VISIBLE_ROWS EQU 10
