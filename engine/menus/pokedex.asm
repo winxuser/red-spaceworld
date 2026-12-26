@@ -69,6 +69,8 @@ ShowPokedexMenu:
 	call PokedexToIndex
 	xor a ; DEX_DETAIL_INFO
 	ld [wPokedexDetailPage], a
+	ld [wPokedexLearnsetOffset], a
+	ld [wPokedexMoveCursor], a
 	call ShowPokedexDataInternal ; Call data screen as a subroutine to keep the stack balanced
 
 	; Reload graphics and palettes cleanly upon returning from the data entry
@@ -818,23 +820,58 @@ ShowPokedexDataInternal:
 	bit B_PAD_START, a
 	jr nz, .waitForButtonPress
 	and PAD_LEFT | PAD_RIGHT
-	jr nz, .switchDetailPage
+	jp nz, .switchDetailPage
 	jp .exitDataScreen
 
 .movesInput
 	bit B_PAD_B, a
 	jp nz, .exitDataScreen
 	bit B_PAD_A, a
-	jp nz, .exitDataScreen
+	jp nz, .openSelectedMove
 	bit B_PAD_SELECT, a
 	jp nz, .previousPokedexEntry
 	bit B_PAD_START, a
 	jp nz, .nextPokedexEntry
 	bit B_PAD_UP, a
-	jr nz, .scrollMovesUp
+	jp nz, .moveSelectionUp
 	bit B_PAD_DOWN, a
-	jr nz, .scrollMovesDown
-	jr .switchDetailPage
+	jp nz, .moveSelectionDown
+	jp .switchDetailPage
+
+.openSelectedMove
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_EVOS
+	jp z, .exitDataScreen
+	ld a, [wPokedexVisibleMoves]
+	and a
+	jp z, .waitForButtonPress
+	farcall ShowPokedexSelectedMove
+	jp .redrawScrollablePage
+
+.moveSelectionUp
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_EVOS
+	jr z, .scrollMovesUp
+	ld hl, wPokedexMoveCursor
+	ld a, [hl]
+	and a
+	jr z, .scrollMovesUp
+	dec [hl]
+	jr .redrawScrollablePage
+.moveSelectionDown
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_EVOS
+	jr z, .scrollMovesDown
+	ld a, [wPokedexVisibleMoves]
+	and a
+	jp z, .waitForButtonPress
+	dec a
+	ld hl, wPokedexMoveCursor
+	cp [hl]
+	jr z, .scrollMovesDown
+	jp c, .waitForButtonPress
+	inc [hl]
+	jr .redrawScrollablePage
 
 .scrollMovesUp
 	ld a, [wPokedexLearnsetOffset]
@@ -850,6 +887,7 @@ ShowPokedexDataInternal:
 	inc a
 .setMovesOffset
 	ld [wPokedexLearnsetOffset], a
+.redrawScrollablePage
 	ld a, [wPokedexDetailPage]
 	cp DEX_DETAIL_EVOS
 	jp z, .drawEvosPage
@@ -885,6 +923,7 @@ ShowPokedexDataInternal:
 	ld [wPokedexDetailPage], a
 	xor a
 	ld [wPokedexLearnsetOffset], a
+	ld [wPokedexMoveCursor], a
 	jp .reloadDetailPage
 
 .toggleShinyPreview
@@ -961,6 +1000,7 @@ ShowPokedexDataInternal:
 	pop af
 	xor a
 	ld [wPokedexLearnsetOffset], a
+	ld [wPokedexMoveCursor], a
 
 	; Restore tile animation state before reopening.
 .reloadDetailPage

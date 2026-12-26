@@ -297,22 +297,26 @@ DrawPokedexMovesPage::
 	push af
 	xor a
 	ld [wPokedexLearnsetHasMore], a
+	ld [wPokedexVisibleMoves], a
 	ldh [hAutoBGTransferEnabled], a
 
-	; Clear just the frame interior so scrolling does not fade the screen.
-	hlcoord 1, 1
-	lb bc, 16, 18
+	; Match the borderless TM/HM list and allow a move detail round trip.
+	hlcoord 0, 0
+	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 	call ClearScreenArea
+	call InitDexEvolutionPaletteMap
 	hlcoord 2, 1
 	ld de, .title
 	call PlaceString
+	ld a, [wPokedexNum]
+	ld [wNamedObjectIndex], a
 	call GetMonName
 	hlcoord 2, 2
 	call PlaceString
 	predef IndexToPokedex
-	hlcoord 13, 2
+	hlcoord 14, 2
 	ld [hl], '№'
-	hlcoord 15, 2
+	hlcoord 16, 2
 	ld de, wPokedexNum
 	lb bc, LEADING_ZEROES | 1, 3
 	call PrintNumber
@@ -348,6 +352,8 @@ DrawPokedexMovesPage::
 	ld a, d
 	and a
 	jr z, .endRows
+	ld hl, wPokedexVisibleMoves
+	inc [hl]
 	pop hl
 	push hl
 	push de ; little endian: move at SP, level at SP+1
@@ -428,14 +434,21 @@ DrawPokedexMovesPage::
 	ld de, .catchFirst
 	call PlaceString
 .footer
+	call DrawPokedexMoveListCursor
+	ld a, [wPokedexVisibleMoves]
+	and a
+	jr z, .browseHint
 	hlcoord 2, 15
-	ld de, .scroll
+	ld de, .selectMove
 	call PlaceString
+.browseHint
 	hlcoord 2, 16
 	ld de, .browse
 	call PlaceString
 	pop af
 	ld [wPokedexNum], a
+	ld [wNamedObjectIndex], a
+	call RefreshDexEvolutionPaletteMap
 	ld a, 1
 	ldh [hAutoBGTransferEnabled], a
 	call Delay3
@@ -448,7 +461,7 @@ DrawPokedexMovesPage::
 .below:      db "MORE ▼@"
 .unknown:    db "NO MOVES YET@"
 .catchFirst: db "CATCH TO UNLOCK@"
-.scroll:     db "UP/DOWN SCROLL@"
+.selectMove: db "A MOVE  B BACK@"
 .browse:     db "SEL/START MON@"
 
 ; E = zero-based logical row. wMonHeader and wPokedexNum describe the
@@ -1152,6 +1165,7 @@ DrawPokedexMachinesPage::
 	push af
 	xor a
 	ld [wPokedexLearnsetHasMore], a
+	ld [wPokedexVisibleMoves], a
 	ldh [hAutoBGTransferEnabled], a
 
 	hlcoord 0, 0
@@ -1205,6 +1219,8 @@ DrawPokedexMachinesPage::
 	ld a, d
 	and a
 	jr z, .endRows
+	ld hl, wPokedexVisibleMoves
+	inc [hl]
 
 	pop hl
 	push hl
@@ -1271,14 +1287,14 @@ DrawPokedexMachinesPage::
 	ld a, [wPokedexLearnsetOffset]
 	and a
 	jr z, .checkMore
-	hlcoord 2, 15
+	hlcoord 2, 14
 	ld de, .above
 	call PlaceString
 .checkMore
 	ld a, [wPokedexLearnsetHasMore]
 	and a
 	jr z, .footer
-	hlcoord 10, 15
+	hlcoord 10, 14
 	ld de, .below
 	call PlaceString
 	jr .footer
@@ -1291,6 +1307,14 @@ DrawPokedexMachinesPage::
 	ld de, .catchFirst
 	call PlaceString
 .footer
+	call DrawPokedexMoveListCursor
+	ld a, [wPokedexVisibleMoves]
+	and a
+	jr z, .browseHint
+	hlcoord 2, 15
+	ld de, .selectMove
+	call PlaceString
+.browseHint
 	hlcoord 2, 16
 	ld de, .browse
 	call PlaceString
@@ -1310,6 +1334,7 @@ DrawPokedexMachinesPage::
 .below:      db "DOWN MORE@"
 .unknown:    db "NO TM/HM DATA@"
 .catchFirst: db "CATCH TO UNLOCK@"
+.selectMove: db "A MOVE  B BACK@"
 .browse:     db "SEL/START MON@"
 
 ; E = zero-based logical row among compatible machines.
@@ -1353,4 +1378,289 @@ GetPokedexMachineMove:
 	ret
 .end
 	ld de, 0
+	ret
+
+
+; Both move lists share the same cursor column and visible row range.
+DrawPokedexMoveListCursor:
+	ld a, [wPokedexVisibleMoves]
+	and a
+	ret z
+	ld b, a
+	ld a, [wPokedexMoveCursor]
+	cp b
+	jr c, .position
+	xor a
+	ld [wPokedexMoveCursor], a
+.position
+	hlcoord 1, 4
+	ld bc, SCREEN_WIDTH
+	call AddNTimes
+	ld [hl], '▶'
+	ret
+
+
+; Details for the selected learnset/machine entry. This is a nested read-only
+; screen, not a sixth species page. B (or A) returns to the same selection.
+ShowPokedexSelectedMove::
+	ld a, [wPokedexMoveCursor]
+	ld b, a
+	ld a, [wPokedexVisibleMoves]
+	cp b
+	ret z
+	ret c
+
+	; Re-read the current species' header, and resolve the logical row.
+	ld a, [wPokedexNum]
+	ld [wCurSpecies], a
+	call GetMonHeader
+	ld a, [wPokedexMoveCursor]
+	ld b, a
+	ld a, [wPokedexLearnsetOffset]
+	add b
+	ld e, a
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_MACHINES
+	jr z, .machine
+	call GetPokedexLevelMove
+	jr .haveMove
+.machine
+	call GetPokedexMachineMove
+.haveMove
+	ld a, d
+	and a
+	ret z
+	ld a, e
+	and a
+	ret z
+	cp NUM_ATTACKS + 1
+	ret nc
+
+	; Keep the actual six-byte move record on the normal stack. Do not
+	; overwrite the current battle move or any saved Pokemon data.
+	ld a, [wPokedexNum]
+	push af ; selected species
+	ld a, e
+	push af ; move ID
+	add sp, -MOVE_LENGTH
+	dec a
+	ld hl, Moves
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	push hl
+	ld bc, BANK(Moves)
+	push bc
+	ld hl, sp+4
+	ld d, h
+	ld e, l
+	ld hl, sp+0
+	ld bc, MOVE_LENGTH
+	call FarCopyData9
+	pop bc
+	pop bc
+
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	hlcoord 0, 0
+	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
+	call ClearScreenArea
+	call InitDexEvolutionPaletteMap
+
+	hlcoord 2, 1
+	ld de, .title
+	call PlaceString
+	ld hl, sp+MOVE_LENGTH+1
+	ld a, [hl]
+	ld [wNamedObjectIndex], a
+	call GetMoveName
+	hlcoord 2, 2
+	call PlaceString
+	ld hl, sp+MOVE_LENGTH+3
+	ld a, [hl]
+	ld [wPokedexNum], a
+
+	hlcoord 2, 4
+	ld de, .type
+	call PlaceString
+	; The existing type printer expects a battle scratch byte. Preserve it.
+	ld hl, sp+MOVE_TYPE
+	ld b, [hl]
+	ld a, [wPlayerMoveType]
+	push af
+	ld a, b
+	ld [wPlayerMoveType], a
+	hlcoord 11, 4
+	predef PrintMoveType
+	pop af
+	ld [wPlayerMoveType], a
+
+	hlcoord 2, 6
+	ld de, .category
+	call PlaceString
+	ld hl, sp+MOVE_EFFECT
+	ld b, [hl]
+	ld hl, sp+MOVE_POWER
+	ld a, [hl]
+	call DexMoveIsVariablePower
+	ld de, .variable
+	jr c, .printCategory
+	ld hl, sp+MOVE_POWER
+	ld a, [hl]
+	and a
+	ld de, .status
+	jr z, .printCategory
+	ld hl, sp+MOVE_TYPE
+	ld a, [hl]
+	cp SPECIAL ; match the actual Gen 1 type-based damage calculation
+	ld de, .physical
+	jr c, .printCategory
+	ld de, .special
+.printCategory
+	hlcoord 11, 6
+	call PlaceString
+
+	hlcoord 2, 8
+	ld de, .power
+	call PlaceString
+	ld hl, sp+MOVE_EFFECT
+	ld b, [hl]
+	ld hl, sp+MOVE_POWER
+	ld a, [hl]
+	call DexMoveIsVariablePower
+	jr c, .variablePower
+	ld hl, sp+MOVE_POWER
+	ld a, [hl]
+	and a
+	jr z, .noPower
+	ld d, h
+	ld e, l
+	hlcoord 11, 8
+	lb bc, 1, 3
+	call PrintNumber
+	jr .accuracyField
+.variablePower
+	ld de, .varPower
+	jr .printPowerText
+.noPower
+	ld de, .noValue
+.printPowerText
+	hlcoord 11, 8
+	call PlaceString
+
+.accuracyField
+	hlcoord 2, 10
+	ld de, .accuracy
+	call PlaceString
+	ld hl, sp+MOVE_EFFECT
+	ld a, [hl]
+	cp SWIFT_EFFECT
+	jr z, .alwaysHits
+	ld hl, sp+MOVE_ACC
+	ld a, [hl]
+	call DexMoveAccuracyPercent
+	push af
+	ld hl, sp+1
+	ld d, h
+	ld e, l
+	hlcoord 11, 10
+	lb bc, 1, 3
+	call PrintNumber
+	pop af
+	hlcoord 14, 10
+	ld [hl], '%'
+	jr .ppField
+.alwaysHits
+	hlcoord 11, 10
+	ld de, .always
+	call PlaceString
+.ppField
+	hlcoord 2, 12
+	ld de, .pp
+	call PlaceString
+	ld hl, sp+MOVE_PP
+	ld d, h
+	ld e, l
+	hlcoord 11, 12
+	lb bc, 1, 3
+	call PrintNumber
+
+	hlcoord 2, 16
+	ld de, .back
+	call PlaceString
+	add sp, MOVE_LENGTH
+	pop af ; move ID
+	pop af ; selected species
+	ld [wPokedexNum], a
+	ld [wNamedObjectIndex], a
+	call RefreshDexEvolutionPaletteMap
+	ld a, 1
+	ldh [hAutoBGTransferEnabled], a
+	call Delay3
+	call GBPalNormal
+	call Joypad ; discard the A press that opened the detail screen
+.wait
+	call DelayFrame
+	call Joypad
+	ldh a, [hJoyPressed]
+	and PAD_A | PAD_B
+	jr z, .wait
+.release
+	call DelayFrame
+	call Joypad
+	ldh a, [hJoyHeld]
+	and PAD_A | PAD_B
+	jr nz, .release
+	ret
+
+.title:    db "MOVE DATA@"
+.type:     db "TYPE@"
+.category: db "CATEGORY@"
+.physical: db "PHYSICAL@"
+.special:  db "SPECIAL@"
+.status:   db "STATUS@"
+.variable: db "VARIABLE@"
+.power:    db "POWER@"
+.varPower: db "VAR@"
+.noValue:  db "---@"
+.accuracy: db "ACCURACY@"
+.always:   db "ALWAYS@"
+.pp:       db "BASE PP@"
+.back:     db "A/B BACK@"
+
+; A = power, B = effect. Carry means damage is fixed, variable or an
+; OHKO rather than a literal base power. NIGHT_SHADE uses power 0.
+DexMoveIsVariablePower:
+	cp 1
+	jr z, .yes
+	ld a, b
+	cp SPECIAL_DAMAGE_EFFECT
+	jr z, .yes
+	cp BIDE_EFFECT
+	jr z, .yes
+	and a
+	ret
+.yes
+	scf
+	ret
+
+; The move table encodes a nominal percent as floor(percent * 255 / 100).
+; A = encoded byte. Return ceil(A * 100 / 255) to recover that percent.
+DexMoveAccuracyPercent:
+	ld e, a
+	ld d, 0
+	ld hl, 254
+	ld b, 100
+.multiply
+	add hl, de
+	dec b
+	jr nz, .multiply
+	ld de, -255
+	ld b, 0
+.divide
+	add hl, de
+	jr nc, .done
+	inc b
+	jr .divide
+.done
+	ld a, b
 	ret

@@ -382,7 +382,13 @@ wNPCMovementScriptPointerTableNum:: db
 ; ROM bank of current NPC movement script
 wNPCMovementScriptBank:: db
 
+; Mutually exclusive detail-page scratch: evolution graph or move list.
+UNION
 wPokedexFamilySetPtr:: dw ; transient stack-local membership bitset
+NEXTU
+wPokedexMoveCursor:: db
+wPokedexVisibleMoves:: db
+ENDU
 
 ; This union spans 180 bytes.
 UNION
