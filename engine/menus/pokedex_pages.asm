@@ -205,7 +205,7 @@ DrawPokedexStatsPage::
 	call Delay3
 	jp GBPalNormal
 
-.title:        db "STATS 2/4 L/R@"
+.title:        db "STATS 2/5 L/R@"
 .type:         db "TYPE@"
 .hp:           db "HP@"
 .attack:       db "ATTACK@"
@@ -441,7 +441,7 @@ DrawPokedexMovesPage::
 	call Delay3
 	jp GBPalNormal
 
-.title:      db "MOVES 3/4 L/R@"
+.title:      db "MOVES 3/5 L/R@"
 .columns:    db "LV   MOVE@"
 .noMoves:    db "NO MOVES LISTED@"
 .above:      db "UP MORE@"
@@ -695,7 +695,7 @@ DrawPokedexEvolutionPage::
 	call Delay3
 	jp GBPalNormal
 
-.title:       db "EVOS 4/4 L/R@"
+.title:       db "EVOS 4/5 L/R@"
 .noEvolution: db "NO EVOLUTIONS@"
 .above:       db "UP MORE@"
 .below:       db "DOWN MORE@"
@@ -1141,3 +1141,216 @@ DrawDexEvolutionCondition:
 	jp PrintNumber
 .levelText: db "LEVEL @"
 .tradeText: db "TRADE@"
+
+
+; TM/HM compatibility from the selected species' actual BaseStats flag array.
+; Machine numbers use the same order as TechnicalMachines (TMs then HMs).
+DEF DEX_MACHINE_VISIBLE_ROWS EQU 10
+
+DrawPokedexMachinesPage::
+	ld a, [wPokedexNum]
+	push af
+	xor a
+	ld [wPokedexLearnsetHasMore], a
+	ldh [hAutoBGTransferEnabled], a
+
+	hlcoord 0, 0
+	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
+	call ClearScreenArea
+	call InitDexEvolutionPaletteMap
+	hlcoord 2, 1
+	ld de, .title
+	call PlaceString
+	ld a, [wPokedexNum]
+	ld [wNamedObjectIndex], a
+	call GetMonName
+	hlcoord 2, 2
+	call PlaceString
+
+	predef IndexToPokedex
+	hlcoord 14, 2
+	ld [hl], '№'
+	hlcoord 16, 2
+	ld de, wPokedexNum
+	lb bc, LEADING_ZEROES | 1, 3
+	call PrintNumber
+	ld a, [wPokedexNum]
+	dec a
+	ld c, a
+	ld b, FLAG_TEST
+	ld hl, wPokedexOwned
+	predef FlagActionPredef
+	ld a, c
+	and a
+	jp z, .locked
+
+	pop af
+	ld [wPokedexNum], a
+	ld [wCurSpecies], a
+	push af
+	call GetMonHeader
+
+	hlcoord 2, 3
+	ld de, .columns
+	call PlaceString
+	ld a, [wPokedexLearnsetOffset]
+	ld b, a
+	ld c, DEX_MACHINE_VISIBLE_ROWS
+	hlcoord 2, 4
+.rowLoop
+	push bc
+	push hl
+	ld e, b
+	call GetPokedexMachineMove
+	ld a, d
+	and a
+	jr z, .endRows
+
+	pop hl
+	push hl
+	push de ; D = machine number, E = move ID
+	ld a, [wPokedexNum]
+	push af
+	ld a, d
+	cp NUM_TMS + 1
+	jr c, .tm
+	add HM01 - NUM_TMS - 1
+	jr .machineName
+.tm
+	add TM01 - 1
+.machineName
+	ld [wNamedObjectIndex], a
+	call GetItemName ; existing TMxx/HMxx formatter; preserves HL
+	pop af
+	ld [wPokedexNum], a
+	call PlaceString
+
+	pop de
+	pop hl
+	push hl
+	ld bc, 5
+	add hl, bc
+	push hl
+	ld a, [wPokedexNum]
+	push af
+	ld a, e
+	ld [wNamedObjectIndex], a
+	call GetMoveName
+	pop af
+	ld [wPokedexNum], a
+	pop hl
+	call PlaceString
+
+	pop hl
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	pop bc
+	inc b
+	dec c
+	jr nz, .rowLoop
+
+	ld e, b
+	call GetPokedexMachineMove
+	ld a, d
+	and a
+	jr z, .scrollStatus
+	ld a, 1
+	ld [wPokedexLearnsetHasMore], a
+	jr .scrollStatus
+.endRows
+	pop hl
+	pop bc
+	ld a, b
+	and a
+	jr nz, .scrollStatus
+	hlcoord 2, 7
+	ld de, .noMachines
+	call PlaceString
+
+.scrollStatus
+	ld a, [wPokedexLearnsetOffset]
+	and a
+	jr z, .checkMore
+	hlcoord 2, 15
+	ld de, .above
+	call PlaceString
+.checkMore
+	ld a, [wPokedexLearnsetHasMore]
+	and a
+	jr z, .footer
+	hlcoord 10, 15
+	ld de, .below
+	call PlaceString
+	jr .footer
+
+.locked
+	hlcoord 3, 7
+	ld de, .unknown
+	call PlaceString
+	hlcoord 3, 9
+	ld de, .catchFirst
+	call PlaceString
+.footer
+	hlcoord 2, 16
+	ld de, .browse
+	call PlaceString
+	pop af
+	ld [wPokedexNum], a
+	ld [wNamedObjectIndex], a
+	call RefreshDexEvolutionPaletteMap
+	ld a, 1
+	ldh [hAutoBGTransferEnabled], a
+	call Delay3
+	jp GBPalNormal
+
+.title:      db "TM/HM 5/5 L/R@"
+.columns:    db "NO.  MOVE@"
+.noMachines: db "NO TM/HM MOVES@"
+.above:      db "UP MORE@"
+.below:      db "DOWN MORE@"
+.unknown:    db "NO TM/HM DATA@"
+.catchFirst: db "CATCH TO UNLOCK@"
+.browse:     db "SEL/START MON@"
+
+; E = zero-based logical row among compatible machines.
+; Return D = one-based machine number (TM01..HM05), E = move ID.
+; D = 0 if the index is out of range. Ignore the final unused bit.
+GetPokedexMachineMove:
+	ld c, e
+	ld hl, wMonHLearnset
+	ld d, 1
+	ld b, [hl]
+.loop
+	srl b
+	jr nc, .next
+	ld a, c
+	and a
+	jr z, .found
+	dec c
+.next
+	inc d
+	ld a, d
+	cp NUM_TM_HM + 1
+	jr nc, .end
+	dec a
+	and 7
+	jr nz, .loop
+	inc hl
+	ld b, [hl]
+	jr .loop
+.found
+	push de
+	ld a, d
+	dec a
+	ld e, a
+	ld d, 0
+	ld hl, TechnicalMachines
+	add hl, de
+	ld bc, BANK(TechnicalMachines)
+	call FarReadByte9
+	pop de
+	ld e, a
+	ret
+.end
+	ld de, 0
+	ret

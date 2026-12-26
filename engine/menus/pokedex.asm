@@ -3,7 +3,8 @@ DEF DEX_DETAIL_INFO EQU 0
 DEF DEX_DETAIL_STATS EQU 1
 DEF DEX_DETAIL_MOVES EQU 2
 DEF DEX_DETAIL_EVOS EQU 3
-DEF DEX_DETAIL_COUNT EQU 4
+DEF DEX_DETAIL_MACHINES EQU 4
+DEF DEX_DETAIL_COUNT EQU 5
 DEF DEX_DETAIL_STANDALONE EQU $ff
 
 ShowPokedexMenu:
@@ -619,6 +620,8 @@ ShowPokedexDataInternal:
 	jp z, .drawMovesPage
 	cp DEX_DETAIL_EVOS
 	jp z, .drawEvosPage
+	cp DEX_DETAIL_MACHINES
+	jp z, .drawMachinesPage
 	cp DEX_DETAIL_STANDALONE
 	jr z, .drawOverview
 	hlcoord 9, 1
@@ -787,6 +790,9 @@ ShowPokedexDataInternal:
 	jp .waitForButtonPress
 .drawEvosPage
 	farcall DrawPokedexEvolutionPage
+	jr .waitForButtonPress
+.drawMachinesPage
+	farcall DrawPokedexMachinesPage
 .waitForButtonPress
 	call JoypadLowSensitivity
 	ldh a, [hJoy5]
@@ -797,6 +803,8 @@ ShowPokedexDataInternal:
 	cp DEX_DETAIL_MOVES
 	jr z, .scrollableInput
 	cp DEX_DETAIL_EVOS
+	jr z, .scrollableInput
+	cp DEX_DETAIL_MACHINES
 .scrollableInput
 	ld a, b
 	jr z, .movesInput
@@ -845,6 +853,8 @@ ShowPokedexDataInternal:
 	ld a, [wPokedexDetailPage]
 	cp DEX_DETAIL_EVOS
 	jp z, .drawEvosPage
+	cp DEX_DETAIL_MACHINES
+	jp z, .drawMachinesPage
 	jp .drawMovesPage
 
 .switchDetailPage
@@ -967,7 +977,7 @@ ShowPokedexDataInternal:
 	jp .waitForButtonPress
 
 PokedexInfoPageTitle:
-	db "INFO 1/4@"
+	db "INFO 1/5@"
 
 HeightWeightText:
 	db   "HT  ?′??″"
