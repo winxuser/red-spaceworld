@@ -9,8 +9,6 @@ FormatMovesString:
 	jr z, .printDashLoop ; print dashes when no moves are left
 	push hl
 	ld [wNameListIndex], a
-	ld a, BANK(MoveNames)
-	ld [wPredefBank], a
 	ld a, MOVE_NAME
 	ld [wNameListType], a
 	call GetName

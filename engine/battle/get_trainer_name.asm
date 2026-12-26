@@ -14,8 +14,6 @@ GetTrainerName_::
 	ld [wNameListIndex], a
 	ld a, TRAINER_NAME
 	ld [wNameListType], a
-	ld a, BANK(TrainerNames)
-	ld [wPredefBank], a
 	call GetName
 	ld hl, wNameBuffer
 .foundName

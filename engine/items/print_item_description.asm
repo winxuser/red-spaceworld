@@ -89,21 +89,17 @@ PrintMachineDescription::
     hlcoord 1, 16
     call PlaceString
 
-    ; Restore the original named object.
-    pop af
-    ld [wNamedObjectIndex], a
-
-	; Restore the shared naming state.
+	; Restore the shared naming state in reverse push order.
 	pop af
 	ld [wPredefBank], a
 	pop af
 	ld [wNameListType], a
 	pop af
 	ld [wNameListIndex], a
-
-	; Restore the original named object.
 	pop af
 	ld [wNamedObjectIndex], a
+	pop af
+	ld [wTempTMHM], a
 
     ; Print the first description line.
     pop hl

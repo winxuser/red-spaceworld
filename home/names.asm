@@ -1,9 +1,10 @@
 GetMonName::
 	push hl
 	mbc5_push_bank
-	ASSERT BANK(MonsterNames) < $100, "Legacy data lookup requires a low bank"
-	ld a, BANK(MonsterNames)
-	call SetRomBank
+	ASSERT BANK(MonsterNames) < $200, "Name table exceeds MBC5 bank range"
+	ld a, LOW(BANK(MonsterNames))
+	ld b, HIGH(BANK(MonsterNames))
+	call SetRomBank9
 	ld a, [wNamedObjectIndex]
 	dec a
 	ld hl, MonsterNames
@@ -24,9 +25,10 @@ GetMonName::
 GetPokedexMonName::
 	push hl
 	mbc5_push_bank
-	ASSERT BANK(PokedexMonsterNames) < $100, "Legacy data lookup requires a low bank"
-	ld a, BANK(PokedexMonsterNames) ; gets the list named "PokedexMonsterNames"
-	call SetRomBank
+	ASSERT BANK(PokedexMonsterNames) < $200, "Name table exceeds MBC5 bank range"
+	ld a, LOW(BANK(PokedexMonsterNames))
+	ld b, HIGH(BANK(PokedexMonsterNames))
+	call SetRomBank9
 	ld a, [wNamedObjectIndex]
 	dec a
 	ld hl, PokedexMonsterNames
@@ -55,8 +57,6 @@ GetItemName::
 	ld [wNameListIndex], a
 	ld a, ITEM_NAME
 	ld [wNameListType], a
-	ld a, BANK(ItemNames)
-	ld [wPredefBank], a
 	call GetName
 	jr .Finish
 
@@ -152,8 +152,6 @@ GetMoveName::
 	ld [wNameListType], a
 	ld a, [wNamedObjectIndex]
 	ld [wNameListIndex], a
-	ld a, BANK(MoveNames)
-	ld [wPredefBank], a
 	call GetName
 	ld de, wNameBuffer
 	pop hl
