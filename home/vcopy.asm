@@ -69,6 +69,7 @@ RedrawRowOrColumn::
 ; improve efficiency.
 AutoBgMapTransfer:: ; HAXED function
 	; Hardware-only low-bank selection during VBlank; keep both shadows.
+	ASSERT BANK(RefreshWindow) < $100, "VBlank window routine is pinned to a low bank"
 	ld a, BANK(RefreshWindow)
 	ld [rROMB0], a
 	ld a, 0
@@ -97,6 +98,7 @@ SECTION "JpPoint", ROM0
 ; so it's fine.
 TransferBgRows::
 	; SP points into tile data here: no CALL or PUSH before restoring it.
+	ASSERT BANK(WindowTransferBgRowsAndColors) < $100, "Stack-based BG transfer requires a low bank"
 	ld a, BANK(WindowTransferBgRowsAndColors)
 	ld [rROMB0], a
 	ld a, 0

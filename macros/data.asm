@@ -70,6 +70,7 @@ ENDM
 
 MACRO? dba ; dbw bank, address
 	REPT _NARG
+		ASSERT BANK(\1) < $100, "Legacy dba pointer requires a low bank"
 		dbw BANK(\1), \1
 		SHIFT
 	ENDR
@@ -77,6 +78,7 @@ ENDM
 
 MACRO? dab ; dwb address, bank
 	REPT _NARG
+		ASSERT BANK(\1) < $100, "Legacy dab pointer requires a low bank"
 		dwb \1, BANK(\1)
 		SHIFT
 	ENDR

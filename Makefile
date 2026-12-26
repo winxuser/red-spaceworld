@@ -57,6 +57,7 @@ RGBGFXFLAGS  ?= -Weverything
 	blue \
 	blue_debug \
 	mbc5-test \
+	mbc5-check \
 	red_vc \
 	blue_vc \
 	clean \
@@ -69,6 +70,11 @@ red:        pokered.gbc
 blue:       pokeblue.gbc
 blue_debug: pokeblue_debug.gbc
 mbc5-test:  pokeblue_mbc5_test.gbc
+
+# Validate ordinary builds; does not build or boot a diagnostic ROM.
+mbc5-check: $(roms)
+	python3 tools/check_mbc5.py $(roms)
+
 red_vc:     pokered.patch
 blue_vc:    pokeblue.patch
 

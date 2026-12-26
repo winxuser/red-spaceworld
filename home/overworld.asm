@@ -756,6 +756,8 @@ ExtraWarpCheck::
 .useFunction2
 	ld hl, IsWarpTileInFrontOfPlayer
 .doBankswitch
+	ASSERT BANK(IsWarpTileInFrontOfPlayer) < $100, "Legacy warp helper needs a low bank"
+	ASSERT BANK(IsPlayerFacingEdgeOfMap) == BANK(IsWarpTileInFrontOfPlayer), "Warp helpers must share a bank"
 	ld b, BANK(IsWarpTileInFrontOfPlayer)
 	jp Bankswitch
 
@@ -2391,6 +2393,7 @@ LoadMapHeader::
 	ld a, [hl]
 
 ; give vanilla red a fair shot at running our savs
+	ASSERT BANK("Audio Engine 1") < $100, "Saved legacy audio bank must fit in a byte"
 	ld a, BANK("Audio Engine 1")
 
 	ld [wMapMusicROMBank], a ; music 2

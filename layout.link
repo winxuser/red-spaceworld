@@ -194,6 +194,10 @@ ROMX $2B
 ROMX $2C
 	"bank2C"
 	"Move Names"
+ROMX $2D
+ROMX $2E
+ROMX $2F
+ROMX $30
 ROMX $31
 	"bank31"
 ROMX $32
@@ -245,7 +249,6 @@ ROMX $46
 ROMX $47
 	"HP and EXP Graphics Loader"
 ROMX $48
-    "Extended Tileset Graphics 1"
 ROMX $49
 	"Item Effect Dispatch"
 ROMX $4A
@@ -309,7 +312,6 @@ ROMX $7B
 ROMX $7C
     "Spaceworld Trainer Card Graphics"
 ROMX $7D
-    "Custom Party Icons A"
 ROMX $7E
     "Custom Party Icons B"
 ROMX $7F
@@ -460,8 +462,11 @@ ROMX $FF
 
 ROMX $100
 ROMX $101
+	"Battle Effect Dispatch"
 ROMX $102
+	"Extended Tileset Graphics 1"
 ROMX $103
+	"Custom Party Icons A"
 ROMX $104
 ROMX $105
 ROMX $106

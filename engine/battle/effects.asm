@@ -4,24 +4,46 @@ JumpMoveEffect:
 	ret
 
 _JumpMoveEffect:
+	farjp9 DispatchMoveEffect
+
+PUSHS
+SECTION "Battle Effect Dispatch", ROMX, BANK[$101]
+
+; The battle engine remains in its original bank. Read the descriptor
+; in an upper bank, then return through Bankswitch9 to the battle core.
+DispatchMoveEffect:
 	ldh a, [hWhoseTurn]
 	and a
 	ld a, [wPlayerMoveEffect]
 	jr z, .next
 	ld a, [wEnemyMoveEffect]
 .next
-	dec a ; subtract 1, there is no special effect for 00
-	add a ; x2, 16bit pointers
-	ld hl, MoveEffectPointerTable
-	ld b, 0
-	ld c, a
+	and a
+	ret z ; no additional effect
+	cp NUM_MOVE_EFFECTS + 1
+	ret nc ; invalid effect ID
+	dec a
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	ld bc, MoveEffectPointerTable
 	add hl, bc
+	ld c, [hl] ; bank low
+	inc hl
+	ld b, [hl] ; bank high
+	inc hl
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	jp hl ; jump to special effect handler
+	ld a, h
+	and a
+	ret z ; empty pointer: the battle core handles these effects separately
+	jp Bankswitch9
 
 INCLUDE "data/moves/effects_pointers.asm"
+
+POPS
 
 SleepEffect:
 	ld de, wEnemyMonStatus
@@ -170,7 +192,7 @@ BadlyPoisonedText:
 	text_end
 
 DrainHPEffect:
-	jpfar DrainHPEffect_
+	farjp9 DrainHPEffect_
 
 ExplodeEffect:
 	ld hl, wBattleMonHP
@@ -481,6 +503,7 @@ UpdateStatDone:
 	push af
 	push bc
 	ld hl, HideSubstituteShowMonAnim
+	ASSERT BANK(HideSubstituteShowMonAnim) < $100, "Legacy conditional animation requires a low bank"
 	ld b, BANK(HideSubstituteShowMonAnim)
 	push de
 	call nz, Bankswitch
@@ -494,6 +517,7 @@ UpdateStatDone:
 	ld a, $1
 	ld [bc], a
 	ld hl, ReshowSubstituteAnim
+	ASSERT BANK(ReshowSubstituteAnim) < $100, "Legacy conditional animation requires a low bank"
 	ld b, BANK(ReshowSubstituteAnim)
 	pop af
 	call nz, Bankswitch
@@ -997,7 +1021,7 @@ FlinchSideEffect:
 	ret
 
 OneHitKOEffect:
-	jpfar OneHitKOEffect_
+	farjp9 OneHitKOEffect_
 
 ChargeEffect:
 	ld hl, wPlayerBattleStatus1
@@ -1115,13 +1139,13 @@ TrappingEffect:
 	ret
 
 MistEffect:
-	jpfar MistEffect_
+	farjp9 MistEffect_
 
 FocusEnergyEffect:
-	jpfar FocusEnergyEffect_
+	farjp9 FocusEnergyEffect_
 
 RecoilEffect:
-	jpfar RecoilEffect_
+	farjp9 RecoilEffect_
 
 ConfusionSideEffect:
 	call BattleRandom
@@ -1175,10 +1199,10 @@ ConfusionEffectFailed:
 	jp ConditionalPrintButItFailed
 
 ParalyzeEffect:
-	jpfar ParalyzeEffect_
+	farjp9 ParalyzeEffect_
 
 SubstituteEffect:
-	jpfar SubstituteEffect_
+	farjp9 SubstituteEffect_
 
 HyperBeamEffect:
 	ld hl, wPlayerBattleStatus2
@@ -1289,7 +1313,7 @@ MimicLearnedMoveText:
 	text_end
 
 LeechSeedEffect:
-	jpfar LeechSeedEffect_
+	farjp9 LeechSeedEffect_
 
 SplashEffect:
 	call PlayCurrentMoveAnimation
@@ -1383,22 +1407,22 @@ MoveWasDisabledText:
 	text_end
 
 PayDayEffect:
-	jpfar PayDayEffect_
+	farjp9 PayDayEffect_
 
 ConversionEffect:
-	jpfar ConversionEffect_
+	farjp9 ConversionEffect_
 
 HazeEffect:
-	jpfar HazeEffect_
+	farjp9 HazeEffect_
 
 HealEffect:
-	jpfar HealEffect_
+	farjp9 HealEffect_
 
 TransformEffect:
-	jpfar TransformEffect_
+	farjp9 TransformEffect_
 
 ReflectLightScreenEffect:
-	jpfar ReflectLightScreenEffect_
+	farjp9 ReflectLightScreenEffect_
 
 NothingHappenedText:
 	text_far _NothingHappenedText
