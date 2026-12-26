@@ -5,32 +5,42 @@
 DEF DEX_STAT_BAR_CELLS EQU 5
 DEF DEX_STAT_BAR_TILE_COUNT EQU 9
 
+; Load the original thin-frame tiles once on entering a detail page.
+; Scrolling and nested move detail screens only redraw the tilemap.
 DrawPokedexDetailFrame::
+	xor a
+	ldh [rVBK], a
+	ld de, PokedexDetailFrameGfx
+	ld hl, vChars2 tile DEX_FRAME_TOP_LEFT
+	lb bc, BANK(PokedexDetailFrameGfx), (PokedexDetailFrameGfxEnd - PokedexDetailFrameGfx) / TILE_SIZE
+	call CopyVideoData
+
+PlacePokedexDetailFrame:
 	hlcoord 0, 0
 	ld de, 1
-	lb bc, $64, SCREEN_WIDTH
+	lb bc, DEX_FRAME_TOP, SCREEN_WIDTH
 	call DrawPokedexDetailTileLine
 
 	hlcoord 0, 17
-	ld b, $6f
+	ld b, DEX_FRAME_BOTTOM
 	call DrawPokedexDetailTileLine
 
 	hlcoord 0, 1
-	ld de, 20
-	lb bc, $66, $10
+	ld de, SCREEN_WIDTH
+	lb bc, DEX_FRAME_LEFT, SCREEN_HEIGHT - 2
 	call DrawPokedexDetailTileLine
 
 	hlcoord 19, 1
-	ld b, $67
+	ld b, DEX_FRAME_RIGHT
 	call DrawPokedexDetailTileLine
 
-	ld a, $63
+	ld a, DEX_FRAME_TOP_LEFT
 	ldcoord_a 0, 0
-	ld a, $65
+	ld a, DEX_FRAME_TOP_RIGHT
 	ldcoord_a 19, 0
-	ld a, $6c
+	ld a, DEX_FRAME_BOT_LEFT
 	ldcoord_a 0, 17
-	ld a, $6e
+	ld a, DEX_FRAME_BOT_RIGHT
 	ldcoord_a 19, 17
 	ret
 
@@ -45,6 +55,46 @@ DrawPokedexDetailTileLine:
 	pop de
 	pop bc
 	ret
+
+; Original 2bpp line art: one-pixel rails with accented corners and a
+; matching information-page divider. Colour zero is the background.
+PokedexDetailFrameGfx:
+	; TOP_LEFT
+	db $00, $00, $70, $7f, $40, $40, $40, $40
+	db $40, $00, $40, $00, $40, $00, $40, $00
+	; TOP
+	db $00, $00, $00, $ff, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00, $00, $00, $00
+	; TOP_RIGHT
+	db $00, $00, $0e, $fe, $02, $02, $02, $02
+	db $02, $00, $02, $00, $02, $00, $02, $00
+	; LEFT
+	db $40, $00, $40, $00, $40, $00, $40, $00
+	db $40, $00, $40, $00, $40, $00, $40, $00
+	; RIGHT
+	db $02, $00, $02, $00, $02, $00, $02, $00
+	db $02, $00, $02, $00, $02, $00, $02, $00
+	; BOT_LEFT
+	db $40, $00, $40, $00, $40, $00, $40, $00
+	db $40, $40, $40, $40, $70, $7f, $00, $00
+	; BOTTOM
+	db $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00, $ff, $00, $00
+	; BOT_RIGHT
+	db $02, $00, $02, $00, $02, $00, $02, $00
+	db $02, $02, $02, $02, $0e, $fe, $00, $00
+	; DIV_LEFT
+	db $40, $00, $40, $00, $40, $00, $40, $00
+	db $7f, $00, $40, $00, $40, $00, $40, $00
+	; DIVIDER
+	db $00, $00, $00, $00, $00, $00, $00, $00
+	db $ff, $00, $00, $00, $00, $00, $00, $00
+	; DIV_RIGHT
+	db $02, $00, $02, $00, $02, $00, $02, $00
+	db $fe, $00, $02, $00, $02, $00, $02, $00
+PokedexDetailFrameGfxEnd:
+	ASSERT PokedexDetailFrameGfxEnd - PokedexDetailFrameGfx == (DEX_FRAME_DIV_RIGHT - DEX_FRAME_TOP_LEFT + 1) * TILE_SIZE
+	ASSERT DEX_FRAME_DIV_RIGHT < $60
 
 ; Print a stat label, a right-aligned three-digit value, and its meter.
 MACRO dex_stat_row
@@ -300,10 +350,11 @@ DrawPokedexMovesPage::
 	ld [wPokedexVisibleMoves], a
 	ldh [hAutoBGTransferEnabled], a
 
-	; Match the borderless TM/HM list and allow a move detail round trip.
+	; Redraw the thin frame after clearing the tilemap.
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 	call ClearScreenArea
+	call PlacePokedexDetailFrame
 	call InitDexEvolutionPaletteMap
 	hlcoord 2, 1
 	ld de, .title
@@ -575,7 +626,7 @@ DEF DEX_FAMILY_EDGE_SIZE EQU 5
 DEF DEX_FAMILY_VISIBLE_LINKS EQU 2
 DEF DEX_EVO_ICON_BASE EQU $40
 DEF DEX_EVO_ICON_PALETTE_BASE EQU 2
-ASSERT DEX_EVO_ICON_BASE + 4 * DEX_FAMILY_VISIBLE_LINKS * 2 <= $60
+ASSERT DEX_EVO_ICON_BASE + 4 * DEX_FAMILY_VISIBLE_LINKS * 2 <= DEX_FRAME_TOP_LEFT
 ASSERT DEX_EVO_ICON_PALETTE_BASE + DEX_FAMILY_VISIBLE_LINKS * 2 <= 8
 
 DrawPokedexEvolutionPage::
@@ -586,10 +637,11 @@ DrawPokedexEvolutionPage::
 	ld [wPokedexLearnsetHasMore], a
 	ldh [hAutoBGTransferEnabled], a
 
-	; Clear the complete tilemap, including the shared detail frame.
+	; Clear the complete tilemap and restore the shared thin frame.
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 	call ClearScreenArea
+	call PlacePokedexDetailFrame
 	call InitDexEvolutionPaletteMap
 	hlcoord 2, 1
 	ld de, .title
@@ -1171,6 +1223,7 @@ DrawPokedexMachinesPage::
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 	call ClearScreenArea
+	call PlacePokedexDetailFrame
 	call InitDexEvolutionPaletteMap
 	hlcoord 2, 1
 	ld de, .title
@@ -1464,6 +1517,7 @@ ShowPokedexSelectedMove::
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 	call ClearScreenArea
+	call PlacePokedexDetailFrame
 	call InitDexEvolutionPaletteMap
 
 	hlcoord 2, 1

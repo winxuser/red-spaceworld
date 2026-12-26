@@ -7,6 +7,19 @@ DEF DEX_DETAIL_MACHINES EQU 4
 DEF DEX_DETAIL_COUNT EQU 5
 DEF DEX_DETAIL_STANDALONE EQU $ff
 
+; Detail graphics in the free gap between the icons and legacy dex tiles.
+DEF DEX_FRAME_TOP_LEFT EQU $50
+DEF DEX_FRAME_TOP EQU $51
+DEF DEX_FRAME_TOP_RIGHT EQU $52
+DEF DEX_FRAME_LEFT EQU $53
+DEF DEX_FRAME_RIGHT EQU $54
+DEF DEX_FRAME_BOT_LEFT EQU $55
+DEF DEX_FRAME_BOTTOM EQU $56
+DEF DEX_FRAME_BOT_RIGHT EQU $57
+DEF DEX_FRAME_DIV_LEFT EQU $58
+DEF DEX_FRAME_DIVIDER EQU $59
+DEF DEX_FRAME_DIV_RIGHT EQU $5a
+
 ShowPokedexMenu:
     ld a, [wListScrollOffset]
     push af
@@ -1024,9 +1037,11 @@ HeightWeightText:
 	next "WT   ???lb@"
 
 PokedexDataDividerLine:
-	db $68, $69, $6B, $69, $6B, $69, $6B, $69, $6B, $6B
-	db $6B, $6B, $69, $6B, $69, $6B, $69, $6B, $69, $6A
-	db "@"
+	db DEX_FRAME_DIV_LEFT
+	REPT SCREEN_WIDTH - 2
+		db DEX_FRAME_DIVIDER
+	ENDR
+	db DEX_FRAME_DIV_RIGHT, "@"
 
 INCLUDE "data/pokemon/dex_entries.asm"
 
