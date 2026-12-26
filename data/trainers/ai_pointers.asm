@@ -1,54 +1,101 @@
 TrainerAIPointers:
-	table_width 3
+	table_width 5
 	; one entry per trainer class
 	; first byte, number of times (per Pokémon) it can occur
-	; next two bytes, pointer to AI subroutine for trainer class
+	; next four bytes: 16-bit bank and 16-bit handler address
 	; subroutines are defined in engine/battle/trainer_ai.asm
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, JugglerAI ; unused_juggler
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 3, JugglerAI ; juggler
-	dbw 3, GenericAI
-	dbw 3, GenericAI
-	dbw 2, BlackbeltAI ; blackbelt
-	dbw 3, GenericAI ; rival1
-	dbw 3, GenericAI
-	dbw 1, GenericAI ; chief
-	dbw 3, GenericAI
-	dbw 1, GiovanniAI ; giovanni
-	dbw 3, GenericAI
-	dbw 2, CooltrainerMAI ; cooltrainerm
-	dbw 1, CooltrainerFAI ; cooltrainerf
-	dbw 2, BrunoAI ; bruno
-	dbw 5, BrockAI ; brock
-	dbw 1, MistyAI ; misty
-	dbw 1, LtSurgeAI ; surge
-	dbw 1, ErikaAI ; erika
-	dbw 2, KogaAI ; koga
-	dbw 2, BlaineAI ; blaine
-	dbw 1, SabrinaAI ; sabrina
-	dbw 3, GenericAI
-	dbw 1, Rival2AI ; rival2
-	dbw 1, Rival3AI ; rival3
-	dbw 2, LoreleiAI ; lorelei
-	dbw 3, GenericAI
-	dbw 2, AgathaAI ; agatha
-	dbw 1, LanceAI ; lance
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr JugglerAI ; unused_juggler
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr JugglerAI ; juggler
+	db 3
+	mbc5_farptr GenericAI
+	db 3
+	mbc5_farptr GenericAI
+	db 2
+	mbc5_farptr BlackbeltAI ; blackbelt
+	db 3
+	mbc5_farptr GenericAI ; rival1
+	db 3
+	mbc5_farptr GenericAI
+	db 1
+	mbc5_farptr GenericAI ; chief
+	db 3
+	mbc5_farptr GenericAI
+	db 1
+	mbc5_farptr GiovanniAI ; giovanni
+	db 3
+	mbc5_farptr GenericAI
+	db 2
+	mbc5_farptr CooltrainerMAI ; cooltrainerm
+	db 1
+	mbc5_farptr CooltrainerFAI ; cooltrainerf
+	db 2
+	mbc5_farptr BrunoAI ; bruno
+	db 5
+	mbc5_farptr BrockAI ; brock
+	db 1
+	mbc5_farptr MistyAI ; misty
+	db 1
+	mbc5_farptr LtSurgeAI ; surge
+	db 1
+	mbc5_farptr ErikaAI ; erika
+	db 2
+	mbc5_farptr KogaAI ; koga
+	db 2
+	mbc5_farptr BlaineAI ; blaine
+	db 1
+	mbc5_farptr SabrinaAI ; sabrina
+	db 3
+	mbc5_farptr GenericAI
+	db 1
+	mbc5_farptr Rival2AI ; rival2
+	db 1
+	mbc5_farptr Rival3AI ; rival3
+	db 2
+	mbc5_farptr LoreleiAI ; lorelei
+	db 3
+	mbc5_farptr GenericAI
+	db 2
+	mbc5_farptr AgathaAI ; agatha
+	db 1
+	mbc5_farptr LanceAI ; lance
 	assert_table_length NUM_TRAINERS

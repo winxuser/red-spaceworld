@@ -1,105 +1,129 @@
+PUSHS
+SECTION "Item Effect Dispatch", ROMX, BANK[$49]
+
 UseItem_::
 	ld a, 1
 	ld [wActionResultOrTookBattleTurn], a ; initialise to success value
 	ld a, [wCurItem]
 	cp HM01
-	jp nc, ItemUseTMHM
-	ld hl, ItemUsePtrTable
+	jr c, .ordinaryItem
+	cp TM01 + NUM_TMS
+	jr nc, .invalidItem
+	farjp9 ItemUseTMHM
+
+.ordinaryItem
+	and a
+	jr z, .invalidItem
+	cp NUM_ITEMS + 1
+	jr nc, .invalidItem
 	dec a
-	add a
-	ld c, a
-	ld b, 0
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	ld bc, ItemUsePtrTable
 	add hl, bc
+	ld c, [hl] ; bank low
+	inc hl
+	ld b, [hl] ; bank high
+	inc hl
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	jp hl
+	jp Bankswitch9
+
+.invalidItem
+	farjp9 UnusableItem
 
 ItemUsePtrTable:
-; entries correspond to item ids
-	dw ItemUseBall       ; MASTER_BALL
-	dw ItemUseBall       ; ULTRA_BALL
-	dw ItemUseBall       ; GREAT_BALL
-	dw ItemUseBall       ; POKE_BALL
-	dw ItemUseTownMap    ; TOWN_MAP
-	dw ItemUseBicycle    ; BICYCLE
-	dw ItemUseSurfboard  ; SURFBOARD
-	dw ItemUseBall       ; SAFARI_BALL
-	dw ItemUsePokedex    ; POKEDEX
-	dw ItemUseEvoStone   ; MOON_STONE
-	dw ItemUseMedicine   ; ANTIDOTE
-	dw ItemUseMedicine   ; BURN_HEAL
-	dw ItemUseMedicine   ; ICE_HEAL
-	dw ItemUseMedicine   ; AWAKENING
-	dw ItemUseMedicine   ; PARLYZ_HEAL
-	dw ItemUseMedicine   ; FULL_RESTORE
-	dw ItemUseMedicine   ; MAX_POTION
-	dw ItemUseMedicine   ; HYPER_POTION
-	dw ItemUseMedicine   ; SUPER_POTION
-	dw ItemUseMedicine   ; POTION
-	dw ItemUseBait       ; BOULDERBADGE
-	dw ItemUseRock       ; CASCADEBADGE
-	dw UnusableItem      ; THUNDERBADGE
-	dw UnusableItem      ; RAINBOWBADGE
-	dw UnusableItem      ; SOULBADGE
-	dw UnusableItem      ; MARSHBADGE
-	dw UnusableItem      ; VOLCANOBADGE
-	dw UnusableItem      ; EARTHBADGE
-	dw ItemUseEscapeRope ; ESCAPE_ROPE
-	dw ItemUseRepel      ; REPEL
-	dw UnusableItem      ; OLD_AMBER
-	dw ItemUseEvoStone   ; FIRE_STONE
-	dw ItemUseEvoStone   ; THUNDER_STONE
-	dw ItemUseEvoStone   ; WATER_STONE
-	dw ItemUseVitamin    ; HP_UP
-	dw ItemUseVitamin    ; PROTEIN
-	dw ItemUseVitamin    ; IRON
-	dw ItemUseVitamin    ; CARBOS
-	dw ItemUseVitamin    ; CALCIUM
-	dw ItemUseVitamin    ; RARE_CANDY
-	dw UnusableItem      ; DOME_FOSSIL
-	dw UnusableItem      ; HELIX_FOSSIL
-	dw UnusableItem      ; SECRET_KEY
-	dw ItemUseSkateboard ; SKATEBOARD
-	dw UnusableItem      ; BIKE_VOUCHER
-	dw ItemUseXAccuracy  ; X_ACCURACY
-	dw ItemUseEvoStone   ; LEAF_STONE
-	dw ItemUseCardKey    ; CARD_KEY
-	dw UnusableItem      ; NUGGET
-	dw UnusableItem      ; ITEM_32
-	dw ItemUsePokeDoll   ; POKE_DOLL
-	dw ItemUseMedicine   ; FULL_HEAL
-	dw ItemUseMedicine   ; REVIVE
-	dw ItemUseMedicine   ; MAX_REVIVE
-	dw ItemUseGuardSpec  ; GUARD_SPEC
-	dw ItemUseSuperRepel ; SUPER_REPEL
-	dw ItemUseMaxRepel   ; MAX_REPEL
-	dw ItemUseDireHit    ; DIRE_HIT
-	dw UnusableItem      ; COIN
-	dw ItemUseMedicine   ; FRESH_WATER
-	dw ItemUseMedicine   ; SODA_POP
-	dw ItemUseMedicine   ; LEMONADE
-	dw UnusableItem      ; S_S_TICKET
-	dw UnusableItem      ; GOLD_TEETH
-	dw ItemUseXStat      ; X_ATTACK
-	dw ItemUseXStat      ; X_DEFEND
-	dw ItemUseXStat      ; X_SPEED
-	dw ItemUseXStat      ; X_SPECIAL
-	dw ItemUseCoinCase   ; COIN_CASE
-	dw ItemUseOaksParcel ; OAKS_PARCEL
-	dw ItemUseItemfinder ; ITEMFINDER
-	dw UnusableItem      ; SILPH_SCOPE
-	dw ItemUsePokeFlute  ; POKE_FLUTE
-	dw UnusableItem      ; LIFT_KEY
-	dw UnusableItem      ; EXP_ALL
-	dw ItemUseOldRod     ; OLD_ROD
-	dw ItemUseGoodRod    ; GOOD_ROD
-	dw ItemUseSuperRod   ; SUPER_ROD
-	dw ItemUsePPUp       ; PP_UP
-	dw ItemUsePPRestore  ; ETHER
-	dw ItemUsePPRestore  ; MAX_ETHER
-	dw ItemUsePPRestore  ; ELIXER
-	dw ItemUsePPRestore  ; MAX_ELIXER
+; Entries correspond to item IDs $01 through NUM_ITEMS.
+	table_width 4
+	mbc5_farptr ItemUseBall       ; MASTER_BALL
+	mbc5_farptr ItemUseBall       ; ULTRA_BALL
+	mbc5_farptr ItemUseBall       ; GREAT_BALL
+	mbc5_farptr ItemUseBall       ; POKE_BALL
+	mbc5_farptr ItemUseTownMap    ; TOWN_MAP
+	mbc5_farptr ItemUseBicycle    ; BICYCLE
+	mbc5_farptr ItemUseSurfboard  ; SURFBOARD
+	mbc5_farptr ItemUseBall       ; SAFARI_BALL
+	mbc5_farptr ItemUsePokedex    ; POKEDEX
+	mbc5_farptr ItemUseEvoStone   ; MOON_STONE
+	mbc5_farptr ItemUseMedicine   ; ANTIDOTE
+	mbc5_farptr ItemUseMedicine   ; BURN_HEAL
+	mbc5_farptr ItemUseMedicine   ; ICE_HEAL
+	mbc5_farptr ItemUseMedicine   ; AWAKENING
+	mbc5_farptr ItemUseMedicine   ; PARLYZ_HEAL
+	mbc5_farptr ItemUseMedicine   ; FULL_RESTORE
+	mbc5_farptr ItemUseMedicine   ; MAX_POTION
+	mbc5_farptr ItemUseMedicine   ; HYPER_POTION
+	mbc5_farptr ItemUseMedicine   ; SUPER_POTION
+	mbc5_farptr ItemUseMedicine   ; POTION
+	mbc5_farptr ItemUseBait       ; BOULDERBADGE
+	mbc5_farptr ItemUseRock       ; CASCADEBADGE
+	mbc5_farptr UnusableItem      ; THUNDERBADGE
+	mbc5_farptr UnusableItem      ; RAINBOWBADGE
+	mbc5_farptr UnusableItem      ; SOULBADGE
+	mbc5_farptr UnusableItem      ; MARSHBADGE
+	mbc5_farptr UnusableItem      ; VOLCANOBADGE
+	mbc5_farptr UnusableItem      ; EARTHBADGE
+	mbc5_farptr ItemUseEscapeRope ; ESCAPE_ROPE
+	mbc5_farptr ItemUseRepel      ; REPEL
+	mbc5_farptr UnusableItem      ; OLD_AMBER
+	mbc5_farptr ItemUseEvoStone   ; FIRE_STONE
+	mbc5_farptr ItemUseEvoStone   ; THUNDER_STONE
+	mbc5_farptr ItemUseEvoStone   ; WATER_STONE
+	mbc5_farptr ItemUseVitamin    ; HP_UP
+	mbc5_farptr ItemUseVitamin    ; PROTEIN
+	mbc5_farptr ItemUseVitamin    ; IRON
+	mbc5_farptr ItemUseVitamin    ; CARBOS
+	mbc5_farptr ItemUseVitamin    ; CALCIUM
+	mbc5_farptr ItemUseVitamin    ; RARE_CANDY
+	mbc5_farptr UnusableItem      ; DOME_FOSSIL
+	mbc5_farptr UnusableItem      ; HELIX_FOSSIL
+	mbc5_farptr UnusableItem      ; SECRET_KEY
+	mbc5_farptr ItemUseSkateboard ; SKATEBOARD
+	mbc5_farptr UnusableItem      ; BIKE_VOUCHER
+	mbc5_farptr ItemUseXAccuracy  ; X_ACCURACY
+	mbc5_farptr ItemUseEvoStone   ; LEAF_STONE
+	mbc5_farptr ItemUseCardKey    ; CARD_KEY
+	mbc5_farptr UnusableItem      ; NUGGET
+	mbc5_farptr UnusableItem      ; ITEM_32
+	mbc5_farptr ItemUsePokeDoll   ; POKE_DOLL
+	mbc5_farptr ItemUseMedicine   ; FULL_HEAL
+	mbc5_farptr ItemUseMedicine   ; REVIVE
+	mbc5_farptr ItemUseMedicine   ; MAX_REVIVE
+	mbc5_farptr ItemUseGuardSpec  ; GUARD_SPEC
+	mbc5_farptr ItemUseSuperRepel ; SUPER_REPEL
+	mbc5_farptr ItemUseMaxRepel   ; MAX_REPEL
+	mbc5_farptr ItemUseDireHit    ; DIRE_HIT
+	mbc5_farptr UnusableItem      ; COIN
+	mbc5_farptr ItemUseMedicine   ; FRESH_WATER
+	mbc5_farptr ItemUseMedicine   ; SODA_POP
+	mbc5_farptr ItemUseMedicine   ; LEMONADE
+	mbc5_farptr UnusableItem      ; S_S_TICKET
+	mbc5_farptr UnusableItem      ; GOLD_TEETH
+	mbc5_farptr ItemUseXStat      ; X_ATTACK
+	mbc5_farptr ItemUseXStat      ; X_DEFEND
+	mbc5_farptr ItemUseXStat      ; X_SPEED
+	mbc5_farptr ItemUseXStat      ; X_SPECIAL
+	mbc5_farptr ItemUseCoinCase   ; COIN_CASE
+	mbc5_farptr ItemUseOaksParcel ; OAKS_PARCEL
+	mbc5_farptr ItemUseItemfinder ; ITEMFINDER
+	mbc5_farptr UnusableItem      ; SILPH_SCOPE
+	mbc5_farptr ItemUsePokeFlute  ; POKE_FLUTE
+	mbc5_farptr UnusableItem      ; LIFT_KEY
+	mbc5_farptr UnusableItem      ; EXP_ALL
+	mbc5_farptr ItemUseOldRod     ; OLD_ROD
+	mbc5_farptr ItemUseGoodRod    ; GOOD_ROD
+	mbc5_farptr ItemUseSuperRod   ; SUPER_ROD
+	mbc5_farptr ItemUsePPUp       ; PP_UP
+	mbc5_farptr ItemUsePPRestore  ; ETHER
+	mbc5_farptr ItemUsePPRestore  ; MAX_ETHER
+	mbc5_farptr ItemUsePPRestore  ; ELIXER
+	mbc5_farptr ItemUsePPRestore  ; MAX_ELIXER
+	assert_table_length NUM_ITEMS
+
+POPS
 
 ItemUseBall:
 

@@ -247,7 +247,9 @@ ROMX $47
 ROMX $48
     "Extended Tileset Graphics 1"
 ROMX $49
+	"Item Effect Dispatch"
 ROMX $4A
+	"Trainer Action Dispatch"
 ROMX $4B
 ROMX $4C
 ROMX $4D

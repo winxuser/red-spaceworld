@@ -20,6 +20,10 @@ AIEnemyTrainerChooseMoves:
 .noMoveDisabled
 	ld hl, TrainerClassMoveChoiceModifications
 	ld a, [wTrainerClass]
+	and a
+	jp z, .useOriginalMoveSet
+	cp NUM_TRAINERS + 1
+	jp nc, .useOriginalMoveSet
 	ld b, a
 .loopTrainerClasses
 	dec b
@@ -40,18 +44,24 @@ AIEnemyTrainerChooseMoves:
 	and a
 	jr z, .loopFindMinimumEntries
 	push hl
-	ld hl, AIMoveChoiceModificationFunctionPointers
 	dec a
-	add a
-	ld c, a
-	ld b, 0
-	add hl, bc    ; skip to pointer
-	ld a, [hli]   ; read pointer into hl
+	cp NUM_AI_MOVE_CHOICE_LAYERS
+	jr nc, .nextMoveChoiceModification ; skip unknown layer IDs
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	ld bc, AIMoveChoiceModificationFunctionPointers
+	add hl, bc
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+	inc hl
+	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld de, .nextMoveChoiceModification  ; set return address
-	push de
-	jp hl         ; execute modification function
+	call Bankswitch9
+	jr .nextMoveChoiceModification
 .loopFindMinimumEntries ; all entries will be decremented sequentially until one of them is zero
 	ld hl, wBuffer  ; temp move selection array
 	ld de, wEnemyMonMoves  ; enemy moves
@@ -103,14 +113,17 @@ AIEnemyTrainerChooseMoves:
 	ld hl, wEnemyMonMoves    ; use original move set
 	ret
 
+DEF NUM_AI_MOVE_CHOICE_LAYERS EQU 7
 AIMoveChoiceModificationFunctionPointers:
-	dw AIMoveChoiceModification1
-	dw AIMoveChoiceModification2
-	dw AIMoveChoiceModification3
-	dw AIMoveChoiceModification4
-	dw AIMoveChoiceModification5
-	dw AIMoveChoiceModification6
-    dw AIMoveChoiceModification7
+	table_width 4
+	mbc5_farptr AIMoveChoiceModification1
+	mbc5_farptr AIMoveChoiceModification2
+	mbc5_farptr AIMoveChoiceModification3
+	mbc5_farptr AIMoveChoiceModification4
+	mbc5_farptr AIMoveChoiceModification5
+	mbc5_farptr AIMoveChoiceModification6
+	mbc5_farptr AIMoveChoiceModification7
+	assert_table_length NUM_AI_MOVE_CHOICE_LAYERS
 
 ; discourages moves that cause no damage but only a status ailment if player's mon already has one
 AIMoveChoiceModification1:
@@ -776,25 +789,35 @@ INCLUDE "data/trainers/special_moves.asm"
 
 INCLUDE "data/trainers/parties.asm"
 
+PUSHS
+SECTION "Trainer Action Dispatch", ROMX, BANK[$4A]
+
 TrainerAI:
 	and a
 	ld a, [wIsInBattle]
 	dec a
-	ret z ; if not a trainer, we're done here
+	ret z ; not a trainer battle
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
-	ret z ; if in a link battle, we're done as well
-	ld a, [wTrainerClass] ; what trainer class is this?
+	ret z
+	ld a, [wTrainerClass]
+	and a
+	ret z
+	cp NUM_TRAINERS + 1
+	jr c, .validClass
+	and a ; invalid class: no AI action
+	ret
+.validClass
 	dec a
 	ld c, a
 	ld b, 0
 	ld hl, TrainerAIPointers
-	add hl, bc
-	add hl, bc
-	add hl, bc
+	REPT 5
+		add hl, bc
+	ENDR
 	ld a, [wAICount]
 	and a
-	ret z ; if no AI uses left, we're done here
+	ret z
 	inc hl
 	inc a
 	jr nz, .getpointer
@@ -802,30 +825,42 @@ TrainerAI:
 	ld a, [hli]
 	ld [wAICount], a
 .getpointer
+	ld c, [hl] ; bank low
+	inc hl
+	ld b, [hl] ; bank high
+	inc hl
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	call Random
-	jp hl
+	jp Bankswitch9
 
 INCLUDE "data/trainers/ai_pointers.asm"
 
+POPS
+
+; Each class handler draws exactly one random number on entry, after
+; the bank switch. Bankswitch9 uses A for banking, so the random byte
+; must not be generated in the dispatcher or passed through A.
 JugglerAI:
+	call Random
 	cp 25 percent + 1
 	jp c, AISwitchIfEnoughMons
 	ret
 
 BlackbeltAI:
+	call Random
 	cp 13 percent - 1
 	jp c, AIUseDireHit
 	ret
 
 GiovanniAI:
+	call Random
 	cp 25 percent + 1
 	jp c, AIUseGuardSpec
 	ret
 
 CooltrainerMAI:
+	call Random
 	cp 25 percent + 1
 	jp c, AIUseXSpecial
 	ld a, 5
@@ -834,6 +869,7 @@ CooltrainerMAI:
 	ret
 
 CooltrainerFAI:
+	call Random
 	; The intended 25% chance to consider switching will not apply.
 	; Uncomment the line below to fix this.
 	cp 25 percent + 1
@@ -845,6 +881,7 @@ CooltrainerFAI:
 	ret
 
 BrockAI:
+	call Random
 ; if his active monster has a status condition, use a full heal
 	ld a, [wEnemyMonStatus]
 	and a
@@ -852,16 +889,19 @@ BrockAI:
 	ret
 
 MistyAI:
+	call Random
 	cp 25 percent + 1
 	jp c, AIUseXDefend
 	ret
 
 LtSurgeAI:
+	call Random
 	cp 25 percent + 1
 	jp c, AIUseXSpeed
 	ret
 
 ErikaAI:
+	call Random
 	cp 50 percent + 1
 	jr nc, .erikareturn
 	ld a, 10
@@ -871,11 +911,13 @@ ErikaAI:
 	ret
 
 KogaAI:
+	call Random
 	cp 25 percent + 1
 	jp c, AIUseXAttack
 	ret
 
 BlaineAI:
+	call Random
 	cp 25 percent + 1
 	jr nc, .blainereturn
 	ld a, 10
@@ -885,6 +927,7 @@ BlaineAI:
 	ret
 
 SabrinaAI:
+	call Random
 	cp 25 percent + 1
 	jr nc, .sabrinareturn
 	ld a, 10
@@ -894,6 +937,7 @@ SabrinaAI:
 	ret
 
 Rival2AI:
+	call Random
 	cp 13 percent - 1
 	jr nc, .rival2return
 	ld a, 5
@@ -903,6 +947,7 @@ Rival2AI:
 	ret
 
 Rival3AI:
+	call Random
 	cp 13 percent - 1
 	jr nc, .rival3return
 	ld a, 5
@@ -912,6 +957,7 @@ Rival3AI:
 	ret
 
 LoreleiAI:
+	call Random
 	cp 50 percent + 1
 	jr nc, .loreleireturn
 	ld a, 5
@@ -921,11 +967,13 @@ LoreleiAI:
 	ret
 
 BrunoAI:
+	call Random
 	cp 25 percent + 1
 	jp c, AIUseXDefend
 	ret
 
 AgathaAI:
+	call Random
 	cp 8 percent
 	jp c, AISwitchIfEnoughMons
 	cp 50 percent + 1
@@ -937,6 +985,7 @@ AgathaAI:
 	ret
 
 LanceAI:
+	call Random
 	cp 50 percent + 1
 	jr nc, .lancereturn
 	ld a, 5
@@ -946,6 +995,7 @@ LanceAI:
 	ret
 
 GenericAI:
+	call Random
 	and a ; clear carry
 	ret
 
