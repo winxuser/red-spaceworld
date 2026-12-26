@@ -44,6 +44,37 @@ PlacePokedexDetailFrame:
 	ldcoord_a 19, 17
 	ret
 
+; The interactive overview keeps its species palette (slot 0) intact.
+; Reapply only the named UI regions after a shiny/normal palette refresh.
+ApplyDexInfoPaletteMap::
+	call LoadDexEvolutionTextPalettes
+	hlcoord 9, 2
+	ld b, DEX_EVO_SELECTED_PALETTE
+	ld c, 10
+	call ColorDexEvolutionTextRange
+
+	hlcoord 9, 3
+	ld b, DEX_EVO_REQUIREMENT_PALETTE
+	ld c, 5
+	call ColorDexEvolutionTextRange
+	hlcoord 9, 6
+	ld b, DEX_EVO_REQUIREMENT_PALETTE
+	ld c, 2
+	call ColorDexEvolutionTextRange
+	hlcoord 9, 7
+	ld b, DEX_EVO_REQUIREMENT_PALETTE
+	ld c, 2
+	call ColorDexEvolutionTextRange
+	hlcoord 9, 8
+	ld b, DEX_EVO_REQUIREMENT_PALETTE
+	ld c, 10
+	call ColorDexEvolutionTextRange
+	hlcoord 1, 9
+	ld b, DEX_EVO_REQUIREMENT_PALETTE
+	ld c, SCREEN_WIDTH - 2
+	call ColorDexEvolutionTextRange
+	jp RefreshDexEvolutionPaletteMap
+
 DrawPokedexDetailTileLine:
 	push bc
 	push de

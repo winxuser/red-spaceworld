@@ -645,8 +645,12 @@ ShowPokedexDataInternal:
 	jp z, .drawMachinesPage
 	cp DEX_DETAIL_STANDALONE
 	jr z, .drawOverview
+	farcall ApplyDexInfoPaletteMap
 	hlcoord 9, 1
 	ld de, PokedexInfoPageTitle
+	call PlaceString
+	hlcoord 9, 3
+	ld de, PokedexInfoClassLabel
 	call PlaceString
 .drawOverview
 
@@ -659,6 +663,11 @@ ShowPokedexDataInternal:
 
 	hlcoord 9, 6
 	ld de, HeightWeightText
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_STANDALONE
+	jr z, .printMeasurements
+	ld de, PokedexInfoMeasurements
+.printMeasurements
 	call PlaceString
 
 	call GetMonName
@@ -708,6 +717,19 @@ ShowPokedexDataInternal:
 	push de
 	push hl
 
+	; Show the existing caught flag on the interactive page only.
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_STANDALONE
+	jr z, .showPortrait
+	ld a, c
+	and a
+	ld de, PokedexInfoSeen
+	jr z, .printRegistration
+	ld de, PokedexInfoCaught
+.printRegistration
+	hlcoord 9, 8
+	call PlaceString
+.showPortrait
 	call Delay3
 	call GBPalNormal
 	call GetMonHeader
@@ -759,10 +781,20 @@ ShowPokedexDataInternal:
 	ld a, [de]
 	ld [hl], a
 	ld de, hDexWeight
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_STANDALONE
 	hlcoord 11, 8
+	jr z, .printWeight
+	hlcoord 11, 7
+.printWeight
 	lb bc, 2, 5
 	call PrintNumber
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_STANDALONE
 	hlcoord 14, 8
+	jr z, .weightDecimal
+	hlcoord 14, 7
+.weightDecimal
 	ldh a, [hDexWeight + 1]
 	sub 10
 	ldh a, [hDexWeight]
@@ -953,6 +985,11 @@ ShowPokedexDataInternal:
 	cp DEX_DETAIL_STATS
 	jp z, .waitForButtonPress
 	call TogglePokedexShinyPreview
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_INFO
+	jp nz, .waitForButtonPress
+	; The portrait palette command resets the static map; restore accents.
+	farcall ApplyDexInfoPaletteMap
 	jp .waitForButtonPress
 
 .exitDataScreen
@@ -1040,6 +1077,12 @@ ShowPokedexDataInternal:
 
 PokedexInfoPageTitle:
 	db "INFO 1/5@"
+
+PokedexInfoClassLabel: db "CLASS@"
+PokedexInfoSeen: db "SEEN@"
+PokedexInfoCaught: db "CAUGHT@"
+PokedexInfoMeasurements:
+	db "HT  ?′??″<LF>WT   ???lb@"
 
 HeightWeightText:
 	db   "HT  ?′??″"
