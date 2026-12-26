@@ -17,6 +17,25 @@ MBC5Diagnostic:
 .fail
 	ld de, $001f ; red: fail
 .show
+	; Keep the result renderer in a low test bank to save ROM0 space.
+	farjp MBC5DiagnosticShow
+
+PUSHS
+SECTION "MBC5 Diagnostic FF", ROMX[$4000], BANK[$ff]
+MBC5DiagnosticBankFF:
+	ldh a, [hLoadedROMBank]
+	cp $ff
+	jr nz, .fail
+	ldh a, [hLoadedROMBankHigh]
+	and a
+	jr nz, .fail
+	scf
+	ret
+.fail
+	xor a
+	ret
+
+MBC5DiagnosticShow:
 	di
 	call DisableLCD
 	; All BG palette entries get the same color. No font, map or save needed.
@@ -35,20 +54,10 @@ MBC5Diagnostic:
 .hold
 	jr .hold
 
-PUSHS
-SECTION "MBC5 Diagnostic FF", ROMX[$4000], BANK[$ff]
-MBC5DiagnosticBankFF:
-	ldh a, [hLoadedROMBank]
-	cp $ff
-	jr nz, .fail
-	ldh a, [hLoadedROMBankHigh]
-	and a
-	jr nz, .fail
-	scf
-	ret
-.fail
-	xor a
-	ret
+; Same ROMX address in each bank, with distinct contents.
+	ds $100 - (@ - MBC5DiagnosticBankFF), 0
+MBC5DiagnosticDataFF:
+	db $5a, $96, $3c, $e1
 
 SECTION "MBC5 Diagnostic 100", ROMX[$4000], BANK[$100]
 MBC5DiagnosticBank100:
@@ -61,7 +70,79 @@ MBC5DiagnosticBank100:
 	ret nc
 	farcall MBC5DiagnosticBankFF
 	ret nc
-	jp .checkBank
+	call .checkBank
+	ret nc
+	call .testData
+	ret nc
+	call .checkBank
+	ret nc
+	; Tail-call path must also restore the original ROM0 caller bank.
+	farjp9 MBC5DiagnosticBank1FF
+.testData
+	; Read another upper bank, a lower bank with the same low byte,
+	; and the current upper bank. Verify the actual data, not just shadows.
+	ld bc, BANK(MBC5DiagnosticData1FF)
+	ld hl, MBC5DiagnosticData1FF
+	scf
+	call FarReadByte9
+	jp nc, .fail
+	cp $a5
+	jp nz, .fail
+	ld bc, BANK(MBC5DiagnosticDataFF)
+	ld hl, MBC5DiagnosticDataFF
+	call FarReadByte9
+	cp $5a
+	jp nz, .fail
+	ld bc, BANK(MBC5DiagnosticData100)
+	ld hl, MBC5DiagnosticData100
+	call FarReadByte9
+	cp $c3
+	jp nz, .fail
+
+	; Copy to a four-byte stack buffer; no save or game state is touched.
+	push bc
+	push bc
+	ld hl, sp + 0
+	ld d, h
+	ld e, l
+	ld hl, .upperPointer
+	ld bc, 4
+	call FarCopyData9
+	pop hl
+	pop de
+	ld a, l
+	cp $a5
+	jp nz, .fail
+	ld a, h
+	cp $69
+	jp nz, .fail
+	ld a, e
+	cp $c3
+	jp nz, .fail
+	ld a, d
+	cp $1e
+	jp nz, .fail
+
+	; Zero-length copies must not touch the destination.
+	ld bc, $5aa5
+	push bc
+	ld hl, sp + 0
+	ld d, h
+	ld e, l
+	ld hl, .upperPointer
+	ld bc, 0
+	call FarCopyData9
+	pop hl
+	ld a, l
+	cp $a5
+	jp nz, .fail
+	ld a, h
+	cp $5a
+	jp nz, .fail
+	scf
+	ret
+.upperPointer
+	mbc5_farptr MBC5DiagnosticData1FF
 .checkBank
 	ldh a, [hLoadedROMBank]
 	and a
@@ -74,6 +155,10 @@ MBC5DiagnosticBank100:
 .fail
 	xor a
 	ret
+
+	ds $100 - (@ - MBC5DiagnosticBank100), 0
+MBC5DiagnosticData100:
+	db $c3, $81, $42, $7e
 
 SECTION "MBC5 Diagnostic 1FF", ROMX[$4000], BANK[$1ff]
 MBC5DiagnosticBank1FF:
@@ -103,4 +188,7 @@ MBC5DiagnosticBank1FF:
 .fail
 	xor a
 	ret
+	ds $100 - (@ - MBC5DiagnosticBank1FF), 0
+MBC5DiagnosticData1FF:
+	db $a5, $69, $c3, $1e
 POPS

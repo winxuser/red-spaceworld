@@ -174,6 +174,48 @@ FarCopyDataImpl:
 	mbc5_pop_bank
 	ret
 
+; Read one byte from a nine-bit ROM bank.
+; BC = bank ($000-$1ff), HL = source address ($4000-$7fff).
+; Returns A = byte; preserves BC, DE, HL, flags and the caller's bank.
+FarReadByte9::
+	push de
+	mbc5_push_bank
+	ld a, c
+	call SetRomBank9
+	ld e, [hl]
+	mbc5_pop_bank
+	ld a, e
+	pop de
+	ret
+
+; Copy from a nine-bit far pointer without using shared scratch RAM.
+; HL = pointer to [bank word, source address word] in the current bank or RAM.
+; DE = writable destination, BC = byte count (zero is a no-op).
+; Source must stay within its single ROMX bank; destination must be writable
+; with the current WRAM/VRAM configuration. Does not switch WRAM or VRAM.
+; Returns HL = end of source, DE = end of destination, BC = 0 for nonzero
+; copies. Zero copies leave HL and DE alone. AF is unspecified.
+; Restores the full caller bank, including when called from an upper bank.
+FarCopyData9::
+	ld a, b
+	or c
+	ret z
+	mbc5_push_bank
+	push bc
+	ld a, [hli] ; bank low
+	ld b, [hl] ; bank high
+	inc hl
+	push af
+	ld a, [hli] ; source low
+	ld h, [hl] ; source high
+	ld l, a
+	pop af
+	call SetRomBank9
+	pop bc
+	rst _CopyData
+	mbc5_pop_bank
+	ret
+
 ; Relocate the expanded far-text handler out of the fixed
 ; LoadMonFrontSprite ROM0 range (ends immediately before $1DD9).
 TextCommand_FAR::

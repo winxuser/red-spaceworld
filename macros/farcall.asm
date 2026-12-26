@@ -111,3 +111,10 @@ MACRO mbc5_pop_bank
 	inc sp
 	inc sp
 ENDM
+
+; Four-byte descriptor for FarCopyData9. Existing eight-bit tables are unchanged.
+MACRO mbc5_farptr
+	ASSERT BANK(\1) < $200, "MBC5 bank out of range"
+	ASSERT \1 >= $4000 && \1 < $8000, "MBC5 far pointer must address ROMX"
+	dw BANK(\1), \1
+ENDM
