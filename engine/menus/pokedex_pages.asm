@@ -552,6 +552,7 @@ DrawPokedexMovesPage::
 	call ClearScreenArea
 	call PlacePokedexDetailFrame
 	call InitDexEvolutionPaletteMap
+	call LoadDexEvolutionTextPalettes ; shared version-tinted selection
 	hlcoord 2, 1
 	ld de, .title
 	call PlaceString
@@ -617,8 +618,8 @@ DrawPokedexMovesPage::
 	pop de ; recover move ID
 	pop hl ; row start
 	push hl
-	ld bc, 4
-	add hl, bc ; move name begins at column 6
+	ld bc, 5
+	add hl, bc ; align names with the machine and standalone lists
 	push hl
 	ld a, [wPokedexNum]
 	push af
@@ -1511,6 +1512,8 @@ DrawPokedexMachinesPage::
 	call ClearScreenArea
 	call PlacePokedexDetailFrame
 	call InitDexEvolutionPaletteMap
+	call LoadDexEvolutionTextPalettes
+	call LoadDexMachineTextPalettes
 	hlcoord 2, 1
 	ld de, .title
 	call PlaceString
@@ -1557,7 +1560,7 @@ DrawPokedexMachinesPage::
 	call GetPokedexMachineMove
 	ld a, d
 	and a
-	jr z, .endRows
+	jp z, .endRows
 	ld hl, wPokedexVisibleMoves
 	inc [hl]
 
@@ -1582,6 +1585,19 @@ DrawPokedexMachinesPage::
 
 	pop de
 	pop hl
+	; The four-character machine number keeps its own accent.
+	push de
+	push hl
+	ld a, d
+	ld b, DEX_LIST_TM_PALETTE
+	cp NUM_TMS + 1
+	jr c, .machineAccent
+	ld b, DEX_LIST_HM_PALETTE
+.machineAccent
+	ld c, DEX_LIST_MACHINE_WIDTH
+	call ColorDexEvolutionTextRange
+	pop hl
+	pop de
 	push hl
 	ld bc, 5
 	add hl, bc
@@ -1602,7 +1618,7 @@ DrawPokedexMachinesPage::
 	pop bc
 	inc b
 	dec c
-	jr nz, .rowLoop
+	jp nz, .rowLoop
 
 	ld e, b
 	call GetPokedexMachineMove
@@ -1736,8 +1752,100 @@ DrawPokedexMoveListCursor:
 	ld bc, SCREEN_WIDTH
 	call AddNTimes
 	ld [hl], '▶'
+	jp ColorDexMoveListSelection
+
+
+; List-local palettes: 1 is the UI, 6 is the shared selection strip.
+; 2 and 3 distinguish unselected TM/HM labels; 4 and 5 use the same
+; text colours with the selection background.
+DEF DEX_LIST_TM_PALETTE EQU 2
+DEF DEX_LIST_HM_PALETTE EQU 3
+DEF DEX_LIST_TM_SELECTED_PALETTE EQU 4
+DEF DEX_LIST_HM_SELECTED_PALETTE EQU 5
+DEF DEX_LIST_MACHINE_WIDTH EQU 4
+
+LoadDexMachineTextPalettes:
+	ld a, 2
+	ldh [rWBK], a
+	ld hl, DexMachineTextPalettes
+	ld de, W2_BgPaletteData + DEX_LIST_TM_PALETTE * 8
+	ld b, DexMachineTextPalettesEnd - DexMachineTextPalettes
+.copy
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .copy
+
+	; Copy the real backgrounds from the UI and shared selection palette.
+	ld a, [W2_BgPaletteData + 8]
+	ld [W2_BgPaletteData + DEX_LIST_TM_PALETTE * 8], a
+	ld [W2_BgPaletteData + DEX_LIST_HM_PALETTE * 8], a
+	ld a, [W2_BgPaletteData + 9]
+	ld [W2_BgPaletteData + DEX_LIST_TM_PALETTE * 8 + 1], a
+	ld [W2_BgPaletteData + DEX_LIST_HM_PALETTE * 8 + 1], a
+	ld a, [W2_BgPaletteData + DEX_EVO_SELECTED_PALETTE * 8]
+	ld [W2_BgPaletteData + DEX_LIST_TM_SELECTED_PALETTE * 8], a
+	ld [W2_BgPaletteData + DEX_LIST_HM_SELECTED_PALETTE * 8], a
+	ld a, [W2_BgPaletteData + DEX_EVO_SELECTED_PALETTE * 8 + 1]
+	ld [W2_BgPaletteData + DEX_LIST_TM_SELECTED_PALETTE * 8 + 1], a
+	ld [W2_BgPaletteData + DEX_LIST_HM_SELECTED_PALETTE * 8 + 1], a
+	xor a
+	ldh [rWBK], a
 	ret
 
+DexMachineTextPalettes:
+	REPT 2
+		RGB 31, 31, 31 ; background replaced by the loader
+		REPT 3
+			RGB  3,  9, 23 ; TM blue
+		ENDR
+		RGB 31, 31, 31
+		REPT 3
+			RGB 22,  5,  5 ; HM red
+		ENDR
+	ENDR
+DexMachineTextPalettesEnd:
+	ASSERT DexMachineTextPalettesEnd - DexMachineTextPalettes == 4 * 8
+
+; HL = cursor coordinate at column 1. Highlight the full interior row.
+; If a TM/HM number is present at column 2, keep its distinctive text
+; colour and swap only its background to match the selected row.
+ColorDexMoveListSelection:
+	ld bc, W2_TilesetPaletteMap - wTileMap
+	add hl, bc
+	ld a, 2
+	ldh [rWBK], a
+	inc hl
+	ld d, [hl] ; previous palette of the number field
+	dec hl
+	ld a, DEX_EVO_SELECTED_PALETTE
+	ld c, SCREEN_WIDTH - 2
+.row
+	ld [hli], a
+	dec c
+	jr nz, .row
+	ld a, d
+	cp DEX_LIST_TM_PALETTE
+	jr z, .tm
+	cp DEX_LIST_HM_PALETTE
+	jr nz, .done
+	ld a, DEX_LIST_HM_SELECTED_PALETTE
+	jr .machine
+.tm
+	ld a, DEX_LIST_TM_SELECTED_PALETTE
+.machine
+	ld bc, 3 - SCREEN_WIDTH ; column 19 back to column 2
+	add hl, bc
+	ld c, DEX_LIST_MACHINE_WIDTH
+.number
+	ld [hli], a
+	dec c
+	jr nz, .number
+.done
+	xor a
+	ldh [rWBK], a
+	ret
 
 ; Details for the selected learnset/machine entry. This is a nested read-only
 ; screen, not a sixth species page. B (or A) returns to the same selection.

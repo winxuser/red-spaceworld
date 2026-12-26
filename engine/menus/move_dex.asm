@@ -139,6 +139,7 @@ ShowMoveDex:
 
 DrawMoveDexList:
 	call BeginMoveDexScreen
+	call LoadDexEvolutionTextPalettes
 	hlcoord 2, 1
 	ld de, .title
 	call PlaceString
@@ -186,6 +187,11 @@ DrawMoveDexList:
 	cp d
 	jr nz, .noCursor
 	ld [hl], '▶'
+	push de
+	push hl
+	call ColorDexMoveListSelection
+	pop hl
+	pop de
 .noCursor
 	ld a, d
 	ld [wNamedObjectIndex], a
@@ -195,8 +201,8 @@ DrawMoveDexList:
 	call PrintNumber
 	pop hl
 	push hl
-	ld bc, 5
-	add hl, bc ; name starts at column 6
+	ld bc, 6
+	add hl, bc ; name starts at column 7
 	call GetMoveName
 	call PlaceString
 	pop hl
