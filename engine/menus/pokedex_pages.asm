@@ -205,7 +205,7 @@ DrawPokedexStatsPage::
 	call Delay3
 	jp GBPalNormal
 
-.title:        db "STATS 2/3 L/R@"
+.title:        db "STATS 2/4 L/R@"
 .type:         db "TYPE@"
 .hp:           db "HP@"
 .attack:       db "ATTACK@"
@@ -441,7 +441,7 @@ DrawPokedexMovesPage::
 	call Delay3
 	jp GBPalNormal
 
-.title:      db "MOVES 3/3 L/R@"
+.title:      db "MOVES 3/4 L/R@"
 .columns:    db "LV   MOVE@"
 .noMoves:    db "NO MOVES LISTED@"
 .above:      db "UP MORE@"
@@ -553,3 +553,398 @@ ReadPokedexEvoByte:
 	pop de
 	pop bc
 	ret
+
+
+; The evolution page lists every edge in the selected species' connected
+; family, including branching evolutions and multiple possible parents.
+DEF DEX_FAMILY_SET_BYTES EQU 32
+DEF DEX_FAMILY_EDGE_SIZE EQU 5
+DEF DEX_FAMILY_VISIBLE_LINKS EQU 3
+
+DrawPokedexEvolutionPage::
+	ASSERT BANK(PokedexEvolutionEdges) == BANK(DrawPokedexEvolutionPage)
+	ld a, [wPokedexNum]
+	push af
+	xor a
+	ld [wPokedexLearnsetHasMore], a
+	ldh [hAutoBGTransferEnabled], a
+
+	hlcoord 1, 1
+	lb bc, 16, 18
+	call ClearScreenArea
+	hlcoord 2, 1
+	ld de, .title
+	call PlaceString
+	call GetMonName
+	hlcoord 2, 2
+	call PlaceString
+	predef IndexToPokedex
+	hlcoord 13, 2
+	ld [hl], '№'
+	hlcoord 15, 2
+	ld de, wPokedexNum
+	lb bc, LEADING_ZEROES | 1, 3
+	call PrintNumber
+	ld a, [wPokedexNum]
+	dec a
+	ld c, a
+	ld b, FLAG_TEST
+	ld hl, wPokedexOwned
+	predef FlagActionPredef
+	ld a, c
+	and a
+	jp z, .locked
+
+	pop af
+	ld [wPokedexNum], a
+	push af
+
+	; Temporary family membership bitset lives on the stack, not in
+	; the save or in a menu buffer that a name lookup might overwrite.
+	add sp, -DEX_FAMILY_SET_BYTES
+	ld hl, sp+0
+	ld a, l
+	ld [wPokedexFamilySetPtr], a
+	ld a, h
+	ld [wPokedexFamilySetPtr + 1], a
+	ld bc, DEX_FAMILY_SET_BYTES
+	xor a
+	call FillMemory
+	ld a, [wPokedexNum]
+	call SetDexFamilyMember
+	call BuildDexEvolutionFamily
+
+	hlcoord 2, 3
+	ld de, .family
+	call PlaceString
+
+	ld a, [wPokedexLearnsetOffset]
+	ld e, a
+	hlcoord 2, 4
+	call DrawDexEvolutionLink
+	and a
+	jr z, .noLinks
+
+	ld a, [wPokedexLearnsetOffset]
+	inc a
+	ld e, a
+	hlcoord 2, 7
+	call DrawDexEvolutionLink
+	and a
+	jr z, .scrollStatus
+
+	ld a, [wPokedexLearnsetOffset]
+	add 2
+	ld e, a
+	hlcoord 2, 10
+	call DrawDexEvolutionLink
+	and a
+	jr z, .scrollStatus
+
+	ld a, [wPokedexLearnsetOffset]
+	add DEX_FAMILY_VISIBLE_LINKS
+	ld e, a
+	call FindDexFamilyLink
+	and a
+	jr z, .scrollStatus
+	ld a, 1
+	ld [wPokedexLearnsetHasMore], a
+	jr .scrollStatus
+
+.noLinks
+	hlcoord 3, 8
+	ld de, .noEvolution
+	call PlaceString
+.scrollStatus
+	ld a, [wPokedexLearnsetOffset]
+	and a
+	jr z, .checkMore
+	hlcoord 2, 14
+	ld de, .above
+	call PlaceString
+.checkMore
+	ld a, [wPokedexLearnsetHasMore]
+	and a
+	jr z, .releaseSet
+	hlcoord 12, 14
+	ld de, .below
+	call PlaceString
+.releaseSet
+	add sp, DEX_FAMILY_SET_BYTES
+	xor a
+	ld [wPokedexFamilySetPtr], a
+	ld [wPokedexFamilySetPtr + 1], a
+	jr .footer
+
+.locked
+	hlcoord 3, 7
+	ld de, .unknown
+	call PlaceString
+	hlcoord 3, 9
+	ld de, .catchFirst
+	call PlaceString
+.footer
+	hlcoord 2, 15
+	ld de, .scroll
+	call PlaceString
+	hlcoord 2, 16
+	ld de, .browse
+	call PlaceString
+	pop af
+	ld [wPokedexNum], a
+	ld a, 1
+	ldh [hAutoBGTransferEnabled], a
+	call Delay3
+	jp GBPalNormal
+
+.title:       db "EVOS 4/4 L/R@"
+.family:      db "FAMILY LINKS@"
+.noEvolution: db "NO EVOLUTIONS@"
+.above:       db "UP MORE@"
+.below:       db "MORE ▼@"
+.unknown:     db "NO EVO DATA YET@"
+.catchFirst:  db "CATCH TO UNLOCK@"
+.scroll:      db "UP/DOWN SCROLL@"
+.browse:      db "SEL/START MON@"
+
+; Expand across each edge in either direction until no new species can be
+; added. Unlike a single-parent walk this also includes alternate parents.
+BuildDexEvolutionFamily:
+.pass
+	ld hl, PokedexEvolutionEdges
+	ld d, 0 ; changed during this pass
+.scan
+	ld a, [hli] ; source, zero marks end
+	and a
+	jr z, .endPass
+	ld b, a
+	inc hl ; method
+	inc hl ; requirement
+	inc hl ; minimum level
+	ld a, [hli] ; destination
+	ld c, a
+	ld a, b
+	call TestDexFamilyMember
+	jr nz, .sourceKnown
+	ld a, c
+	call TestDexFamilyMember
+	jr z, .scan
+	ld a, b
+	call SetDexFamilyMember
+	ld d, 1
+	jr .scan
+.sourceKnown
+	ld a, c
+	call TestDexFamilyMember
+	jr nz, .scan
+	ld a, c
+	call SetDexFamilyMember
+	ld d, 1
+	jr .scan
+.endPass
+	ld a, d
+	and a
+	jr nz, .pass
+	ret
+
+; A = internal species (1..255). Return mask in A and address in HL.
+; Test/set wrappers save the caller's registers.
+DexFamilyBitAddress:
+	dec a
+	ld b, a
+	and 7
+	ld c, a
+	ld a, 1
+	jr z, .maskReady
+.maskLoop
+	add a
+	dec c
+	jr nz, .maskLoop
+.maskReady
+	ld c, a
+	ld a, b
+	srl a
+	srl a
+	srl a
+	ld e, a
+	ld d, 0
+	ld a, [wPokedexFamilySetPtr]
+	ld l, a
+	ld a, [wPokedexFamilySetPtr + 1]
+	ld h, a
+	add hl, de
+	ld a, c
+	ret
+
+TestDexFamilyMember:
+	push bc
+	push de
+	push hl
+	call DexFamilyBitAddress
+	and [hl]
+	pop hl
+	pop de
+	pop bc
+	ret
+
+SetDexFamilyMember:
+	push bc
+	push de
+	push hl
+	call DexFamilyBitAddress
+	or [hl]
+	ld [hl], a
+	pop hl
+	pop de
+	pop bc
+	ret
+
+; E = logical edge index, A = nonzero on success, HL = full edge pointer.
+FindDexFamilyLink:
+	ld hl, PokedexEvolutionEdges
+.loop
+	ld a, [hl]
+	and a
+	ret z
+	call TestDexFamilyMember
+	jr z, .next
+	ld a, e
+	and a
+	jr z, .found
+	dec e
+.next
+	ld bc, DEX_FAMILY_EDGE_SIZE
+	add hl, bc
+	jr .loop
+.found
+	ld a, 1
+	ret
+
+; HL = source-name row (column 2), E = logical family edge number.
+; Three lines: FROM, requirement, TO. Mark the selected species.
+DrawDexEvolutionLink:
+	push hl
+	call FindDexFamilyLink
+	and a
+	jr z, .missing
+	pop de ; row coordinate
+	push hl ; record pointer
+	push de ; row coordinate
+	ld a, [hl] ; source
+	ld h, d
+	ld l, e
+	ld de, .from
+	call DrawDexEvolutionName
+
+	pop hl
+	pop de
+	push de ; record pointer
+	push hl ; first row
+	ld bc, SCREEN_WIDTH
+	add hl, bc ; condition on following row
+	call DrawDexEvolutionCondition
+	pop hl
+	pop de
+	ld bc, 2 * SCREEN_WIDTH
+	add hl, bc
+	inc de
+	inc de
+	inc de
+	inc de
+	ld a, [de] ; destination
+	ld de, .to
+	call DrawDexEvolutionName
+	ld a, 1
+	ret
+.missing
+	pop hl
+	xor a
+	ret
+
+.from: db "FROM@"
+.to:   db "TO@"
+
+; DE = prefix, HL = tilemap position, A = species.
+DrawDexEvolutionName:
+	push af
+	push hl
+	ld b, a
+	ld a, [wPokedexNum]
+	cp b
+	jr nz, .notSelected
+	dec hl
+	ld [hl], '▶'
+.notSelected
+	pop hl
+	push hl
+	call PlaceString
+	pop hl
+	ld bc, 5
+	add hl, bc
+	pop af
+	push hl
+	ld b, a
+	ld a, [wPokedexNum]
+	push af
+	ld a, b
+	ld [wNamedObjectIndex], a
+	call GetMonName
+	pop af
+	ld [wPokedexNum], a
+	pop hl
+	jp PlaceString
+
+; HL = screen coordinate and DE = edge pointer. All number/item names
+; come from the actual evolution fields. Print optional minimum levels.
+DrawDexEvolutionCondition:
+	inc de
+	ld a, [de]
+	inc de ; requirement
+	cp EVOLVE_LEVEL
+	jr z, .level
+	cp EVOLVE_TRADE
+	jr z, .trade
+
+	; Item evolution: DE points to the item ID in the graph.
+	push de
+	push hl
+	ld a, [wPokedexNum]
+	push af
+	ld a, [de]
+	ld [wNamedObjectIndex], a
+	call GetItemName
+	pop af
+	ld [wPokedexNum], a
+	pop hl
+	call PlaceString
+	ld h, b
+	ld l, c
+	pop de
+	inc de ; minimum level
+	jr .minimumLevel
+.trade
+	push de ; minimum level for trade is the requirement byte
+	ld de, .tradeText
+	call PlaceString
+	ld h, b
+	ld l, c
+	pop de
+.minimumLevel
+	ld a, [de]
+	cp 2
+	ret c
+	ld [hli], ' '
+	ld [hli], 'L'
+	lb bc, 1, 3
+	jp PrintNumber
+.level
+	push de
+	ld de, .levelText
+	call PlaceString
+	ld h, b
+	ld l, c
+	pop de
+	lb bc, 1, 3
+	jp PrintNumber
+.levelText: db "LEVEL @"
+.tradeText: db "TRADE@"

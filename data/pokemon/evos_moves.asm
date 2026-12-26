@@ -8,262 +8,293 @@
 ;    * db level, move
 ; - db 0 ; no more level-up moves
 
+; Derive an evolution graph from the same records used by gameplay.
+; The pointer index is the internal species ID, not the Pokédex number.
+DEF _dex_evo_graph_species = 1
+MACRO dex_evo_pointer
+	DEF \1_GRAPH_ID EQU _dex_evo_graph_species
+	DEF _dex_evo_graph_species += 1
+	dw \1
+ENDM
+
+; Graph records: source, method, requirement, minimum level, destination.
+; The extra section is dedicated to the Pokédex. The original evolution
+; bytes remain in their original bank and order. Use dex_evo_pointer for
+; new species and dex_evo_record for new evolutions so the graph stays in sync.
+PUSHS
+SECTION FRAGMENT "Pokedex Evolution Edges", ROMX
+PokedexEvolutionEdges::
+POPS
+
+MACRO dex_evo_record
+	PUSHS
+	SECTION FRAGMENT "Pokedex Evolution Edges", ROMX
+	IF \2 == EVOLVE_ITEM
+		db \1_GRAPH_ID, \2, \3, \4, \5
+	ELSE
+		db \1_GRAPH_ID, \2, \3, 1, \4
+	ENDC
+	POPS
+	SHIFT
+	db \#
+ENDM
+
 EvosMovesPointerTable:
 	table_width 2
-	dw RhydonEvosMoves
-	dw KangaskhanEvosMoves
-	dw NidoranMEvosMoves
-	dw ClefairyEvosMoves
-	dw SpearowEvosMoves
-	dw VoltorbEvosMoves
-	dw NidokingEvosMoves
-	dw SlowbroEvosMoves
-	dw IvysaurEvosMoves
-	dw ExeggutorEvosMoves
-	dw LickitungEvosMoves
-	dw ExeggcuteEvosMoves
-	dw GrimerEvosMoves
-	dw GengarEvosMoves
-	dw NidoranFEvosMoves
-	dw NidoqueenEvosMoves
-	dw CuboneEvosMoves
-	dw RhyhornEvosMoves
-	dw LaprasEvosMoves
-	dw ArcanineEvosMoves
-	dw MewEvosMoves
-	dw GyaradosEvosMoves
-	dw ShellderEvosMoves
-	dw TentacoolEvosMoves
-	dw GastlyEvosMoves
-	dw ScytherEvosMoves
-	dw StaryuEvosMoves
-	dw BlastoiseEvosMoves
-	dw PinsirEvosMoves
-	dw TangelaEvosMoves
-	dw HappaEvosMoves
-	dw HanamoguraEvosMoves
-	dw GrowlitheEvosMoves
-	dw OnixEvosMoves
-	dw FearowEvosMoves
-	dw PidgeyEvosMoves
-	dw SlowpokeEvosMoves
-	dw KadabraEvosMoves
-	dw GravelerEvosMoves
-	dw ChanseyEvosMoves
-	dw MachokeEvosMoves
-	dw MrMimeEvosMoves
-	dw HitmonleeEvosMoves
-	dw HitmonchanEvosMoves
-	dw ArbokEvosMoves
-	dw ParasectEvosMoves
-	dw PsyduckEvosMoves
-	dw DrowzeeEvosMoves
-	dw GolemEvosMoves
-	dw HanaryuEvosMoves
-	dw MagmarEvosMoves
-	dw HonogumaEvosMoves
-	dw ElectabuzzEvosMoves
-	dw MagnetonEvosMoves
-	dw KoffingEvosMoves
-	dw BorubeaEvosMoves
-	dw MankeyEvosMoves
-	dw SeelEvosMoves
-	dw DiglettEvosMoves
-	dw TaurosEvosMoves
-	dw DainabeaEvosMoves
-	dw KurusuEvosMoves
-	dw AkuaEvosMoves
-	dw FarfetchdEvosMoves
-	dw VenonatEvosMoves
-	dw DragoniteEvosMoves
-	dw AkueriaEvosMoves
-	dw HohoEvosMoves
-	dw BoboEvosMoves
-	dw DoduoEvosMoves
-	dw PoliwagEvosMoves
-	dw JynxEvosMoves
-	dw MoltresEvosMoves
-	dw ArticunoEvosMoves
-	dw ZapdosEvosMoves
-	dw DittoEvosMoves
-	dw MeowthEvosMoves
-	dw KrabbyEvosMoves
-	dw PachimeEvosMoves
-	dw MokokoEvosMoves
-	dw DenryuEvosMoves
-	dw VulpixEvosMoves
-	dw NinetalesEvosMoves
-	dw PikachuEvosMoves
-	dw RaichuEvosMoves
-	dw MikonEvosMoves
-	dw MonjaEvosMoves
-	dw DratiniEvosMoves
-	dw DragonairEvosMoves
-	dw KabutoEvosMoves
-	dw KabutopsEvosMoves
-	dw HorseaEvosMoves
-	dw SeadraEvosMoves
-	dw JaranraEvosMoves
-	dw HaneiEvosMoves
-	dw SandshrewEvosMoves
-	dw SandslashEvosMoves
-	dw OmanyteEvosMoves
-	dw OmastarEvosMoves
-	dw JigglypuffEvosMoves
-	dw WigglytuffEvosMoves
-	dw EeveeEvosMoves
-	dw FlareonEvosMoves
-	dw JolteonEvosMoves
-	dw VaporeonEvosMoves
-	dw MachopEvosMoves
-	dw ZubatEvosMoves
-	dw EkansEvosMoves
-	dw ParasEvosMoves
-	dw PoliwhirlEvosMoves
-	dw PoliwrathEvosMoves
-	dw WeedleEvosMoves
-	dw KakunaEvosMoves
-	dw BeedrillEvosMoves
-	dw PukuEvosMoves
-	dw DodrioEvosMoves
-	dw PrimeapeEvosMoves
-	dw DugtrioEvosMoves
-	dw VenomothEvosMoves
-	dw DewgongEvosMoves
-	dw ShibirfuguEvosMoves
-	dw PichuEvosMoves
-	dw CaterpieEvosMoves
-	dw MetapodEvosMoves
-	dw ButterfreeEvosMoves
-	dw MachampEvosMoves
-	dw PyEvosMoves
-	dw GolduckEvosMoves
-	dw HypnoEvosMoves
-	dw GolbatEvosMoves
-	dw MewtwoEvosMoves
-	dw SnorlaxEvosMoves
-	dw MagikarpEvosMoves
-	dw PupurinEvosMoves
-	dw MizuoEvosMoves
-	dw MukEvosMoves
-	dw NeitiEvosMoves
-	dw KinglerEvosMoves
-	dw CloysterEvosMoves
-	dw NatioEvosMoves
-	dw ElectrodeEvosMoves
-	dw ClefableEvosMoves
-	dw WeezingEvosMoves
-	dw PersianEvosMoves
-	dw MarowakEvosMoves
-	dw GyopinEvosMoves
-	dw HaunterEvosMoves
-	dw AbraEvosMoves
-	dw AlakazamEvosMoves
-	dw PidgeottoEvosMoves
-	dw PidgeotEvosMoves
-	dw StarmieEvosMoves
-	dw BulbasaurEvosMoves
-	dw VenusaurEvosMoves
-	dw TentacruelEvosMoves
-	dw MariruEvosMoves
-	dw GoldeenEvosMoves
-	dw SeakingEvosMoves
-	dw Manbo1EvosMoves
-	dw IkariEvosMoves
-	dw GurotesuEvosMoves
-	dw EkushinguEvosMoves
-	dw PonytaEvosMoves
-	dw RapidashEvosMoves
-	dw RattataEvosMoves
-	dw RaticateEvosMoves
-	dw NidorinoEvosMoves
-	dw NidorinaEvosMoves
-	dw GeodudeEvosMoves
-	dw PorygonEvosMoves
-	dw AerodactylEvosMoves
-	dw ParaEvosMoves
-	dw MagnemiteEvosMoves
-	dw KokumoEvosMoves
-	dw TsuheddoEvosMoves
-	dw CharmanderEvosMoves
-	dw SquirtleEvosMoves
-	dw CharmeleonEvosMoves
-	dw WartortleEvosMoves
-	dw CharizardEvosMoves
-	dw YoroidoriEvosMoves
-	dw FossilKabutopsEvosMoves
-	dw FossilAerodactylEvosMoves
-	dw MonGhostEvosMoves
-	dw OddishEvosMoves
-	dw GloomEvosMoves
-	dw VileplumeEvosMoves
-	dw BellsproutEvosMoves
-	dw WeepinbellEvosMoves
-	dw VictreebelEvosMoves
-	dw AnimonEvosMoves
-	dw HinazuEvosMoves
-	dw SaniEvosMoves
-	dw PaonEvosMoves
-	dw DonfanEvosMoves
-	dw TsuinzuEvosMoves
-	dw KirinrikiEvosMoves
-	dw PeintaEvosMoves
-	dw KonyaEvosMoves
-	dw RinrinEvosMoves
-	dw BerurunEvosMoves
-	dw NyorotonoEvosMoves
-	dw YadokinguEvosMoves
-	dw AnnonEvosMoves
-	dw RedibaEvosMoves
-	dw MitsuboshiEvosMoves
-	dw PuchikonEvosMoves
-	dw EfiEvosMoves
-	dw BurakkiEvosMoves
-	dw TabanEvosMoves
-	dw BetobebiEvosMoves
-	dw TeppouoEvosMoves
-	dw OkutanEvosMoves
-	dw GonguEvosMoves
-	dw KapoeraEvosMoves
-	dw PudiEvosMoves
-	dw HanekoEvosMoves
-	dw PoponekoEvosMoves
-	dw WatanekoEvosMoves
-	dw BaririnaEvosMoves
-	dw RippuEvosMoves
-	dw ErebebiEvosMoves
-	dw BubyiEvosMoves
-	dw KireihanaEvosMoves
-	dw TsubomittoEvosMoves
-	dw MirutankuEvosMoves
-	dw BomushikaEvosMoves
-	dw GifutoEvosMoves
-	dw KotoraEvosMoves
-	dw RaitoraEvosMoves
-	dw MadamuEvosMoves
-	dw NorowaraEvosMoves
-	dw KyonpanEvosMoves
-	dw YamikarasuEvosMoves
-	dw HappiEvosMoves
-	dw ShizasuEvosMoves
-	dw PurakkusuEvosMoves
-	dw DebiruEvosMoves
-	dw HerugaEvosMoves
-	dw UrufumanEvosMoves
-	dw WaurufuEvosMoves
-	dw Porigon2EvosMoves
-	dw NameruEvosMoves
-	dw HaganeruEvosMoves
-	dw KingudoraEvosMoves
-	dw RaiEvosMoves
-	dw EnEvosMoves
-	dw SuiEvosMoves
-	dw NyuraEvosMoves
-	dw HououEvosMoves
-	dw TogepiEvosMoves
-	dw BuluEvosMoves
-	dw TeiruEvosMoves
-	dw RiifiEvosMoves
+	dex_evo_pointer RhydonEvosMoves
+	dex_evo_pointer KangaskhanEvosMoves
+	dex_evo_pointer NidoranMEvosMoves
+	dex_evo_pointer ClefairyEvosMoves
+	dex_evo_pointer SpearowEvosMoves
+	dex_evo_pointer VoltorbEvosMoves
+	dex_evo_pointer NidokingEvosMoves
+	dex_evo_pointer SlowbroEvosMoves
+	dex_evo_pointer IvysaurEvosMoves
+	dex_evo_pointer ExeggutorEvosMoves
+	dex_evo_pointer LickitungEvosMoves
+	dex_evo_pointer ExeggcuteEvosMoves
+	dex_evo_pointer GrimerEvosMoves
+	dex_evo_pointer GengarEvosMoves
+	dex_evo_pointer NidoranFEvosMoves
+	dex_evo_pointer NidoqueenEvosMoves
+	dex_evo_pointer CuboneEvosMoves
+	dex_evo_pointer RhyhornEvosMoves
+	dex_evo_pointer LaprasEvosMoves
+	dex_evo_pointer ArcanineEvosMoves
+	dex_evo_pointer MewEvosMoves
+	dex_evo_pointer GyaradosEvosMoves
+	dex_evo_pointer ShellderEvosMoves
+	dex_evo_pointer TentacoolEvosMoves
+	dex_evo_pointer GastlyEvosMoves
+	dex_evo_pointer ScytherEvosMoves
+	dex_evo_pointer StaryuEvosMoves
+	dex_evo_pointer BlastoiseEvosMoves
+	dex_evo_pointer PinsirEvosMoves
+	dex_evo_pointer TangelaEvosMoves
+	dex_evo_pointer HappaEvosMoves
+	dex_evo_pointer HanamoguraEvosMoves
+	dex_evo_pointer GrowlitheEvosMoves
+	dex_evo_pointer OnixEvosMoves
+	dex_evo_pointer FearowEvosMoves
+	dex_evo_pointer PidgeyEvosMoves
+	dex_evo_pointer SlowpokeEvosMoves
+	dex_evo_pointer KadabraEvosMoves
+	dex_evo_pointer GravelerEvosMoves
+	dex_evo_pointer ChanseyEvosMoves
+	dex_evo_pointer MachokeEvosMoves
+	dex_evo_pointer MrMimeEvosMoves
+	dex_evo_pointer HitmonleeEvosMoves
+	dex_evo_pointer HitmonchanEvosMoves
+	dex_evo_pointer ArbokEvosMoves
+	dex_evo_pointer ParasectEvosMoves
+	dex_evo_pointer PsyduckEvosMoves
+	dex_evo_pointer DrowzeeEvosMoves
+	dex_evo_pointer GolemEvosMoves
+	dex_evo_pointer HanaryuEvosMoves
+	dex_evo_pointer MagmarEvosMoves
+	dex_evo_pointer HonogumaEvosMoves
+	dex_evo_pointer ElectabuzzEvosMoves
+	dex_evo_pointer MagnetonEvosMoves
+	dex_evo_pointer KoffingEvosMoves
+	dex_evo_pointer BorubeaEvosMoves
+	dex_evo_pointer MankeyEvosMoves
+	dex_evo_pointer SeelEvosMoves
+	dex_evo_pointer DiglettEvosMoves
+	dex_evo_pointer TaurosEvosMoves
+	dex_evo_pointer DainabeaEvosMoves
+	dex_evo_pointer KurusuEvosMoves
+	dex_evo_pointer AkuaEvosMoves
+	dex_evo_pointer FarfetchdEvosMoves
+	dex_evo_pointer VenonatEvosMoves
+	dex_evo_pointer DragoniteEvosMoves
+	dex_evo_pointer AkueriaEvosMoves
+	dex_evo_pointer HohoEvosMoves
+	dex_evo_pointer BoboEvosMoves
+	dex_evo_pointer DoduoEvosMoves
+	dex_evo_pointer PoliwagEvosMoves
+	dex_evo_pointer JynxEvosMoves
+	dex_evo_pointer MoltresEvosMoves
+	dex_evo_pointer ArticunoEvosMoves
+	dex_evo_pointer ZapdosEvosMoves
+	dex_evo_pointer DittoEvosMoves
+	dex_evo_pointer MeowthEvosMoves
+	dex_evo_pointer KrabbyEvosMoves
+	dex_evo_pointer PachimeEvosMoves
+	dex_evo_pointer MokokoEvosMoves
+	dex_evo_pointer DenryuEvosMoves
+	dex_evo_pointer VulpixEvosMoves
+	dex_evo_pointer NinetalesEvosMoves
+	dex_evo_pointer PikachuEvosMoves
+	dex_evo_pointer RaichuEvosMoves
+	dex_evo_pointer MikonEvosMoves
+	dex_evo_pointer MonjaEvosMoves
+	dex_evo_pointer DratiniEvosMoves
+	dex_evo_pointer DragonairEvosMoves
+	dex_evo_pointer KabutoEvosMoves
+	dex_evo_pointer KabutopsEvosMoves
+	dex_evo_pointer HorseaEvosMoves
+	dex_evo_pointer SeadraEvosMoves
+	dex_evo_pointer JaranraEvosMoves
+	dex_evo_pointer HaneiEvosMoves
+	dex_evo_pointer SandshrewEvosMoves
+	dex_evo_pointer SandslashEvosMoves
+	dex_evo_pointer OmanyteEvosMoves
+	dex_evo_pointer OmastarEvosMoves
+	dex_evo_pointer JigglypuffEvosMoves
+	dex_evo_pointer WigglytuffEvosMoves
+	dex_evo_pointer EeveeEvosMoves
+	dex_evo_pointer FlareonEvosMoves
+	dex_evo_pointer JolteonEvosMoves
+	dex_evo_pointer VaporeonEvosMoves
+	dex_evo_pointer MachopEvosMoves
+	dex_evo_pointer ZubatEvosMoves
+	dex_evo_pointer EkansEvosMoves
+	dex_evo_pointer ParasEvosMoves
+	dex_evo_pointer PoliwhirlEvosMoves
+	dex_evo_pointer PoliwrathEvosMoves
+	dex_evo_pointer WeedleEvosMoves
+	dex_evo_pointer KakunaEvosMoves
+	dex_evo_pointer BeedrillEvosMoves
+	dex_evo_pointer PukuEvosMoves
+	dex_evo_pointer DodrioEvosMoves
+	dex_evo_pointer PrimeapeEvosMoves
+	dex_evo_pointer DugtrioEvosMoves
+	dex_evo_pointer VenomothEvosMoves
+	dex_evo_pointer DewgongEvosMoves
+	dex_evo_pointer ShibirfuguEvosMoves
+	dex_evo_pointer PichuEvosMoves
+	dex_evo_pointer CaterpieEvosMoves
+	dex_evo_pointer MetapodEvosMoves
+	dex_evo_pointer ButterfreeEvosMoves
+	dex_evo_pointer MachampEvosMoves
+	dex_evo_pointer PyEvosMoves
+	dex_evo_pointer GolduckEvosMoves
+	dex_evo_pointer HypnoEvosMoves
+	dex_evo_pointer GolbatEvosMoves
+	dex_evo_pointer MewtwoEvosMoves
+	dex_evo_pointer SnorlaxEvosMoves
+	dex_evo_pointer MagikarpEvosMoves
+	dex_evo_pointer PupurinEvosMoves
+	dex_evo_pointer MizuoEvosMoves
+	dex_evo_pointer MukEvosMoves
+	dex_evo_pointer NeitiEvosMoves
+	dex_evo_pointer KinglerEvosMoves
+	dex_evo_pointer CloysterEvosMoves
+	dex_evo_pointer NatioEvosMoves
+	dex_evo_pointer ElectrodeEvosMoves
+	dex_evo_pointer ClefableEvosMoves
+	dex_evo_pointer WeezingEvosMoves
+	dex_evo_pointer PersianEvosMoves
+	dex_evo_pointer MarowakEvosMoves
+	dex_evo_pointer GyopinEvosMoves
+	dex_evo_pointer HaunterEvosMoves
+	dex_evo_pointer AbraEvosMoves
+	dex_evo_pointer AlakazamEvosMoves
+	dex_evo_pointer PidgeottoEvosMoves
+	dex_evo_pointer PidgeotEvosMoves
+	dex_evo_pointer StarmieEvosMoves
+	dex_evo_pointer BulbasaurEvosMoves
+	dex_evo_pointer VenusaurEvosMoves
+	dex_evo_pointer TentacruelEvosMoves
+	dex_evo_pointer MariruEvosMoves
+	dex_evo_pointer GoldeenEvosMoves
+	dex_evo_pointer SeakingEvosMoves
+	dex_evo_pointer Manbo1EvosMoves
+	dex_evo_pointer IkariEvosMoves
+	dex_evo_pointer GurotesuEvosMoves
+	dex_evo_pointer EkushinguEvosMoves
+	dex_evo_pointer PonytaEvosMoves
+	dex_evo_pointer RapidashEvosMoves
+	dex_evo_pointer RattataEvosMoves
+	dex_evo_pointer RaticateEvosMoves
+	dex_evo_pointer NidorinoEvosMoves
+	dex_evo_pointer NidorinaEvosMoves
+	dex_evo_pointer GeodudeEvosMoves
+	dex_evo_pointer PorygonEvosMoves
+	dex_evo_pointer AerodactylEvosMoves
+	dex_evo_pointer ParaEvosMoves
+	dex_evo_pointer MagnemiteEvosMoves
+	dex_evo_pointer KokumoEvosMoves
+	dex_evo_pointer TsuheddoEvosMoves
+	dex_evo_pointer CharmanderEvosMoves
+	dex_evo_pointer SquirtleEvosMoves
+	dex_evo_pointer CharmeleonEvosMoves
+	dex_evo_pointer WartortleEvosMoves
+	dex_evo_pointer CharizardEvosMoves
+	dex_evo_pointer YoroidoriEvosMoves
+	dex_evo_pointer FossilKabutopsEvosMoves
+	dex_evo_pointer FossilAerodactylEvosMoves
+	dex_evo_pointer MonGhostEvosMoves
+	dex_evo_pointer OddishEvosMoves
+	dex_evo_pointer GloomEvosMoves
+	dex_evo_pointer VileplumeEvosMoves
+	dex_evo_pointer BellsproutEvosMoves
+	dex_evo_pointer WeepinbellEvosMoves
+	dex_evo_pointer VictreebelEvosMoves
+	dex_evo_pointer AnimonEvosMoves
+	dex_evo_pointer HinazuEvosMoves
+	dex_evo_pointer SaniEvosMoves
+	dex_evo_pointer PaonEvosMoves
+	dex_evo_pointer DonfanEvosMoves
+	dex_evo_pointer TsuinzuEvosMoves
+	dex_evo_pointer KirinrikiEvosMoves
+	dex_evo_pointer PeintaEvosMoves
+	dex_evo_pointer KonyaEvosMoves
+	dex_evo_pointer RinrinEvosMoves
+	dex_evo_pointer BerurunEvosMoves
+	dex_evo_pointer NyorotonoEvosMoves
+	dex_evo_pointer YadokinguEvosMoves
+	dex_evo_pointer AnnonEvosMoves
+	dex_evo_pointer RedibaEvosMoves
+	dex_evo_pointer MitsuboshiEvosMoves
+	dex_evo_pointer PuchikonEvosMoves
+	dex_evo_pointer EfiEvosMoves
+	dex_evo_pointer BurakkiEvosMoves
+	dex_evo_pointer TabanEvosMoves
+	dex_evo_pointer BetobebiEvosMoves
+	dex_evo_pointer TeppouoEvosMoves
+	dex_evo_pointer OkutanEvosMoves
+	dex_evo_pointer GonguEvosMoves
+	dex_evo_pointer KapoeraEvosMoves
+	dex_evo_pointer PudiEvosMoves
+	dex_evo_pointer HanekoEvosMoves
+	dex_evo_pointer PoponekoEvosMoves
+	dex_evo_pointer WatanekoEvosMoves
+	dex_evo_pointer BaririnaEvosMoves
+	dex_evo_pointer RippuEvosMoves
+	dex_evo_pointer ErebebiEvosMoves
+	dex_evo_pointer BubyiEvosMoves
+	dex_evo_pointer KireihanaEvosMoves
+	dex_evo_pointer TsubomittoEvosMoves
+	dex_evo_pointer MirutankuEvosMoves
+	dex_evo_pointer BomushikaEvosMoves
+	dex_evo_pointer GifutoEvosMoves
+	dex_evo_pointer KotoraEvosMoves
+	dex_evo_pointer RaitoraEvosMoves
+	dex_evo_pointer MadamuEvosMoves
+	dex_evo_pointer NorowaraEvosMoves
+	dex_evo_pointer KyonpanEvosMoves
+	dex_evo_pointer YamikarasuEvosMoves
+	dex_evo_pointer HappiEvosMoves
+	dex_evo_pointer ShizasuEvosMoves
+	dex_evo_pointer PurakkusuEvosMoves
+	dex_evo_pointer DebiruEvosMoves
+	dex_evo_pointer HerugaEvosMoves
+	dex_evo_pointer UrufumanEvosMoves
+	dex_evo_pointer WaurufuEvosMoves
+	dex_evo_pointer Porigon2EvosMoves
+	dex_evo_pointer NameruEvosMoves
+	dex_evo_pointer HaganeruEvosMoves
+	dex_evo_pointer KingudoraEvosMoves
+	dex_evo_pointer RaiEvosMoves
+	dex_evo_pointer EnEvosMoves
+	dex_evo_pointer SuiEvosMoves
+	dex_evo_pointer NyuraEvosMoves
+	dex_evo_pointer HououEvosMoves
+	dex_evo_pointer TogepiEvosMoves
+	dex_evo_pointer BuluEvosMoves
+	dex_evo_pointer TeiruEvosMoves
+	dex_evo_pointer RiifiEvosMoves
 	assert_table_length NUM_POKEMON_INDEXES
 
 RhydonEvosMoves:
@@ -291,7 +322,7 @@ KangaskhanEvosMoves:
 
 NidoranMEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, NIDORINO
+	dex_evo_record NidoranMEvosMoves, EVOLVE_LEVEL, 16, NIDORINO
 	db 0
 ; Learnset
 	db 8, HORN_ATTACK
@@ -304,7 +335,7 @@ NidoranMEvosMoves:
 
 ClefairyEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, MOON_STONE, 1, CLEFABLE
+	dex_evo_record ClefairyEvosMoves, EVOLVE_ITEM, MOON_STONE, 1, CLEFABLE
 	db 0
 ; Learnset
 	db 13, SING
@@ -317,7 +348,7 @@ ClefairyEvosMoves:
 
 SpearowEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 20, FEAROW
+	dex_evo_record SpearowEvosMoves, EVOLVE_LEVEL, 20, FEAROW
 	db 0
 ; Learnset
 	db 9, LEER
@@ -329,7 +360,7 @@ SpearowEvosMoves:
 
 VoltorbEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 30, ELECTRODE
+	dex_evo_record VoltorbEvosMoves, EVOLVE_LEVEL, 30, ELECTRODE
 	db 0
 ; Learnset
 	db 17, SONICBOOM
@@ -363,7 +394,7 @@ SlowbroEvosMoves:
 
 IvysaurEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 32, VENUSAUR
+	dex_evo_record IvysaurEvosMoves, EVOLVE_LEVEL, 32, VENUSAUR
 	db 0
 ; Learnset
 	db 7, LEECH_SEED
@@ -395,7 +426,7 @@ LickitungEvosMoves:
 
 ExeggcuteEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, LEAF_STONE, 1, EXEGGUTOR
+	dex_evo_record ExeggcuteEvosMoves, EVOLVE_ITEM, LEAF_STONE, 1, EXEGGUTOR
 	db 0
 ; Learnset
 	db 25, REFLECT
@@ -408,7 +439,7 @@ ExeggcuteEvosMoves:
 
 GrimerEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 38, MUK
+	dex_evo_record GrimerEvosMoves, EVOLVE_LEVEL, 38, MUK
 	db 0
 ; Learnset
 	db 30, POISON_GAS
@@ -429,7 +460,7 @@ GengarEvosMoves:
 
 NidoranFEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, NIDORINA
+	dex_evo_record NidoranFEvosMoves, EVOLVE_LEVEL, 16, NIDORINA
 	db 0
 ; Learnset
 	db 8, SCRATCH
@@ -451,7 +482,7 @@ NidoqueenEvosMoves:
 
 CuboneEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 28, MAROWAK
+	dex_evo_record CuboneEvosMoves, EVOLVE_LEVEL, 28, MAROWAK
 	db 0
 ; Learnset
 	db 25, LEER
@@ -463,7 +494,7 @@ CuboneEvosMoves:
 
 RhyhornEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 42, RHYDON
+	dex_evo_record RhyhornEvosMoves, EVOLVE_LEVEL, 42, RHYDON
 	db 0
 ; Learnset
 	db 30, STOMP
@@ -515,7 +546,7 @@ GyaradosEvosMoves:
 
 ShellderEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, WATER_STONE, 1, CLOYSTER
+	dex_evo_record ShellderEvosMoves, EVOLVE_ITEM, WATER_STONE, 1, CLOYSTER
 	db 0
 ; Learnset
 	db 18, SUPERSONIC
@@ -527,7 +558,7 @@ ShellderEvosMoves:
 
 TentacoolEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 30, TENTACRUEL
+	dex_evo_record TentacoolEvosMoves, EVOLVE_LEVEL, 30, TENTACRUEL
 	db 0
 ; Learnset
 	db 7, SUPERSONIC
@@ -542,7 +573,7 @@ TentacoolEvosMoves:
 
 GastlyEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 25, HAUNTER
+	dex_evo_record GastlyEvosMoves, EVOLVE_LEVEL, 25, HAUNTER
 	db 0
 ; Learnset
 	db 27, HYPNOSIS
@@ -563,7 +594,7 @@ ScytherEvosMoves:
 
 StaryuEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, WATER_STONE, 1, STARMIE
+	dex_evo_record StaryuEvosMoves, EVOLVE_ITEM, WATER_STONE, 1, STARMIE
 	db 0
 ; Learnset
 	db 17, WATER_GUN
@@ -601,7 +632,7 @@ PinsirEvosMoves:
 
 TangelaEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 44, DEX_JARANRA
+	dex_evo_record TangelaEvosMoves, EVOLVE_LEVEL, 44, DEX_JARANRA
 	db 0
 ; Learnset
 	db 29, ABSORB
@@ -614,7 +645,7 @@ TangelaEvosMoves:
 
 HappaEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, DEX_HANAMOGURA
+	dex_evo_record HappaEvosMoves, EVOLVE_LEVEL, 16, DEX_HANAMOGURA
 	db 0 ; no more evolutions
 ; Learnset
 	db  1, TACKLE
@@ -630,7 +661,7 @@ HappaEvosMoves:
 
 HanamoguraEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 31, DEX_HANARYU
+	dex_evo_record HanamoguraEvosMoves, EVOLVE_LEVEL, 31, DEX_HANARYU
 	db 0 ; no more evolutions
 ; Learnset
 	db  1, TACKLE
@@ -646,7 +677,7 @@ HanamoguraEvosMoves:
 
 GrowlitheEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, FIRE_STONE, 1, ARCANINE
+	dex_evo_record GrowlitheEvosMoves, EVOLVE_ITEM, FIRE_STONE, 1, ARCANINE
 	db 0
 ; Learnset
 	db 18, EMBER
@@ -680,7 +711,7 @@ FearowEvosMoves:
 
 PidgeyEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 18, PIDGEOTTO
+	dex_evo_record PidgeyEvosMoves, EVOLVE_LEVEL, 18, PIDGEOTTO
 	db 0
 ; Learnset
 	db 5, SAND_ATTACK
@@ -693,7 +724,7 @@ PidgeyEvosMoves:
 
 SlowpokeEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 37, SLOWBRO
+	dex_evo_record SlowpokeEvosMoves, EVOLVE_LEVEL, 37, SLOWBRO
 	db 0
 ; Learnset
 	db 18, DISABLE
@@ -706,7 +737,7 @@ SlowpokeEvosMoves:
 
 KadabraEvosMoves:
 ; Evolutions
-	db EVOLVE_TRADE, 1, ALAKAZAM
+	dex_evo_record KadabraEvosMoves, EVOLVE_TRADE, 1, ALAKAZAM
 	db 0
 ; Learnset
 	db 16, CONFUSION
@@ -719,7 +750,7 @@ KadabraEvosMoves:
 
 GravelerEvosMoves:
 ; Evolutions
-	db EVOLVE_TRADE, 1, GOLEM
+	dex_evo_record GravelerEvosMoves, EVOLVE_TRADE, 1, GOLEM
 	db 0
 ; Learnset
 	db 11, DEFENSE_CURL
@@ -744,7 +775,7 @@ ChanseyEvosMoves:
 
 MachokeEvosMoves:
 ; Evolutions
-	db EVOLVE_TRADE, 1, MACHAMP
+	dex_evo_record MachokeEvosMoves, EVOLVE_TRADE, 1, MACHAMP
 	db 0
 ; Learnset
 	db 20, LOW_KICK
@@ -811,7 +842,7 @@ ParasectEvosMoves:
 
 PsyduckEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 33, GOLDUCK
+	dex_evo_record PsyduckEvosMoves, EVOLVE_LEVEL, 33, GOLDUCK
 	db 0
 ; Learnset
 	db 28, TAIL_WHIP
@@ -823,7 +854,7 @@ PsyduckEvosMoves:
 
 DrowzeeEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 26, HYPNO
+	dex_evo_record DrowzeeEvosMoves, EVOLVE_LEVEL, 26, HYPNO
 	db 0
 ; Learnset
 	db 12, DISABLE
@@ -874,7 +905,7 @@ MagmarEvosMoves:
 	db 0
 
 HonogumaEvosMoves:
-	db EVOLVE_LEVEL, 16, DEX_BORUBEA
+	dex_evo_record HonogumaEvosMoves, EVOLVE_LEVEL, 16, DEX_BORUBEA
 	db 0 ; no more evolutions
 	db  1, SCRATCH
 	db  5, LEER
@@ -911,7 +942,7 @@ MagnetonEvosMoves:
 
 KoffingEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 35, WEEZING
+	dex_evo_record KoffingEvosMoves, EVOLVE_LEVEL, 35, WEEZING
 	db 0
 ; Learnset
 	db 32, SLUDGE
@@ -936,7 +967,7 @@ BorubeaEvosMoves:
 
 MankeyEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 28, PRIMEAPE
+	dex_evo_record MankeyEvosMoves, EVOLVE_LEVEL, 28, PRIMEAPE
 	db 0
 ; Learnset
 	db 15, KARATE_CHOP
@@ -948,7 +979,7 @@ MankeyEvosMoves:
 
 SeelEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 34, DEWGONG
+	dex_evo_record SeelEvosMoves, EVOLVE_LEVEL, 34, DEWGONG
 	db 0
 ; Learnset
 	db 30, GROWL
@@ -960,7 +991,7 @@ SeelEvosMoves:
 
 DiglettEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 26, DUGTRIO
+	dex_evo_record DiglettEvosMoves, EVOLVE_LEVEL, 26, DUGTRIO
 	db 0
 ; Learnset
 	db 15, GROWL
@@ -994,7 +1025,7 @@ DainabeaEvosMoves:
 	db 0 ; no more level-up moves
 
 KurusuEvosMoves:
-	db EVOLVE_LEVEL, 16, DEX_AKUA
+	dex_evo_record KurusuEvosMoves, EVOLVE_LEVEL, 16, DEX_AKUA
 	db 0 ; no more evolutions
 	db  1, TACKLE
 	db  4, GROWL
@@ -1032,7 +1063,7 @@ FarfetchdEvosMoves:
 
 VenonatEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 31, VENOMOTH
+	dex_evo_record VenonatEvosMoves, EVOLVE_LEVEL, 31, VENOMOTH
 	db 0
 ; Learnset
 	db 24, POISONPOWDER
@@ -1067,7 +1098,7 @@ AkueriaEvosMoves:
 	db 0 ; no more level-up moves
 
 HohoEvosMoves:
-	db EVOLVE_LEVEL, 20, DEX_BOBO
+	dex_evo_record HohoEvosMoves, EVOLVE_LEVEL, 20, DEX_BOBO
 	db 0 ; no more evolutions
 	db  1, PECK
 	db  1, GROWL
@@ -1089,7 +1120,7 @@ BoboEvosMoves:
 
 DoduoEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 31, DODRIO
+	dex_evo_record DoduoEvosMoves, EVOLVE_LEVEL, 31, DODRIO
 	db 0
 ; Learnset
 	db 20, GROWL
@@ -1102,7 +1133,7 @@ DoduoEvosMoves:
 
 PoliwagEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 25, POLIWHIRL
+	dex_evo_record PoliwagEvosMoves, EVOLVE_LEVEL, 25, POLIWHIRL
 	db 0
 ; Learnset
 	db 16, HYPNOSIS
@@ -1160,7 +1191,7 @@ DittoEvosMoves:
 
 MeowthEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 28, PERSIAN
+	dex_evo_record MeowthEvosMoves, EVOLVE_LEVEL, 28, PERSIAN
 	db 0
 ; Learnset
 	db 12, BITE
@@ -1172,7 +1203,7 @@ MeowthEvosMoves:
 
 KrabbyEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 28, KINGLER
+	dex_evo_record KrabbyEvosMoves, EVOLVE_LEVEL, 28, KINGLER
 	db 0
 ; Learnset
 	db 20, VICEGRIP
@@ -1183,7 +1214,7 @@ KrabbyEvosMoves:
 	db 0
 
 PachimeEvosMoves:
-	db EVOLVE_LEVEL, 16, DEX_MOKOKO
+	dex_evo_record PachimeEvosMoves, EVOLVE_LEVEL, 16, DEX_MOKOKO
 	db 0 ; no more evolutions
 	db  1, TACKLE
 	db  1, GROWL
@@ -1194,7 +1225,7 @@ PachimeEvosMoves:
 	db 0 ; no more level-up moves
 
 MokokoEvosMoves:
-	db EVOLVE_LEVEL, 30, DEX_DENRYU
+	dex_evo_record MokokoEvosMoves, EVOLVE_LEVEL, 30, DEX_DENRYU
 	db 0 ; no more evolutions
 	db  1, TACKLE
 	db  1, GROWL
@@ -1217,7 +1248,7 @@ DenryuEvosMoves:
 
 VulpixEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, FIRE_STONE, 1, NINETALES
+	dex_evo_record VulpixEvosMoves, EVOLVE_ITEM, FIRE_STONE, 1, NINETALES
 	db 0
 ; Learnset
 	db 16, QUICK_ATTACK
@@ -1235,7 +1266,7 @@ NinetalesEvosMoves:
 
 PikachuEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, THUNDER_STONE, 1, RAICHU
+	dex_evo_record PikachuEvosMoves, EVOLVE_ITEM, THUNDER_STONE, 1, RAICHU
 	db 0
 ; Learnset
 	db 9, THUNDER_WAVE
@@ -1252,7 +1283,7 @@ RaichuEvosMoves:
 	db 0
 
 MikonEvosMoves:
-	db EVOLVE_LEVEL, 13, DEX_VULPIX
+	dex_evo_record MikonEvosMoves, EVOLVE_LEVEL, 13, DEX_VULPIX
 	db 0 ; no more evolutions
 	db  1, SCRATCH
 	db  1, LEER
@@ -1261,7 +1292,7 @@ MikonEvosMoves:
 	db 0 ; no more level-up moves
 
 MonjaEvosMoves:
-	db EVOLVE_LEVEL, 22, DEX_TANGELA
+	dex_evo_record MonjaEvosMoves, EVOLVE_LEVEL, 22, DEX_TANGELA
 	db 0 ; no more evolutions
 	db  1, CONSTRICT
 	db  1, BIND
@@ -1272,7 +1303,7 @@ MonjaEvosMoves:
 
 DratiniEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 30, DRAGONAIR
+	dex_evo_record DratiniEvosMoves, EVOLVE_LEVEL, 30, DRAGONAIR
 	db 0
 ; Learnset
 	db 10, THUNDER_WAVE
@@ -1284,7 +1315,7 @@ DratiniEvosMoves:
 
 DragonairEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 55, DRAGONITE
+	dex_evo_record DragonairEvosMoves, EVOLVE_LEVEL, 55, DRAGONITE
 	db 0
 ; Learnset
 	db 10, THUNDER_WAVE
@@ -1296,7 +1327,7 @@ DragonairEvosMoves:
 
 KabutoEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 40, KABUTOPS
+	dex_evo_record KabutoEvosMoves, EVOLVE_LEVEL, 40, KABUTOPS
 	db 0
 ; Learnset
 	db 34, ABSORB
@@ -1317,7 +1348,7 @@ KabutopsEvosMoves:
 
 HorseaEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 32, SEADRA
+	dex_evo_record HorseaEvosMoves, EVOLVE_LEVEL, 32, SEADRA
 	db 0
 ; Learnset
 	db 19, SMOKESCREEN
@@ -1363,7 +1394,7 @@ HaneiEvosMoves:
 
 SandshrewEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 22, SANDSLASH
+	dex_evo_record SandshrewEvosMoves, EVOLVE_LEVEL, 22, SANDSLASH
 	db 0
 ; Learnset
 	db 10, SAND_ATTACK
@@ -1386,7 +1417,7 @@ SandslashEvosMoves:
 
 OmanyteEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 40, OMASTAR
+	dex_evo_record OmanyteEvosMoves, EVOLVE_LEVEL, 40, OMASTAR
 	db 0
 ; Learnset
 	db 34, HORN_ATTACK
@@ -1407,7 +1438,7 @@ OmastarEvosMoves:
 
 JigglypuffEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, MOON_STONE, 1, WIGGLYTUFF
+	dex_evo_record JigglypuffEvosMoves, EVOLVE_ITEM, MOON_STONE, 1, WIGGLYTUFF
 	db 0
 ; Learnset
 	db 9, POUND
@@ -1427,9 +1458,9 @@ WigglytuffEvosMoves:
 
 EeveeEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, FIRE_STONE, 1, FLAREON
-	db EVOLVE_ITEM, THUNDER_STONE, 1, JOLTEON
-	db EVOLVE_ITEM, WATER_STONE, 1, VAPOREON
+	dex_evo_record EeveeEvosMoves, EVOLVE_ITEM, FIRE_STONE, 1, FLAREON
+	dex_evo_record EeveeEvosMoves, EVOLVE_ITEM, THUNDER_STONE, 1, JOLTEON
+	dex_evo_record EeveeEvosMoves, EVOLVE_ITEM, WATER_STONE, 1, VAPOREON
 	db 0
 ; Learnset
 	db 27, QUICK_ATTACK
@@ -1482,7 +1513,7 @@ VaporeonEvosMoves:
 
 MachopEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 28, MACHOKE
+	dex_evo_record MachopEvosMoves, EVOLVE_LEVEL, 28, MACHOKE
 	db 0
 ; Learnset
 	db 20, LOW_KICK
@@ -1494,7 +1525,7 @@ MachopEvosMoves:
 
 ZubatEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 22, GOLBAT
+	dex_evo_record ZubatEvosMoves, EVOLVE_LEVEL, 22, GOLBAT
 	db 0
 ; Learnset
 	db 10, SUPERSONIC
@@ -1506,7 +1537,7 @@ ZubatEvosMoves:
 
 EkansEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 22, ARBOK
+	dex_evo_record EkansEvosMoves, EVOLVE_LEVEL, 22, ARBOK
 	db 0
 ; Learnset
 	db 10, POISON_STING
@@ -1518,7 +1549,7 @@ EkansEvosMoves:
 
 ParasEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 24, PARASECT
+	dex_evo_record ParasEvosMoves, EVOLVE_LEVEL, 24, PARASECT
 	db 0
 ; Learnset
 	db 13, STUN_SPORE
@@ -1530,7 +1561,7 @@ ParasEvosMoves:
 
 PoliwhirlEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, WATER_STONE, 1, POLIWRATH
+	dex_evo_record PoliwhirlEvosMoves, EVOLVE_ITEM, WATER_STONE, 1, POLIWRATH
 	db 0
 ; Learnset
 	db 16, HYPNOSIS
@@ -1551,14 +1582,14 @@ PoliwrathEvosMoves:
 
 WeedleEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 7, KAKUNA
+	dex_evo_record WeedleEvosMoves, EVOLVE_LEVEL, 7, KAKUNA
 	db 0
 ; Learnset
 	db 0
 
 KakunaEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 10, BEEDRILL
+	dex_evo_record KakunaEvosMoves, EVOLVE_LEVEL, 10, BEEDRILL
 	db 0
 ; Learnset
 	db 0
@@ -1577,7 +1608,7 @@ BeedrillEvosMoves:
 
 PukuEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 28, SHIBIRFUGU
+	dex_evo_record PukuEvosMoves, EVOLVE_LEVEL, 28, SHIBIRFUGU
 	db 0
 ; Learnset
 	db 1, TACKLE
@@ -1665,7 +1696,7 @@ ShibirfuguEvosMoves:
 
 PichuEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 12, PIKACHU
+	dex_evo_record PichuEvosMoves, EVOLVE_LEVEL, 12, PIKACHU
 	db 0
 ; Learnset
 	db 1, THUNDERSHOCK
@@ -1676,14 +1707,14 @@ PichuEvosMoves:
 
 CaterpieEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 7, METAPOD
+	dex_evo_record CaterpieEvosMoves, EVOLVE_LEVEL, 7, METAPOD
 	db 0
 ; Learnset
 	db 0
 
 MetapodEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 10, BUTTERFREE
+	dex_evo_record MetapodEvosMoves, EVOLVE_LEVEL, 10, BUTTERFREE
 	db 0
 ; Learnset
 	db 0
@@ -1714,7 +1745,7 @@ MachampEvosMoves:
 
 PyEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 12, CLEFAIRY
+	dex_evo_record PyEvosMoves, EVOLVE_LEVEL, 12, CLEFAIRY
 	db 0
 ; Learnset
 	db 1, POUND
@@ -1746,7 +1777,7 @@ HypnoEvosMoves:
 
 GolbatEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 44, EKUSHINGU
+	dex_evo_record GolbatEvosMoves, EVOLVE_LEVEL, 44, EKUSHINGU
 	db 0
 ; Learnset
 	db 10, SUPERSONIC
@@ -1779,7 +1810,7 @@ SnorlaxEvosMoves:
 
 MagikarpEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 20, GYARADOS
+	dex_evo_record MagikarpEvosMoves, EVOLVE_LEVEL, 20, GYARADOS
 	db 0
 ; Learnset
 	db 15, TACKLE
@@ -1787,7 +1818,7 @@ MagikarpEvosMoves:
 
 PupurinEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 12, JIGGLYPUFF
+	dex_evo_record PupurinEvosMoves, EVOLVE_LEVEL, 12, JIGGLYPUFF
 	db 0
 ; Learnset
 	db 1, SING
@@ -1823,7 +1854,7 @@ MukEvosMoves:
 
 NeitiEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 25, NATIO
+	dex_evo_record NeitiEvosMoves, EVOLVE_LEVEL, 25, NATIO
 	db 0
 ; Learnset
 	db 1, PECK
@@ -1917,7 +1948,7 @@ MarowakEvosMoves:
 
 GyopinEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 33, GOLDEEN
+	dex_evo_record GyopinEvosMoves, EVOLVE_LEVEL, 33, GOLDEEN
 	db 0
 ; Learnset
 	db 7, SUPERSONIC
@@ -1931,7 +1962,7 @@ GyopinEvosMoves:
 
 HaunterEvosMoves:
 ; Evolutions
-	db EVOLVE_TRADE, 1, GENGAR
+	dex_evo_record HaunterEvosMoves, EVOLVE_TRADE, 1, GENGAR
 	db 0
 ; Learnset
 	db 29, HYPNOSIS
@@ -1940,7 +1971,7 @@ HaunterEvosMoves:
 
 AbraEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, KADABRA
+	dex_evo_record AbraEvosMoves, EVOLVE_LEVEL, 16, KADABRA
 	db 0
 ; Learnset
 	db 0
@@ -1959,7 +1990,7 @@ AlakazamEvosMoves:
 
 PidgeottoEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 36, PIDGEOT
+	dex_evo_record PidgeottoEvosMoves, EVOLVE_LEVEL, 36, PIDGEOT
 	db 0
 ; Learnset
 	db  5, SAND_ATTACK
@@ -1990,7 +2021,7 @@ StarmieEvosMoves:
 
 BulbasaurEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, IVYSAUR
+	dex_evo_record BulbasaurEvosMoves, EVOLVE_LEVEL, 16, IVYSAUR
 	db 0
 ; Learnset
 	db  7, LEECH_SEED
@@ -2043,7 +2074,7 @@ MariruEvosMoves:
 
 GoldeenEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 33, SEAKING
+	dex_evo_record GoldeenEvosMoves, EVOLVE_LEVEL, 33, SEAKING
 	db 0
 ; Learnset
 	db 19, SUPERSONIC
@@ -2068,7 +2099,7 @@ SeakingEvosMoves:
 
 Manbo1EvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 29, IKARI ; Evolves into Ikari at Level 29
+	dex_evo_record Manbo1EvosMoves, EVOLVE_LEVEL, 29, IKARI ; Evolves into Ikari at Level 29
 	db 0
 ; Learnset
 	db  8, SUPERSONIC
@@ -2081,7 +2112,7 @@ Manbo1EvosMoves:
 
 IkariEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 38, GUROTESU
+	dex_evo_record IkariEvosMoves, EVOLVE_LEVEL, 38, GUROTESU
 	db 0
 ; Learnset
 	db  8, SUPERSONIC
@@ -2120,7 +2151,7 @@ EkushinguEvosMoves:
 
 PonytaEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 40, RAPIDASH
+	dex_evo_record PonytaEvosMoves, EVOLVE_LEVEL, 40, RAPIDASH
 	db 0
 ; Learnset
 	db 30, TAIL_WHIP
@@ -2145,7 +2176,7 @@ RapidashEvosMoves:
 
 RattataEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 20, RATICATE
+	dex_evo_record RattataEvosMoves, EVOLVE_LEVEL, 20, RATICATE
 	db 0
 ; Learnset
 	db 7, QUICK_ATTACK
@@ -2166,7 +2197,7 @@ RaticateEvosMoves:
 
 NidorinoEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, MOON_STONE, 1, NIDOKING
+	dex_evo_record NidorinoEvosMoves, EVOLVE_ITEM, MOON_STONE, 1, NIDOKING
 	db 0
 ; Learnset
 	db 8, HORN_ATTACK
@@ -2179,7 +2210,7 @@ NidorinoEvosMoves:
 
 NidorinaEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, MOON_STONE, 1, NIDOQUEEN
+	dex_evo_record NidorinaEvosMoves, EVOLVE_ITEM, MOON_STONE, 1, NIDOQUEEN
 	db 0
 ; Learnset
 	db 8, SCRATCH
@@ -2192,7 +2223,7 @@ NidorinaEvosMoves:
 
 GeodudeEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 25, GRAVELER
+	dex_evo_record GeodudeEvosMoves, EVOLVE_LEVEL, 25, GRAVELER
 	db 0
 ; Learnset
 	db 11, DEFENSE_CURL
@@ -2225,7 +2256,7 @@ AerodactylEvosMoves:
 
 ParaEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 12, PARAS
+	dex_evo_record ParaEvosMoves, EVOLVE_LEVEL, 12, PARAS
 	db 0
 ; Learnset
 	db 6, STUN_SPORE
@@ -2237,7 +2268,7 @@ ParaEvosMoves:
 
 MagnemiteEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 30, MAGNETON
+	dex_evo_record MagnemiteEvosMoves, EVOLVE_LEVEL, 30, MAGNETON
 	db 0
 ; Learnset
 	db 21, SONICBOOM
@@ -2250,7 +2281,7 @@ MagnemiteEvosMoves:
 
 KokumoEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 14, TSUHEDDO
+	dex_evo_record KokumoEvosMoves, EVOLVE_LEVEL, 14, TSUHEDDO
 	db 0
 ; Learnset
 	db 10, CONSTRICT
@@ -2273,7 +2304,7 @@ TsuheddoEvosMoves:
 
 CharmanderEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, CHARMELEON
+	dex_evo_record CharmanderEvosMoves, EVOLVE_LEVEL, 16, CHARMELEON
 	db 0
 ; Learnset
 	db 9, EMBER
@@ -2286,7 +2317,7 @@ CharmanderEvosMoves:
 
 SquirtleEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, WARTORTLE
+	dex_evo_record SquirtleEvosMoves, EVOLVE_LEVEL, 16, WARTORTLE
 	db 0
 ; Learnset
 	db 8, BUBBLE
@@ -2299,7 +2330,7 @@ SquirtleEvosMoves:
 
 CharmeleonEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 36, CHARIZARD
+	dex_evo_record CharmeleonEvosMoves, EVOLVE_LEVEL, 36, CHARIZARD
 	db 0
 ; Learnset
 	db 9, EMBER
@@ -2312,7 +2343,7 @@ CharmeleonEvosMoves:
 
 WartortleEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 36, BLASTOISE
+	dex_evo_record WartortleEvosMoves, EVOLVE_LEVEL, 36, BLASTOISE
 	db 0
 ; Learnset
 	db 8, BUBBLE
@@ -2367,7 +2398,7 @@ MonGhostEvosMoves:
 
 OddishEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 21, GLOOM
+	dex_evo_record OddishEvosMoves, EVOLVE_LEVEL, 21, GLOOM
 	db 0
 ; Learnset
 	db 15, POISONPOWDER
@@ -2380,7 +2411,7 @@ OddishEvosMoves:
 
 GloomEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, LEAF_STONE, 1, VILEPLUME
+	dex_evo_record GloomEvosMoves, EVOLVE_ITEM, LEAF_STONE, 1, VILEPLUME
 	db 0
 ; Learnset
 	db 15, POISONPOWDER
@@ -2402,7 +2433,7 @@ VileplumeEvosMoves:
 
 BellsproutEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 21, WEEPINBELL
+	dex_evo_record BellsproutEvosMoves, EVOLVE_LEVEL, 21, WEEPINBELL
 	db 0
 ; Learnset
 	db 13, WRAP
@@ -2416,7 +2447,7 @@ BellsproutEvosMoves:
 
 WeepinbellEvosMoves:
 ; Evolutions
-	db EVOLVE_ITEM, LEAF_STONE, 1, VICTREEBEL
+	dex_evo_record WeepinbellEvosMoves, EVOLVE_ITEM, LEAF_STONE, 1, VICTREEBEL
 	db 0
 ; Learnset
 	db 13, WRAP
@@ -2449,7 +2480,7 @@ AnimonEvosMoves:
 
 HinazuEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, DODUO
+	dex_evo_record HinazuEvosMoves, EVOLVE_LEVEL, 16, DODUO
 	db 0
 ; Learnset
 	db 10, QUICK_ATTACK
@@ -2469,7 +2500,7 @@ SaniEvosMoves:
 
 PaonEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 33, DONFAN
+	dex_evo_record PaonEvosMoves, EVOLVE_LEVEL, 33, DONFAN
 	db 0
 ; Learnset
 	db 1, TACKLE
@@ -2494,7 +2525,7 @@ DonfanEvosMoves:
 
 TsuinzuEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 29, KIRINRIKI
+	dex_evo_record TsuinzuEvosMoves, EVOLVE_LEVEL, 29, KIRINRIKI
 	db 0
 ; Learnset
 	db 1, LICK
@@ -2535,7 +2566,7 @@ PeintaEvosMoves:
 
 KonyaEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 14, MEOWTH
+	dex_evo_record KonyaEvosMoves, EVOLVE_LEVEL, 14, MEOWTH
 	db 0
 ; Learnset
 	db 1, SCRATCH
@@ -2548,7 +2579,7 @@ KonyaEvosMoves:
 
 RinrinEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 28, BERURUN
+	dex_evo_record RinrinEvosMoves, EVOLVE_LEVEL, 28, BERURUN
 	db 0
 ; Learnset
 	db 1, SCRATCH
@@ -2610,7 +2641,7 @@ AnnonEvosMoves:
 
 RedibaEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 18, MITSUBOSHI
+	dex_evo_record RedibaEvosMoves, EVOLVE_LEVEL, 18, MITSUBOSHI
 	db 0
 ; Learnset
 	db  1, SCRATCH
@@ -2639,7 +2670,7 @@ MitsuboshiEvosMoves:
 
 PuchikonEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 16, PONYTA
+	dex_evo_record PuchikonEvosMoves, EVOLVE_LEVEL, 16, PONYTA
 	db 0
 ; Learnset
 	db 1, TACKLE
@@ -2693,7 +2724,7 @@ TabanEvosMoves:
 
 BetobebiEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 19, GRIMER
+	dex_evo_record BetobebiEvosMoves, EVOLVE_LEVEL, 19, GRIMER
 	db 0
 ; Learnset
 	db 1, POUND
@@ -2707,7 +2738,7 @@ BetobebiEvosMoves:
 
 TeppouoEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 25, OKUTAN
+	dex_evo_record TeppouoEvosMoves, EVOLVE_LEVEL, 25, OKUTAN
 	db 0
 ; Learnset
 	db 1, WATER_GUN
@@ -2735,9 +2766,9 @@ OkutanEvosMoves:
 
 GonguEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 25, HITMONCHAN
-	db EVOLVE_LEVEL, 25, HITMONLEE
-	db EVOLVE_LEVEL, 25, KAPOERA
+	dex_evo_record GonguEvosMoves, EVOLVE_LEVEL, 25, HITMONCHAN
+	dex_evo_record GonguEvosMoves, EVOLVE_LEVEL, 25, HITMONLEE
+	dex_evo_record GonguEvosMoves, EVOLVE_LEVEL, 25, KAPOERA
 	db 0
 ; Learnset
 	db 1, TACKLE
@@ -2755,7 +2786,7 @@ KapoeraEvosMoves:
 
 PudiEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 13, GROWLITHE
+	dex_evo_record PudiEvosMoves, EVOLVE_LEVEL, 13, GROWLITHE
 	db 0
 ; Learnset
 	db 1, BITE
@@ -2768,7 +2799,7 @@ PudiEvosMoves:
 
 HanekoEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 18, POPONEKO
+	dex_evo_record HanekoEvosMoves, EVOLVE_LEVEL, 18, POPONEKO
 	db 0
 ; Learnset
 	db 1, TACKLE
@@ -2783,7 +2814,7 @@ HanekoEvosMoves:
 
 PoponekoEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 27, WATANEKO
+	dex_evo_record PoponekoEvosMoves, EVOLVE_LEVEL, 27, WATANEKO
 	db 0
 ; Learnset
 	db 1, TACKLE
@@ -2814,7 +2845,7 @@ WatanekoEvosMoves:
 
 BaririnaEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 15, MR_MIME
+	dex_evo_record BaririnaEvosMoves, EVOLVE_LEVEL, 15, MR_MIME
 	db 0
 ; Learnset
 	db 1, BARRIER
@@ -2827,7 +2858,7 @@ BaririnaEvosMoves:
 
 RippuEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 15, JYNX
+	dex_evo_record RippuEvosMoves, EVOLVE_LEVEL, 15, JYNX
 	db 0
 ; Learnset
 	db 1, LICK
@@ -2839,7 +2870,7 @@ RippuEvosMoves:
 
 ErebebiEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 15, ELECTABUZZ
+	dex_evo_record ErebebiEvosMoves, EVOLVE_LEVEL, 15, ELECTABUZZ
 	db 0
 ; Learnset
 	db 1, QUICK_ATTACK
@@ -2853,7 +2884,7 @@ ErebebiEvosMoves:
 
 BubyiEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 15, MAGMAR
+	dex_evo_record BubyiEvosMoves, EVOLVE_LEVEL, 15, MAGMAR
 	db 0
 ; Learnset
 	db 1, EMBER
@@ -2931,7 +2962,7 @@ GifutoEvosMoves:
 
 KotoraEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 35, RAITORA
+	dex_evo_record KotoraEvosMoves, EVOLVE_LEVEL, 35, RAITORA
 	db 0
 ; Learnset
 	db 1, THUNDERSHOCK
@@ -2973,7 +3004,7 @@ MadamuEvosMoves:
 
 NorowaraEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 1, KYONPAN
+	dex_evo_record NorowaraEvosMoves, EVOLVE_LEVEL, 1, KYONPAN
 	db 0
 ; Learnset
 	db 1, LICK
@@ -3006,7 +3037,7 @@ YamikarasuEvosMoves:
 
 HappiEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 22, CHANSEY
+	dex_evo_record HappiEvosMoves, EVOLVE_LEVEL, 22, CHANSEY
 	db 0
 ; Learnset
 	db 1, POUND
@@ -3043,7 +3074,7 @@ PurakkusuEvosMoves:
 
 DebiruEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 24, HERUGA
+	dex_evo_record DebiruEvosMoves, EVOLVE_LEVEL, 24, HERUGA
 	db 0
 ; Learnset
 	db 1, LEER
@@ -3070,7 +3101,7 @@ HerugaEvosMoves:
 
 UrufumanEvosMoves:
 ; Evolutions
-	db EVOLVE_LEVEL, 25, WAURUFU
+	dex_evo_record UrufumanEvosMoves, EVOLVE_LEVEL, 25, WAURUFU
 	db 0
 ; Learnset
 	db 1, SCRATCH
@@ -3269,3 +3300,11 @@ RiifiEvosMoves:
 	db 36, ACID_ARMOR
 	db 42, SOLARBEAM
 	db 0
+
+
+PUSHS
+SECTION FRAGMENT "Pokedex Evolution Edges", ROMX
+	db 0 ; end of evolution graph
+PokedexEvolutionEdgesEnd::
+	ASSERT (PokedexEvolutionEdgesEnd - PokedexEvolutionEdges - 1) % 5 == 0
+POPS

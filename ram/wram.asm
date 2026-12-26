@@ -382,7 +382,7 @@ wNPCMovementScriptPointerTableNum:: db
 ; ROM bank of current NPC movement script
 wNPCMovementScriptBank:: db
 
-	ds 2
+wPokedexFamilySetPtr:: dw ; transient stack-local membership bitset
 
 ; This union spans 180 bytes.
 UNION

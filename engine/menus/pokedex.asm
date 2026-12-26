@@ -2,7 +2,8 @@
 DEF DEX_DETAIL_INFO EQU 0
 DEF DEX_DETAIL_STATS EQU 1
 DEF DEX_DETAIL_MOVES EQU 2
-DEF DEX_DETAIL_COUNT EQU 3
+DEF DEX_DETAIL_EVOS EQU 3
+DEF DEX_DETAIL_COUNT EQU 4
 DEF DEX_DETAIL_STANDALONE EQU $ff
 
 ShowPokedexMenu:
@@ -616,6 +617,8 @@ ShowPokedexDataInternal:
 	jp z, .drawStatsPage
 	cp DEX_DETAIL_MOVES
 	jp z, .drawMovesPage
+	cp DEX_DETAIL_EVOS
+	jp z, .drawEvosPage
 	cp DEX_DETAIL_STANDALONE
 	jr z, .drawOverview
 	hlcoord 9, 1
@@ -781,6 +784,9 @@ ShowPokedexDataInternal:
 	jp .waitForButtonPress
 .drawMovesPage
 	farcall DrawPokedexMovesPage
+	jp .waitForButtonPress
+.drawEvosPage
+	farcall DrawPokedexEvolutionPage
 .waitForButtonPress
 	call JoypadLowSensitivity
 	ldh a, [hJoy5]
@@ -789,6 +795,9 @@ ShowPokedexDataInternal:
 	ld b, a
 	ld a, [wPokedexDetailPage]
 	cp DEX_DETAIL_MOVES
+	jr z, .scrollableInput
+	cp DEX_DETAIL_EVOS
+.scrollableInput
 	ld a, b
 	jr z, .movesInput
 
@@ -833,6 +842,9 @@ ShowPokedexDataInternal:
 	inc a
 .setMovesOffset
 	ld [wPokedexLearnsetOffset], a
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_EVOS
+	jp z, .drawEvosPage
 	jp .drawMovesPage
 
 .switchDetailPage
@@ -955,7 +967,7 @@ ShowPokedexDataInternal:
 	jp .waitForButtonPress
 
 PokedexInfoPageTitle:
-	db "INFO 1/3@"
+	db "INFO 1/4@"
 
 HeightWeightText:
 	db   "HT  ?′??″"
