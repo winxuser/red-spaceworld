@@ -36,8 +36,10 @@
 	const ALT_TEXTBOX_PAL   ; 22: used in areas with skeleton pokemon
 	const INDOOR_PURPLE     ; 23
 
+	; Reserved flower palette; not loaded into a hardware slot yet.
+	const MAP_PALETTE_24    ; 24: OUTDOOR_PINK
+
 	; These are unused
-	const MAP_PALETTE_24    ; 24
 	const MAP_PALETTE_25    ; 25
 	const MAP_PALETTE_26    ; 26
 	const MAP_PALETTE_27    ; 27
@@ -65,6 +67,8 @@
 	const MAP_PALETTE_3D    ; 3D
 	const MAP_PALETTE_3E    ; 3E
 	const MAP_PALETTE_3F    ; 3F
+
+DEF OUTDOOR_PINK EQU MAP_PALETTE_24
 
 ; Named to make tileset palette assignments consistent with Pokecrystal
 	const_def

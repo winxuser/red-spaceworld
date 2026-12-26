@@ -11,10 +11,10 @@ MapPalettesNight:
 	RGB 7,7,12
 	RGB 0,0,0
 
-; 0x02: OUTDOOR_RED
+; 0x02: OUTDOOR_RED (Pokecenter Roofs & Red Accents)
 	RGB 15,14,24
-	RGB 17,  8, 19
-	RGB 11,  3, 12
+	RGB 14,  7, 17
+	RGB 13,  2,  8
 	RGB 0,0,0
 
 ; 0x03: OUTDOOR_GREEN (Night)
@@ -215,11 +215,11 @@ MapPalettesNight:
 	RGB 18,12,31
 	RGB 7,7,7
 
-; 0x24: MAP_PALETTE_24
-	RGB 0,0,0
-	RGB 0,0,0
-	RGB 0,0,0
-	RGB 0,0,0
+; 0x24: OUTDOOR_PINK (Reserved for a separate flower assignment)
+	RGB 15, 14, 24
+	RGB 17,  8, 19
+	RGB 11,  3, 12
+	RGB  0,  0,  0
 
 ; 0x25: MAP_PALETTE_25
 	RGB 0,0,0

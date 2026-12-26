@@ -15,10 +15,10 @@ MapPalettesLateDay:
 	RGB 11, 10, 12
 	RGB  7,  7,  7
 
-; 0x02: OUTDOOR_RED (Pink Flowers, Red Accents)
+; 0x02: OUTDOOR_RED (Pokecenter Roofs & Red Accents)
 	RGB 29, 27, 23
-	RGB 31, 16, 21
-	RGB 21,  7, 12
+	RGB 31, 12, 12
+	RGB 19,  4,  5
 	RGB  7,  7,  7
 
 ; 0x03: OUTDOOR_GREEN (Main Grass)
@@ -219,11 +219,11 @@ MapPalettesLateDay:
 	RGB 18, 12, 31
 	RGB  7,  7,  7
 
-; 0x24: MAP_PALETTE_24
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
-	RGB  0,  0,  0
+; 0x24: OUTDOOR_PINK (Reserved for a separate flower assignment)
+	RGB 29, 27, 23
+	RGB 31, 16, 21
+	RGB 21,  7, 12
+	RGB  7,  7,  7
 
 ; 0x25: MAP_PALETTE_25
 	RGB  0,  0,  0
