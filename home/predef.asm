@@ -17,10 +17,12 @@ Predef::
 	ld a, BANK(GetPredefPointer)
 	call SetRomBank
 
+	; Lookup returns A = bank low, B = bank high, HL = target.
+	; Preserve the original BC for predefs that use it directly.
+	push bc
 	call GetPredefPointer
-
-	ld a, [wPredefBank]
-	call SetRomBank
+	call SetRomBank9
+	pop bc
 
 	ld de, .done
 	push de

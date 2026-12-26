@@ -1,7 +1,7 @@
 GetPredefPointer::
 ; Back up the contents of the registers (hl, de, bc).
-; Then put the bank and address of predef
-; wPredefID in [wPredefBank] and hl.
+; Return A = bank low, B = bank bit 8, HL = target address.
+; wPredefBank still holds the low byte for legacy name-list users.
 
 	ld a, h
 	ld [wPredefHL], a
@@ -47,6 +47,15 @@ GetPredefPointer::
 	ld a, [de]
 	ld h, a
 
+	; Decode bank bit 8 from the high address byte. Preserve the
+	; lookup flags and strip the marker before jumping to the target.
+	push af
+	ld b, 0
+	rlca
+	rl b
+	res 7, h
+	pop af
+	ld a, [wPredefBank]
 	ret
 
 INCLUDE "data/predef_pointers.asm"

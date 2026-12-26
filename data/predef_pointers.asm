@@ -1,11 +1,17 @@
+; Three-byte packed MBC5 pointer:
+; bank low byte, address word with bank bit 8 in otherwise unused bit 15.
+; ROM0 and ROMX addresses both fit in bits 0-14. Keep all predef IDs stable.
 MACRO add_predef
 \1Predef::
+	ASSERT \1 >= 0 && \1 < $8000, "Predef target must be in ROM"
 	IF _NARG == 1
-		ASSERT BANK(\1) < $100, "Predef target bank exceeds the three-byte table format"
-		dba \1
+		ASSERT BANK(\1) < $200, "Predef target exceeds MBC5 bank range"
+		db LOW(BANK(\1))
+		dw \1 | (HIGH(BANK(\1)) << 15)
 	ELSE
-		ASSERT \2 >= 0 && \2 < $100, "Explicit predef bank exceeds the three-byte table format"
-		dbw \2, \1
+		ASSERT \2 >= 0 && \2 < $200, "Explicit predef bank exceeds MBC5 bank range"
+		db LOW(\2)
+		dw \1 | (HIGH(\2) << 15)
 	ENDC
 ENDM
 
@@ -110,3 +116,5 @@ PredefPointers::
 	add_predef DrawHP2
 	add_predef DisplayElevatorFloorMenu
 	add_predef OaksAideScript
+
+	ASSERT @ - PredefPointers == 98 * 3
