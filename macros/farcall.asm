@@ -33,31 +33,49 @@ MACRO jpfar
 	jp Bankswitch
 ENDM
 
+; These macros run in ROM0 and preserve the argument registers.
 MACRO homecall
 	ASSERT BANK(\1) < $100, "Legacy far call requires a bank below $100"
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	ld a, BANK(\1)
 	call SetRomBank
 	call \1
-	pop af
-	call SetRomBank
+	mbc5_pop_bank
 ENDM
 
-MACRO homecall_sf ; homecall but save flags by popping into bc instead of af
+; Preserve callee flags; BC receives the original low AF word as before.
+MACRO homecall_sf
 	ASSERT BANK(\1) < $100, "Legacy far call requires a bank below $100"
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	ld a, BANK(\1)
 	call SetRomBank
 	call \1
-	pop bc
-	ld a, b
-	call SetRomBank
+	call RestoreStackedROMBankSF
+	inc sp
+	inc sp
+	inc sp
+	inc sp
 ENDM
 
-; For short routines that require no interrupts or legacy bank calls.
-; Normal interrupt-safe nine-bit far calls will be added separately.
+; Full nine-bit target bank. Interrupts remain in their current state.
+; The callee must use audited banking paths when placed above $ff.
+; Return A = original bank low byte, B = original bank high bit,
+; C = saved caller flags, F = callee flags, DE/HL = callee results.
+MACRO farcall9
+	ASSERT BANK(\1) < $200, "MBC5 bank out of range"
+	ld bc, BANK(\1)
+	ld hl, \1
+	call Bankswitch9
+ENDM
+
+MACRO farjp9
+	ASSERT BANK(\1) < $200, "MBC5 bank out of range"
+	ld bc, BANK(\1)
+	ld hl, \1
+	jp Bankswitch9
+ENDM
+
+; For isolated routines that must run with interrupt sources masked.
 MACRO farcall9_noirq
 	ASSERT BANK(\1) < $200, "MBC5 bank out of range"
 	; Keep the interrupt-mask handling at the call site to save ROM0.

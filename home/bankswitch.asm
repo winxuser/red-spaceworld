@@ -139,6 +139,32 @@ RestoreStackedROMBank::
 	pop hl
 	ret
 
+; Flag-preserving companion to RestoreStackedROMBank for homecall_sf.
+; At SP+4 are the callee's flags; SP+8/9 hold the saved low AF,
+; SP+10/11 the saved high AF. The caller drops the bank words.
+RestoreStackedROMBankSF::
+	push af
+	push hl
+	push de
+	ld hl, sp + 11
+	ld b, [hl] ; bank high bit
+	dec hl
+	dec hl
+	ld a, [hld] ; bank low byte
+	ld c, [hl] ; legacy saved flags returned in C
+	ld hl, sp + 4
+	ld l, [hl] ; callee flags
+	ld h, a
+	push hl
+	pop af
+	call SetRomBank9
+	ld b, a ; legacy B = previous low bank
+	pop de
+	pop hl
+	inc sp
+	inc sp ; discard saved callee AF
+	ret
+
 ; Keep the larger FarCopyData body out of the fixed High Home area.
 FarCopyDataImpl:
 	mbc5_push_bank

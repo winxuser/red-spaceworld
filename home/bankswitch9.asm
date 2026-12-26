@@ -2,11 +2,11 @@
 ; The slot is fixed at $17 bytes, so subsequent code addresses do not move.
 
 ; BC = ROM bank ($000-$1ff), HL = routine address.
-; Intended for short, isolated routines until interrupts and legacy
-; bank users are migrated. The callee must not enable interrupts,
-; wait for VBlank or use legacy banking; nested masked calls are OK.
-; The caller (farcall9_noirq) masks and restores interrupts.
+; The interrupt wrapper and SetRomBank9 preserve both bank registers.
+; Use only audited bank-aware routines from upper banks. The noirq
+; alias is retained for callers that mask interrupt sources themselves.
 ; Preserve both bank bytes and callee result flags.
+Bankswitch9::
 Bankswitch9NoIRQ::
 	ldh a, [hLoadedROMBankHigh]
 	push af

@@ -140,11 +140,7 @@ OakSpeech:
 	ld a, SFX_SHRINK
 	rst _PlaySound
 	pop af
-; bug: switching ROM Bank should not happen outside of Home Bank
-; This code does nothing, as PlaySound does all necessary Bank switch
-; It looks like a leftover from an early development stage
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+; PlaySound already restores the complete caller bank.
 	ld c, 4
 	rst _DelayFrames
 	ld de, RedSprite
@@ -179,9 +175,7 @@ OakSpeech:
 	ld [wMusicFadeID], a
 
 	pop af
-; bug: switching ROM Bank should not happen outside of Home Bank
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+; The code above does not require a ROM bank change.
 	ld c, 20
 	rst _DelayFrames
 	hlcoord 6, 5
