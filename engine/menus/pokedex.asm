@@ -62,6 +62,8 @@ ShowPokedexMenu:
 	ld [wMenuWatchMovingOutOfBounds], a
 	ld [wCurrentMenuItem], a
 	ld [wLastMenuItem], a
+	ld [wPokedexShinyView], a
+	ld [wPokedexTextControl], a
 	ldh [hJoy7], a
 	ld [wUnusedOverrideSimulatedJoypadStatesIndex], a
 	ld [wOverrideSimulatedJoypadStatesMask], a
@@ -112,8 +114,15 @@ HandlePokedexListMenu:
 ; find the highest pokedex number among the pokemon the player has seen
 	ld hl, wPokedexSeenEnd - 1
 	ld bc, (wPokedexSeenEnd - wPokedexSeen) * 8 + 1
+	; Ignore unused high bits in the final byte (251 species = 3 valid bits).
+	ld a, [hld]
+IF NUM_POKEMON & 7
+	and (1 << (NUM_POKEMON & 7)) - 1
+ENDC
+	jr .scanSeenByte
 .maxSeenPokemonLoop
 	ld a, [hld]
+.scanSeenByte
 	ld d, 8
 .maxSeenPokemonInnerLoop
     dec bc
@@ -135,13 +144,45 @@ HandlePokedexListMenu:
     jr .maxSeenPokemonLoop
 
 .noSeenPokemon
-    xor a
-    ld [wDexMaxSeenMon], a
-    jr .loop
-
+	xor a
+	jr .saveMaxSeenPokemon
 .storeMaxSeenPokemon
 	ld a, c
+.saveMaxSeenPokemon
 	ld [wDexMaxSeenMon], a
+	; Clamp the carried menu state to the last valid seven-row window.
+	and a
+	jr z, .emptyList
+	cp 7
+	jr nc, .fullList
+	ld b, a
+	xor a
+	ld [wListScrollOffset], a
+	ld a, b
+	dec a
+	jr .clampCursor
+.fullList
+	sub 7
+	ld b, a
+	ld a, [wListScrollOffset]
+	cp b
+	jr c, .fullCursor
+	ld a, b
+	ld [wListScrollOffset], a
+.fullCursor
+	ld a, 6
+.clampCursor
+	ld b, a
+	ld a, [wCurrentMenuItem]
+	cp b
+	jr c, .loop
+	ld a, b
+	ld [wCurrentMenuItem], a
+	jr .loop
+.emptyList
+	xor a
+	ld [wListScrollOffset], a
+	ld [wCurrentMenuItem], a
 .loop
     xor a
     ldh [hAutoBGTransferEnabled], a
@@ -302,6 +343,10 @@ HandlePokedexListMenu:
     jr nz, .printPokemonLoop
 
 .drawPokedexCursor
+	; A zero-entry list has no selected row.
+	ld a, [wDexMaxSeenMon]
+	and a
+	jr z, .displayList
     ; Draw the menu cursor at its current position.
     hlcoord 10, 2
 	ld a, [wCurrentMenuItem]
@@ -309,6 +354,7 @@ HandlePokedexListMenu:
 	call AddNTimes
 	ld [hl], '▶'
 
+.displayList
 	ld a, 01
 	ldh [hAutoBGTransferEnabled], a
 	call Delay3
@@ -316,6 +362,10 @@ HandlePokedexListMenu:
 
 .waitForInput
     call JoypadLowSensitivity
+	; Do not discard a button press just because a portrait is pending.
+	ldh a, [hJoy5]
+	and PAD_A | PAD_B | PAD_SELECT | PAD_START
+	jr nz, .checkInput
 	; If scrolling has stopped, load the selected sprite.
     ldh a, [hJoyHeld]
     and PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT
@@ -383,7 +433,7 @@ HandlePokedexListMenu:
 .scrollUpPage
 	ld a, [wListScrollOffset]
 	and a
-	jp z, .loop
+	jp z, .drawPokedexCursor
 	dec a
 	ld [wListScrollOffset], a
 	jp .loop
@@ -391,16 +441,14 @@ HandlePokedexListMenu:
 	ld a, [wCurrentMenuItem]
 	cp 6
 	jr z, .scrollDownPage
-	push af
-	ld a, [wListScrollOffset]
 	ld b, a
-	ld a, [wCurrentMenuItem]
+	ld a, [wListScrollOffset]
 	add b
 	inc a
 	ld hl, wDexMaxSeenMon
 	cp [hl]
-	pop af
-	jp z, .loop
+	jp nc, .drawPokedexCursor
+	ld a, b
     inc a
     ld [wCurrentMenuItem], a
 
@@ -411,17 +459,19 @@ HandlePokedexListMenu:
 .scrollDownPage
 	ld a, [wDexMaxSeenMon]
 	cp 7
-	jp c, .loop
+	jp c, .drawPokedexCursor
 	sub 7
 	ld b, a
 	ld a, [wListScrollOffset]
 	cp b
-	jp z, .loop
+	jp nc, .drawPokedexCursor
 	inc a
 	ld [wListScrollOffset], a
 	jp .loop
 .pressedLeft
 	ld a, [wListScrollOffset]
+	and a
+	jp z, .drawPokedexCursor
 	sub 7
 	ld [wListScrollOffset], a
 	jp nc, .loop
@@ -431,16 +481,17 @@ HandlePokedexListMenu:
 .pressedRight
 	ld a, [wDexMaxSeenMon]
 	cp 7
-	jp c, .loop
-	sub 6
+	jp c, .drawPokedexCursor
+	sub 7
 	ld b, a
 	ld a, [wListScrollOffset]
-	add 7
-	ld [wListScrollOffset], a
 	cp b
-	jp c, .loop
-	dec b
+	jp nc, .drawPokedexCursor
+	add 7
+	cp b
+	jr c, .storeRightPage
 	ld a, b
+.storeRightPage
 	ld [wListScrollOffset], a
 	jp .loop
 
@@ -469,6 +520,9 @@ HandlePokedexListMenu:
     jp .drawPokedexCursor
 
 .checkIfSelectPressed
+	ld a, [wDexMaxSeenMon]
+	and a
+	jp z, .waitForInput
     ; Switch between normal and shiny colours.
     call TogglePokedexShinyPreview
 
@@ -561,9 +615,7 @@ DrawPokedexUIBordersAndStats:
 	hlcoord 1, 10
 	ld de, PokedexSeenText
 	call PlaceString
-	ld hl, wPokedexSeen
-	ld b, wPokedexSeenEnd - wPokedexSeen
-	call CountSetBits
+	farcall CountPokedexSeenBits
 	ld de, wNumSetBits
 	hlcoord 3, 11
 	lb bc, 1, 3
@@ -572,9 +624,7 @@ DrawPokedexUIBordersAndStats:
 	hlcoord 1, 12
 	ld de, PokedexOwnText
 	call PlaceString
-	ld hl, wPokedexOwned
-	ld b, wPokedexOwnedEnd - wPokedexOwned
-	call CountSetBits
+	farcall CountPokedexOwnedBits
 	ld de, wNumSetBits
 	hlcoord 3, 13
 	lb bc, 1, 3
@@ -596,6 +646,10 @@ PokedexOwnText:
 
 IsPokemonBitSet:
 	ld a, [wPokedexNum]
+	and a
+	jr z, .invalid
+	cp NUM_POKEMON + 1
+	jr nc, .invalid
 	dec a
 	ld c, a
 	ld b, FLAG_TEST
@@ -603,14 +657,24 @@ IsPokemonBitSet:
 	ld a, c
 	and a
 	ret
+.invalid
+	ld c, 0
+	xor a
+	ret
 
 ShowPokedexData:
+	ld a, [wPokedexNum]
+	push af
+	xor a
+	ld [wPokedexShinyView], a
 	ld a, DEX_DETAIL_STANDALONE
 	ld [wPokedexDetailPage], a
 	call GBPalWhiteOutWithDelay3
 	call ClearScreen
 	call UpdateSprites
 	callfar LoadPokedexTilePatterns
+	pop af
+	ld [wPokedexNum], a
 
 ShowPokedexDataInternal:
 	xor a
@@ -856,6 +920,14 @@ ShowPokedexDataInternal:
 	jr z, .waitForButtonPress
 	ld b, a
 	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_STANDALONE
+	jr nz, .interactiveInput
+	; Registration must not browse or change the species being registered.
+	ld a, b
+	and PAD_A | PAD_B
+	jp nz, .exitDataScreen
+	jr .waitForButtonPress
+.interactiveInput
 	cp DEX_DETAIL_MOVES
 	jr z, .scrollableInput
 	cp DEX_DETAIL_EVOS
@@ -995,6 +1067,8 @@ ShowPokedexDataInternal:
 .exitDataScreen
 	pop af
 	ldh [hTileAnimations], a
+	ld a, [wPokedexNum]
+	push af
 	call GBPalWhiteOut
 	call ClearScreen
 	call RunDefaultPaletteCommand
@@ -1004,6 +1078,8 @@ ShowPokedexDataInternal:
 	res BIT_NO_AUDIO_FADE_OUT, [hl]
 	ld a, $77
 	ldh [rAUDVOL], a
+	pop af
+	ld [wPokedexNum], a
 	ret
 
 .previousPokedexEntry
@@ -1104,6 +1180,13 @@ PokedexToIndex:
     push hl
 
     ld a, [wPokedexNum]
+    and a
+    jr z, .done
+    cp NUM_POKEMON + 1
+    jr c, .valid
+    xor a
+    jr .done
+.valid
     dec a
     ld c, a
     ld b, 0
@@ -1112,6 +1195,7 @@ PokedexToIndex:
     add hl, bc
 
     ld a, [hl]
+.done
     ld [wPokedexNum], a
 
     pop hl
@@ -1122,8 +1206,13 @@ IndexToPokedex:
 	push bc
 	push hl
 	ld a, [wPokedexNum]
-	cp 0
+	and a
 	jr z, .playerback
+	cp NUM_POKEMON_INDEXES + 1
+	jr c, .valid
+	xor a
+	jr .playerback
+.valid
 	dec a
 	ld hl, PokedexOrder
 	ld b, 0

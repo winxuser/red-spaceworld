@@ -5,6 +5,35 @@
 DEF DEX_STAT_BAR_CELLS EQU 5
 DEF DEX_STAT_BAR_TILE_COUNT EQU 9
 
+; Count only real Pokédex bits, not the unused high bits in the last byte.
+; A full debug flag array must report 251, not overflow the 8-bit counter.
+CountPokedexSeenBits::
+	ld hl, wPokedexSeen
+	jr CountPokedexFlagBits
+
+CountPokedexOwnedBits::
+	ld hl, wPokedexOwned
+CountPokedexFlagBits:
+	ld b, NUM_POKEMON
+	ld c, 0
+.byte
+	ld a, [hli]
+	ld d, 8
+.bit
+	srl a
+	jr nc, .next
+	inc c
+.next
+	dec b
+	jr z, .done
+	dec d
+	jr nz, .bit
+	jr .byte
+.done
+	ld a, c
+	ld [wNumSetBits], a
+	ret
+
 ; Load the original thin-frame tiles once on entering a detail page.
 ; Scrolling and nested move detail screens only redraw the tilemap.
 DrawPokedexDetailFrame::

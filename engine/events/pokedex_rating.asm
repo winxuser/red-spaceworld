@@ -1,12 +1,8 @@
 DisplayDexRating:
-	ld hl, wPokedexSeen
-	ld b, wPokedexSeenEnd - wPokedexSeen
-	call CountSetBits
+	farcall CountPokedexSeenBits
 	ld a, [wNumSetBits]
 	ldh [hDexRatingNumMonsSeen], a
-	ld hl, wPokedexOwned
-	ld b, wPokedexOwnedEnd - wPokedexOwned
-	call CountSetBits
+	farcall CountPokedexOwnedBits
 	ld a, [wNumSetBits]
 	ldh [hDexRatingNumMonsOwned], a
 	ld hl, DexRatingsTable
