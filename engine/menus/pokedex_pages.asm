@@ -569,19 +569,20 @@ DrawPokedexEvolutionPage::
 	ld [wPokedexLearnsetHasMore], a
 	ldh [hAutoBGTransferEnabled], a
 
-	hlcoord 1, 1
-	lb bc, 16, 18
+	; Clear the complete tilemap, including the shared detail frame.
+	hlcoord 0, 0
+	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 	call ClearScreenArea
-	hlcoord 2, 1
+	hlcoord 1, 0
 	ld de, .title
 	call PlaceString
 	call GetMonName
-	hlcoord 2, 2
+	hlcoord 1, 1
 	call PlaceString
 	predef IndexToPokedex
-	hlcoord 13, 2
+	hlcoord 14, 1
 	ld [hl], '№'
-	hlcoord 15, 2
+	hlcoord 16, 1
 	ld de, wPokedexNum
 	lb bc, LEADING_ZEROES | 1, 3
 	call PrintNumber
@@ -614,13 +615,9 @@ DrawPokedexEvolutionPage::
 	call SetDexFamilyMember
 	call BuildDexEvolutionFamily
 
-	hlcoord 2, 3
-	ld de, .family
-	call PlaceString
-
 	ld a, [wPokedexLearnsetOffset]
 	ld e, a
-	hlcoord 2, 4
+	hlcoord 1, 3
 	call DrawDexEvolutionLink
 	and a
 	jr z, .noLinks
@@ -628,7 +625,7 @@ DrawPokedexEvolutionPage::
 	ld a, [wPokedexLearnsetOffset]
 	inc a
 	ld e, a
-	hlcoord 2, 7
+	hlcoord 1, 7
 	call DrawDexEvolutionLink
 	and a
 	jr z, .scrollStatus
@@ -636,7 +633,7 @@ DrawPokedexEvolutionPage::
 	ld a, [wPokedexLearnsetOffset]
 	add 2
 	ld e, a
-	hlcoord 2, 10
+	hlcoord 1, 11
 	call DrawDexEvolutionLink
 	and a
 	jr z, .scrollStatus
@@ -659,14 +656,14 @@ DrawPokedexEvolutionPage::
 	ld a, [wPokedexLearnsetOffset]
 	and a
 	jr z, .checkMore
-	hlcoord 2, 14
+	hlcoord 1, 14
 	ld de, .above
 	call PlaceString
 .checkMore
 	ld a, [wPokedexLearnsetHasMore]
 	and a
 	jr z, .releaseSet
-	hlcoord 12, 14
+	hlcoord 13, 14
 	ld de, .below
 	call PlaceString
 .releaseSet
@@ -684,10 +681,10 @@ DrawPokedexEvolutionPage::
 	ld de, .catchFirst
 	call PlaceString
 .footer
-	hlcoord 2, 15
+	hlcoord 1, 15
 	ld de, .scroll
 	call PlaceString
-	hlcoord 2, 16
+	hlcoord 1, 16
 	ld de, .browse
 	call PlaceString
 	pop af
@@ -698,7 +695,6 @@ DrawPokedexEvolutionPage::
 	jp GBPalNormal
 
 .title:       db "EVOS 4/4 L/R@"
-.family:      db "FAMILY LINKS@"
 .noEvolution: db "NO EVOLUTIONS@"
 .above:       db "UP MORE@"
 .below:       db "MORE ▼@"
@@ -860,7 +856,7 @@ DexEvolutionHasParent:
 	pop bc
 	ret
 
-; HL = source-name row (column 2), E = logical family edge number.
+; HL = source-name row (column 1), E = logical family edge number.
 ; Three lines: FROM, requirement, TO. Mark the selected species.
 DrawDexEvolutionLink:
 	push hl
@@ -880,8 +876,8 @@ DrawDexEvolutionLink:
 	pop de
 	push de ; record pointer
 	push hl ; first row
-	ld bc, SCREEN_WIDTH
-	add hl, bc ; condition on following row
+	ld bc, SCREEN_WIDTH + 3
+	add hl, bc ; indent the requirement on the following row
 	call DrawDexEvolutionCondition
 	pop hl
 	pop de
@@ -919,8 +915,8 @@ DrawDexEvolutionName:
 	push hl
 	call PlaceString
 	pop hl
-	ld bc, 5
-	add hl, bc
+	ld bc, 6
+	add hl, bc ; leave two blank tiles after FROM
 	pop af
 	push hl
 	ld b, a
