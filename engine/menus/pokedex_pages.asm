@@ -822,6 +822,10 @@ DEF DEX_FAMILY_EDGE_SIZE EQU 5
 DEF DEX_FAMILY_VISIBLE_LINKS EQU 2
 DEF DEX_EVO_ICON_BASE EQU $40
 DEF DEX_EVO_ICON_PALETTE_BASE EQU 2
+DEF DEX_EVO_SELECTED_PALETTE EQU 6
+DEF DEX_EVO_REQUIREMENT_PALETTE EQU 7
+ASSERT DEX_EVO_ICON_PALETTE_BASE + DEX_FAMILY_VISIBLE_LINKS * 2 == DEX_EVO_SELECTED_PALETTE
+ASSERT NAME_LENGTH <= SCREEN_WIDTH - 5
 ASSERT DEX_EVO_ICON_BASE + 4 * DEX_FAMILY_VISIBLE_LINKS * 2 <= DEX_FRAME_TOP_LEFT
 ASSERT DEX_EVO_ICON_PALETTE_BASE + DEX_FAMILY_VISIBLE_LINKS * 2 <= 8
 
@@ -867,6 +871,7 @@ DrawPokedexEvolutionPage::
 	pop af
 	ld [wPokedexNum], a
 	push af
+	call LoadDexEvolutionTextPalettes
 
 	; Temporary family membership bitset lives on the stack, not in
 	; the save or in a menu buffer that a name lookup might overwrite.
@@ -899,6 +904,12 @@ DrawPokedexEvolutionPage::
 	call DrawDexEvolutionCard
 	and a
 	jr z, .scrollStatus
+
+	; A light divider separates two complete evolution links.
+	hlcoord 2, 8
+	ld de, 1
+	lb bc, DEX_FRAME_DIVIDER, SCREEN_WIDTH - 4
+	call DrawPokedexDetailTileLine
 
 	ld a, [wPokedexLearnsetOffset]
 	add DEX_FAMILY_VISIBLE_LINKS
@@ -1128,8 +1139,8 @@ DrawDexEvolutionCard:
 	pop hl
 	and a
 	ret z
-	ld bc, -3
-	add hl, bc ; icon column 2
+	ld bc, -4
+	add hl, bc ; icon column 1, with space before the selected marker
 	call DrawDexEvolutionIconsForLink
 	ld a, 1
 	ret
@@ -1155,6 +1166,13 @@ DrawDexEvolutionLink:
 	push hl
 	ld bc, SCREEN_WIDTH
 	add hl, bc
+	push hl
+	push de
+	ld b, DEX_EVO_REQUIREMENT_PALETTE
+	ld c, SCREEN_WIDTH - 6 ; columns 5..18, including arrow
+	call ColorDexEvolutionTextRange
+	pop de
+	pop hl
 	ld [hl], '▼'
 	inc hl
 	inc hl
@@ -1187,6 +1205,9 @@ DrawDexEvolutionName:
 	jr nz, .notSelected
 	dec hl
 	ld [hl], '▶'
+	ld b, DEX_EVO_SELECTED_PALETTE
+	ld c, NAME_LENGTH ; marker plus the full species name field
+	call ColorDexEvolutionTextRange
 .notSelected
 	pop af
 	ld [wNamedObjectIndex], a
@@ -1225,6 +1246,67 @@ DrawDexEvolutionIconsForLink:
 	pop hl
 	pop de
 	ret
+
+; Two extra text palettes for this page. Slots 2..5 remain the original
+; four independently coloured party icons. Slot 6 is a version-tinted
+; selection strip; slot 7 has a neutral background and teal text.
+LoadDexEvolutionTextPalettes:
+	ld a, 2
+	ldh [rWBK], a
+	ld hl, DexEvolutionTextPalettes
+	ld de, W2_BgPaletteData + DEX_EVO_SELECTED_PALETTE * 8
+	ld b, DexEvolutionTextPalettesEnd - DexEvolutionTextPalettes
+.copy
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .copy
+	; Match the frame/UI's exact background for the requirements row.
+	ld a, [W2_BgPaletteData + 8]
+	ld [W2_BgPaletteData + DEX_EVO_REQUIREMENT_PALETTE * 8], a
+	ld a, [W2_BgPaletteData + 9]
+	ld [W2_BgPaletteData + DEX_EVO_REQUIREMENT_PALETTE * 8 + 1], a
+	xor a
+	ldh [rWBK], a
+	ret
+
+; HL = tilemap coordinate, B = slot, C = number of contiguous cells.
+; Attribute grid only: the species names and icon tiles stay unchanged.
+ColorDexEvolutionTextRange:
+	ld d, b
+	ld e, c
+	ld bc, W2_TilesetPaletteMap - wTileMap
+	add hl, bc
+	ld a, 2
+	ldh [rWBK], a
+	ld a, d
+.loop
+	ld [hli], a
+	dec e
+	jr nz, .loop
+	xor a
+	ldh [rWBK], a
+	ret
+
+DexEvolutionTextPalettes:
+IF DEF(_BLUE)
+	RGB 25, 28, 31 ; pale blue selection background
+	REPT 3
+		RGB  4,  8, 19
+	ENDR
+ELSE
+	RGB 31, 26, 25 ; pale red selection background
+	REPT 3
+		RGB 19,  5,  5
+	ENDR
+ENDC
+	RGB 31, 31, 31 ; replaced with the UI background
+	REPT 3
+		RGB  4, 13, 14 ; readable muted teal requirements
+	ENDR
+DexEvolutionTextPalettesEnd:
+	ASSERT DexEvolutionTextPalettesEnd - DexEvolutionTextPalettes == 16
 
 ; The detail palette command normally reserves the top-left for a large
 ; portrait. For this page fill the whole static palette grid with text
