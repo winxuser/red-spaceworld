@@ -573,16 +573,16 @@ DrawPokedexEvolutionPage::
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 	call ClearScreenArea
-	hlcoord 1, 0
+	hlcoord 2, 1
 	ld de, .title
 	call PlaceString
 	call GetMonName
-	hlcoord 1, 1
+	hlcoord 2, 2
 	call PlaceString
 	predef IndexToPokedex
-	hlcoord 14, 1
+	hlcoord 14, 2
 	ld [hl], '№'
-	hlcoord 16, 1
+	hlcoord 16, 2
 	ld de, wPokedexNum
 	lb bc, LEADING_ZEROES | 1, 3
 	call PrintNumber
@@ -617,7 +617,7 @@ DrawPokedexEvolutionPage::
 
 	ld a, [wPokedexLearnsetOffset]
 	ld e, a
-	hlcoord 1, 3
+	hlcoord 2, 4
 	call DrawDexEvolutionLink
 	and a
 	jr z, .noLinks
@@ -625,7 +625,7 @@ DrawPokedexEvolutionPage::
 	ld a, [wPokedexLearnsetOffset]
 	inc a
 	ld e, a
-	hlcoord 1, 7
+	hlcoord 2, 8
 	call DrawDexEvolutionLink
 	and a
 	jr z, .scrollStatus
@@ -633,7 +633,7 @@ DrawPokedexEvolutionPage::
 	ld a, [wPokedexLearnsetOffset]
 	add 2
 	ld e, a
-	hlcoord 1, 11
+	hlcoord 2, 12
 	call DrawDexEvolutionLink
 	and a
 	jr z, .scrollStatus
@@ -656,14 +656,14 @@ DrawPokedexEvolutionPage::
 	ld a, [wPokedexLearnsetOffset]
 	and a
 	jr z, .checkMore
-	hlcoord 1, 14
+	hlcoord 2, 15
 	ld de, .above
 	call PlaceString
 .checkMore
 	ld a, [wPokedexLearnsetHasMore]
 	and a
 	jr z, .releaseSet
-	hlcoord 13, 14
+	hlcoord 10, 15
 	ld de, .below
 	call PlaceString
 .releaseSet
@@ -681,10 +681,8 @@ DrawPokedexEvolutionPage::
 	ld de, .catchFirst
 	call PlaceString
 .footer
-	hlcoord 1, 15
-	ld de, .scroll
-	call PlaceString
-	hlcoord 1, 16
+	; The directional hints above are drawn only when a page can scroll.
+	hlcoord 2, 16
 	ld de, .browse
 	call PlaceString
 	pop af
@@ -697,10 +695,9 @@ DrawPokedexEvolutionPage::
 .title:       db "EVOS 4/4 L/R@"
 .noEvolution: db "NO EVOLUTIONS@"
 .above:       db "UP MORE@"
-.below:       db "MORE ▼@"
+.below:       db "DOWN MORE@"
 .unknown:     db "NO EVO DATA YET@"
 .catchFirst:  db "CATCH TO UNLOCK@"
-.scroll:      db "UP/DOWN SCROLL@"
 .browse:      db "SEL/START MON@"
 
 ; Expand across each edge in either direction until no new species can be
@@ -856,7 +853,7 @@ DexEvolutionHasParent:
 	pop bc
 	ret
 
-; HL = source-name row (column 1), E = logical family edge number.
+; HL = source-name row (column 2), E = logical family edge number.
 ; Three lines: FROM, requirement, TO. Mark the selected species.
 DrawDexEvolutionLink:
 	push hl
