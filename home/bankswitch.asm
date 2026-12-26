@@ -2,18 +2,27 @@ PUSHS
 SECTION "MBC5 Banking", ROM0
 
 BankswitchHome::
-; switches to bank # in a
-; Only use this when in the home bank!
-	ld [wBankswitchHomeTemp], a
+; Switch to low bank A from ROM0. Preserve the full caller bank.
+; Single saved slot, as before: do not nest BankswitchHome calls.
+	push bc
+	ld b, a
 	ldh a, [hLoadedROMBank]
 	ld [wBankswitchHomeSavedROMBank], a
-	ld a, [wBankswitchHomeTemp]
+	ldh a, [hLoadedROMBankHigh]
+	ld [wBankswitchHomeSavedROMBankHigh], a
+	ld a, b
+	pop bc
 	jp SetRomBank
 
 BankswitchBack::
-; returns from BankswitchHome
+; Return from BankswitchHome without changing BC or flags.
+	push bc
+	ld a, [wBankswitchHomeSavedROMBankHigh]
+	ld b, a
 	ld a, [wBankswitchHomeSavedROMBank]
-	jp SetRomBank
+	call SetRomBank9
+	pop bc
+	ret
 
 Bankswitch::
 ; Legacy target bank in B, destination in HL.
@@ -36,13 +45,13 @@ Bankswitch::
 	ret
 
 _LoadMapVramAndColors:
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	ASSERT BANK(LoadMapVramAndColors) < $100, "Legacy map VRAM routine needs a low bank"
 	ld a, BANK(LoadMapVramAndColors)
 	call SetRomBank
 	call LoadMapVramAndColors
-	pop af
-	jp SetRomBank
+	mbc5_pop_bank
+	ret
 
 SetRomBank::
 	; Legacy target bank in A. Keep the common low-bank path short.

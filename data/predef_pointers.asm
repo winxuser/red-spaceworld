@@ -1,8 +1,10 @@
 MACRO add_predef
 \1Predef::
 	IF _NARG == 1
+		ASSERT BANK(\1) < $100, "Predef target bank exceeds the three-byte table format"
 		dba \1
 	ELSE
+		ASSERT \2 >= 0 && \2 < $100, "Explicit predef bank exceeds the three-byte table format"
 		dbw \2, \1
 	ENDC
 ENDM

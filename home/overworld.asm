@@ -2530,11 +2530,13 @@ ENDC
 ; a = ID of destination warp within destination map
 LoadDestinationWarpPosition::
 	ld b, a
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	push bc
+	ld a, [wPredefParentBankHigh]
+	ld b, a
 	ld a, [wPredefParentBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank9
+	pop bc
 	ld a, b
 	add a
 	add a
@@ -2544,7 +2546,5 @@ LoadDestinationWarpPosition::
 	ld bc, 4
 	ld de, wCurrentTileBlockMapViewPointer
 	rst _CopyData
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret

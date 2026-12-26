@@ -238,15 +238,6 @@ PlayCry::
 
 	ld [wPokedexNum], a
 	mbc5_push_bank
-	; The predef dispatcher still requires a low caller bank. Preserve
-	; the real caller above and enter a low bank only when necessary.
-	ldh a, [hLoadedROMBankHigh]
-	and a
-	jr z, .predefReady
-	ASSERT BANK(_PlayCry) < $100, "Audio requires a low ROM bank"
-	ld a, BANK(_PlayCry)
-	call SetRomBank
-.predefReady
 	predef IndexToPokedex
 	ld a, [wPokedexNum]
 	dec a

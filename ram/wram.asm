@@ -1025,8 +1025,8 @@ wAnimSoundID:: db
 ; used as a storage value for the bank to return to after a BankswitchHome (bankswitch in homebank)
 wBankswitchHomeSavedROMBank:: db
 
-; used as a temp storage value for the bank to switch to
-wBankswitchHomeTemp:: db
+; MBC5: saved bank bit 8; reuse the old bank-switch temporary byte.
+wBankswitchHomeSavedROMBankHigh:: db
 
 ; 0 = nothing bought or sold in pokemart
 ; 1 = bought or sold something in pokemart
@@ -1066,7 +1066,9 @@ wSpriteIndex:: db
 ; movement byte 2 of current sprite
 wCurSpriteMovement2:: db
 
-	ds 2
+; MBC5: predef caller bank bit 8, reusing existing padding.
+wPredefParentBankHigh:: db
+	ds 1
 
 ; sprite offset of sprite being controlled by NPC movement script
 wNPCMovementScriptSpriteOffset:: db

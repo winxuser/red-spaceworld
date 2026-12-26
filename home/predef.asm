@@ -8,28 +8,26 @@ Predef::
 
 	; A hack for LoadDestinationWarpPosition.
 	; See LoadTilesetHeader (predef $19).
-	ldh a, [hLoadedROMBank]
+	ldh a, [hLoadedROMBankHigh]
+	ld [wPredefParentBankHigh], a
+	mbc5_push_bank
 	ld [wPredefParentBank], a
 
-	push af
+	ASSERT BANK(GetPredefPointer) < $100, "Predef lookup must remain in a low bank"
 	ld a, BANK(GetPredefPointer)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	call GetPredefPointer
 
 	ld a, [wPredefBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 
 	ld de, .done
 	push de
 	jp hl
 .done
 
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
 
 GetPredefRegisters::
