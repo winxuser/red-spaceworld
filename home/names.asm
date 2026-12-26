@@ -1,10 +1,9 @@
 GetMonName::
 	push hl
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	ASSERT BANK(MonsterNames) < $100, "Legacy data lookup requires a low bank"
 	ld a, BANK(MonsterNames)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	ld a, [wNamedObjectIndex]
 	dec a
 	ld hl, MonsterNames
@@ -18,19 +17,16 @@ GetMonName::
 	ld hl, wNameBuffer + NAME_LENGTH - 1
 	ld [hl], '@'
 	pop de
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	pop hl
 	ret
 
 GetPokedexMonName::
 	push hl
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	ASSERT BANK(PokedexMonsterNames) < $100, "Legacy data lookup requires a low bank"
 	ld a, BANK(PokedexMonsterNames) ; gets the list named "PokedexMonsterNames"
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	ld a, [wNamedObjectIndex]
 	dec a
 	ld hl, PokedexMonsterNames
@@ -44,9 +40,7 @@ GetPokedexMonName::
 	ld hl, wNameBuffer + POKEDEX_NAME_LENGTH - 1
 	ld [hl], '@'
 	pop de
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	pop hl
 	ret
 

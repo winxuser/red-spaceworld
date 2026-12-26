@@ -19,16 +19,22 @@ UseItem::
 ; OUTPUT:
 ; clears carry flag if the item is tossed, sets carry flag if not
 TossItem::
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	ASSERT BANK(TossItem_) < $100, "Legacy item routine needs a low bank"
 	ld a, BANK(TossItem_)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	call TossItem_
+	; The caller needs the callee's carry flag. DE is already scratch
+	; in the original ABI, so use it to hold the returned AF briefly.
+	push af
 	pop de
+	call RestoreStackedROMBank
+	push de
+	pop af
+	pop de ; original low bank and flags, matching the legacy ABI
 	ld a, d
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	inc sp
+	inc sp ; discard saved high AF without changing flags
 	ret
 
 ; checks if an item is a key item

@@ -305,6 +305,8 @@ CheckForEngagingTrainers::
 	jr .trainerLoop
 
 SaveEndBattleTextPointers::
+	ldh a, [hLoadedROMBankHigh]
+	ld [wEndBattleTextRomBankHigh], a
 	ldh a, [hLoadedROMBank]
 	ld [wEndBattleTextRomBank], a
 	ld a, h
@@ -349,19 +351,19 @@ PrintEndBattleText::
 	res BIT_PRINT_END_BATTLE_TEXT, [hl]
 	pop hl
 	ret z
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	push bc
+	ld a, [wEndBattleTextRomBankHigh]
+	ld b, a
 	ld a, [wEndBattleTextRomBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank9
+	pop bc
 	push hl
 	farcall SaveTrainerName
 	ld hl, TrainerEndBattleText
 	rst _PrintText
 	pop hl
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	farcall SetEnemyTrainerToStayAndFaceAnyDirection
 	jp WaitForSoundToFinish
 

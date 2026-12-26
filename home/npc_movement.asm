@@ -28,16 +28,12 @@ RunNPCMovementScript::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	ld a, [wNPCMovementScriptBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	ld a, [wNPCMovementScriptFunctionNum]
 	call CallFunctionInTable
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
 
 .NPCMovementScriptPointerTables

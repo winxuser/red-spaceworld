@@ -31,8 +31,7 @@ GetName::
 	cp HM01
 	jp nc, GetMachineName
 .notMachine
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	push hl
 	push bc
 	push de
@@ -57,8 +56,7 @@ GetName::
 .otherEntries
 	; 2-7 = other names
 	ld a, [wPredefBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	ld a, [wNameListType]
 	dec a
 	add a
@@ -104,7 +102,5 @@ GetName::
 	pop de
 	pop bc
 	pop hl
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret

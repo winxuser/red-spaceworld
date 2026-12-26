@@ -1,16 +1,15 @@
 GetItemPrice::
 ; Stores item's price as BCD at hItemPrice (3 bytes)
 ; Input: [wCurItem] = item id
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	ld a, [wListMenuID]
 	cp MOVESLISTMENU
+	ASSERT BANK(ItemPrices) < $100, "Legacy data lookup requires a low bank"
 	ld a, BANK(ItemPrices)
 	jr nz, .ok
 	ld a, $f ; hardcoded Bank
 .ok
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	ld hl, wItemPrices
 	ld a, [hli]
 	ld h, [hl]
@@ -32,13 +31,11 @@ GetItemPrice::
 	ldh [hItemPrice], a
 	jr .done
 .getTMPrice
+	ASSERT BANK(GetMachinePrice) < $100, "Legacy data lookup requires a low bank"
 	ld a, BANK(GetMachinePrice)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	call GetMachinePrice
 .done
 	ld de, hItemPrice
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
