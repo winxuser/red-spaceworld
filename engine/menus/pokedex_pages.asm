@@ -516,8 +516,8 @@ DexTypeTextColors:
 	RGB 22,  5,  4 ; FIGHTING
 	RGB 10, 10, 23 ; FLYING
 	RGB 19,  5, 20 ; POISON
-	RGB 19, 12,  4 ; GROUND
-	RGB 15, 12,  4 ; ROCK
+	RGB 19, 10,  3 ; GROUND
+	RGB 12, 12, 12 ; ROCK
 	RGB  7, 15, 20 ; BIRD
 	RGB 12, 16,  3 ; BUG
 	RGB 12,  7, 18 ; GHOST
