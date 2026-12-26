@@ -483,26 +483,25 @@ HandlePokedexListMenu:
     jp .waitForInput
 
 .checkIfStartPressed
+	; START now opens the dex tools chooser; carry requests habitat.
+	farcall ShowPokedexTools
+	jr nc, .reloadAfterTools
 	call GetSelectedPokedexNum
-	push hl
-	push de
-	push bc
 	ld hl, wPokedexSeen
 	call IsPokemonBitSet
-	jr z, .skipArea
+	jr z, .reloadAfterTools
 	call PokedexToIndex
 	predef LoadTownMap_Nest
+.reloadAfterTools
 	call GBPalWhiteOut
 	call ClearScreen
 	call UpdateSprites
-	ld b, SET_PAL_POKEDEX
+	ld b, SET_PAL_GENERIC
 	call RunPaletteCommand
 	callfar LoadPokedexTilePatterns
 	call DrawPokedexUIBordersAndStats
-.skipArea
-	pop bc
-	pop de
-	pop hl
+	ld a, 1
+	ld [wPokedexSpritePending], a
 	jp .loop
 
 .buttonAPressed
@@ -559,28 +558,35 @@ DrawPokedexUIBordersAndStats:
 	lb bc, 16, 9
 	call TextBoxBorder
 
-	hlcoord 1, 11
+	hlcoord 1, 10
 	ld de, PokedexSeenText
 	call PlaceString
 	ld hl, wPokedexSeen
 	ld b, wPokedexSeenEnd - wPokedexSeen
 	call CountSetBits
 	ld de, wNumSetBits
-	hlcoord 3, 12
+	hlcoord 3, 11
 	lb bc, 1, 3
 	call PrintNumber
 
-	hlcoord 1, 15
+	hlcoord 1, 12
 	ld de, PokedexOwnText
 	call PlaceString
 	ld hl, wPokedexOwned
 	ld b, wPokedexOwnedEnd - wPokedexOwned
 	call CountSetBits
 	ld de, wNumSetBits
-	hlcoord 3, 16
+	hlcoord 3, 13
 	lb bc, 1, 3
 	call PrintNumber
+
+	hlcoord 1, 15
+	ld de, PokedexToolsHint
+	call PlaceString
 	ret
+
+PokedexToolsHint:
+	db "START<LF>TOOLS@"
 
 PokedexSeenText:
 	db "SEEN@"

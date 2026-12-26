@@ -1486,8 +1486,15 @@ ShowPokedexSelectedMove::
 	ld a, e
 	and a
 	ret z
+	jp ShowPokedexMoveByID
+
+; A = move ID. Shared detail viewer for learnsets, machines and Move Dex.
+ShowPokedexMoveByID::
+	and a
+	ret z
 	cp NUM_ATTACKS + 1
 	ret nc
+	ld e, a
 
 	; Keep the actual six-byte move record on the normal stack. Do not
 	; overwrite the current battle move or any saved Pokemon data.
@@ -1763,3 +1770,5 @@ GetDexMoveDescription:
 	ret
 
 INCLUDE "data/moves/dex_descriptions.asm"
+
+INCLUDE "engine/menus/move_dex.asm"
