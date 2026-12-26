@@ -547,7 +547,7 @@ StartMenu_TownMap::
 	call LoadGBPal
 	pop af
 	ldh [hTileAnimations], a
-	call DrawStartMenu
+	; RedisplayStartMenu draws the menu with a bank-safe farcall.
 	jp RedisplayStartMenu
 
 StartMenu_TrainerInfo::
