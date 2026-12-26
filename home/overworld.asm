@@ -774,9 +774,9 @@ HandleBlackOut::
 	call StopMusic
 	ld hl, wStatusFlags4
 	res BIT_BATTLE_OVER_OR_BLACKOUT, [hl]
+	ASSERT BANK(ResetStatusAndHalveMoneyOnBlackout) < $100, "Legacy map routine needs a low bank"
 	ld a, BANK(ResetStatusAndHalveMoneyOnBlackout) ; also BANK(PrepareForSpecialWarp) and BANK(SpecialEnterMap)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	call ResetStatusAndHalveMoneyOnBlackout
 	call PrepareForSpecialWarp
 	call PlayDefaultMusicFadeOutCurrent
@@ -804,9 +804,9 @@ HandleFlyWarpOrDungeonWarp::
 	set BIT_FLY_OR_DUNGEON_WARP, [hl]
 	res BIT_ALWAYS_ON_BIKE, [hl]
 	call LeaveMapAnim
+	ASSERT BANK(PrepareForSpecialWarp) < $100, "Legacy map routine needs a low bank"
 	ld a, BANK(PrepareForSpecialWarp)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	call PrepareForSpecialWarp
 	jp SpecialEnterMap
 
@@ -1451,11 +1451,9 @@ INCLUDE "data/tilesets/pair_collision_tile_ids.asm"
 
 ; this builds a tile map from the tile block map based on the current X/Y coordinates of the player's character
 LoadCurrentMapView::
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	ld a, [wTilesetBank]
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	ld a, [wCurrentTileBlockMapViewPointer] ; address of upper left corner of current map view
 	ld e, a
 	ld a, [wCurrentTileBlockMapViewPointer + 1]
@@ -1536,9 +1534,7 @@ LoadCurrentMapView::
     dec b
     jr nz, .rowLoop2
 
-    pop af
-    ldh [hLoadedROMBank], a
-    ld [rROMB], a
+    mbc5_pop_bank
 
     jp GenerateMapAttributesHome
 
@@ -2370,11 +2366,10 @@ LoadMapHeader::
 	ld a, [wCurMap]
 	ld c, a
 	ld b, $00
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	ASSERT BANK(MapSongBanks) < $100, "Legacy map routine needs a low bank"
 	ld a, BANK(MapSongBanks)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	; Select the music table using the current map group.
 	call GetMapSongByGroup
 	ld a, [hli]
@@ -2385,9 +2380,7 @@ LoadMapHeader::
 	ld a, BANK("Audio Engine 1")
 
 	ld [wMapMusicROMBank], a ; music 2
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
 
 ; function to copy map connection data from ROM to WRAM
@@ -2404,8 +2397,7 @@ CopyMapConnectionHeader::
 
 ; function to load map data
 LoadMapData::
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
 	call DisableLCD
 	ld a, HIGH(vBGMap0)
 	ld [wMapViewVRAMPointer + 1], a
@@ -2442,9 +2434,7 @@ LoadMapData::
 ;	call UpdateMusic6Times
 	call PlayDefaultMusicFadeOutCurrent
 .restoreRomBank
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
 
 ; Reuse the original $17-byte padding slot for nine-bit banking.

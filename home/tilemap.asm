@@ -20,6 +20,15 @@ UncompressSpriteFromDE::
 	ld [hl], d
 	jp UncompressSpriteData
 
+; BC = nine-bit source bank, DE = compressed source address.
+; Like the legacy entry, the source stream must fit in its own bank.
+UncompressSpriteFromDE9::
+	ld hl, wSpriteInputPtr
+	ld [hl], e
+	inc hl
+	ld [hl], d
+	jp UncompressSpriteData9
+
 SaveScreenTilesToBuffer2::
 	hlcoord 0, 0
 	ld de, wTileMapBackup2

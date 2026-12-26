@@ -173,4 +173,23 @@ TextCommand_FAR::
 	mbc5_pop_bank
 	jp NextTextCommand
 
+; Sprite color wrapper relocated from fixed ColorizationHome to make
+; room for the full bank save/restore without moving the header.
+ColorOverworldSpriteBanked:
+	ldh [hColorHackTmp], a ; Need to preserve value of 'a'
+
+	mbc5_push_bank
+
+	ASSERT BANK(ColorOverworldSprite) < $100, "Legacy color routine needs a low bank"
+	ld a, BANK(ColorOverworldSprite)
+	call SetRomBank
+
+	ldh a, [hColorHackTmp]
+	call ColorOverworldSprite
+
+	ldh [hColorHackTmp], a
+	mbc5_pop_bank
+	ldh a, [hColorHackTmp]
+	ret
+
 POPS

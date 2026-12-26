@@ -3,23 +3,25 @@
 	const BIT_USE_SPRITE_BUFFER_2 ; 0
 	const BIT_LAST_SPRITE_CHUNK   ; 1
 
-; bankswitches and runs _UncompressSpriteData
-; bank is given in a, sprite input stream is pointed to in wSpriteInputPtr
+; Legacy entry: A = low ROM bank byte.
+; wSpriteInputPtr points to the compressed input stream.
 UncompressSpriteData::
-	ld b, a
-	ldh a, [hLoadedROMBank]
-	push af
-	ld a, b
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	ld c, a
+	ld b, 0
+
+; Nine-bit entry: BC = source bank ($000-$1ff).
+; Use the existing decompressor and SRAM scratch buffers unchanged.
+; The complete caller bank is restored on return.
+UncompressSpriteData9::
+	mbc5_push_bank
+	ld a, c
+	call SetRomBank9
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
 	xor a
 	ld [rRAMB], a
 	call _UncompressSpriteData
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
 
 ; initializes necessary data to load a sprite and runs UncompressSpriteDataLoop

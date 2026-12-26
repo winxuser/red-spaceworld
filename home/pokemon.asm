@@ -126,19 +126,16 @@ LoadFrontSpriteByMonIndex::
 	ld de, vFrontPic
 	call LoadMonFrontSprite
 	pop hl
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	ASSERT BANK(CopyUncompressedPicToHL) < $100, "Legacy graphics lookup requires a low bank"
 	ld a, BANK(CopyUncompressedPicToHL)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	xor a
 	ldh [hStartTileID], a
 	call CopyUncompressedPicToHL
 	xor a
 	ld [wSpriteFlipped], a
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
 
 
@@ -415,11 +412,10 @@ GetwMoves::
 ; INPUT:
 ; [wCurSpecies] = pokemon ID
 GetMonHeader::
-	ldh a, [hLoadedROMBank]
-	push af
+	mbc5_push_bank
+	ASSERT BANK(BaseStats) < $100, "Legacy graphics lookup requires a low bank"
 	ld a, BANK(BaseStats)
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	call SetRomBank
 	push bc
 	push de
 	push hl
@@ -463,9 +459,7 @@ GetMonHeader::
 	pop hl
 	pop de
 	pop bc
-	pop af
-	ldh [hLoadedROMBank], a
-	ld [rROMB], a
+	mbc5_pop_bank
 	ret
 
 ; copy party pokemon's name to wNameBuffer

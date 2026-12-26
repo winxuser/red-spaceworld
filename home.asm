@@ -37,22 +37,7 @@ _InitGbcMode:
 ; Called once for each sprite. This needs to preserve variables, so it can't use
 ; BankSwitch.
 _ColorOverworldSprite::
-	ldh [hColorHackTmp], a ; Need to preserve value of 'a'
-
-	ldh a, [hLoadedROMBank]
-	push af
-
-	ld a, BANK(ColorOverworldSprite)
-	call SetRomBank
-
-	ldh a, [hColorHackTmp]
-	call ColorOverworldSprite
-
-	ldh [hColorHackTmp], a
-	pop af
-	call SetRomBank
-	ldh a, [hColorHackTmp]
-	ret
+	jp ColorOverworldSpriteBanked
 
 
 ; Soft reset code (clears memory then goes to normal code)
