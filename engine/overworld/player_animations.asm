@@ -47,8 +47,10 @@ EnterMapAnim::
 	pop hl
 	ld de, BirdSprite
 	ld hl, vNPCSprites
-	lb bc, BANK(BirdSprite), $0c
-	call CopyVideoData
+	lb bc, LOW(BANK(BirdSprite)), $0c
+	ld a, HIGH(BANK(BirdSprite))
+	rra
+	call CopyVideoData9
 	call LoadBirdSpriteGraphics
 	ld a, SFX_FLY
 	rst _PlaySound
@@ -252,12 +254,16 @@ DoFlyAnimation:
 LoadBirdSpriteGraphics:
 	ld de, BirdSprite
 	ld hl, vNPCSprites
-	lb bc, BANK(BirdSprite), 12
-	call CopyVideoData
+	lb bc, LOW(BANK(BirdSprite)), 12
+	ld a, HIGH(BANK(BirdSprite))
+	rra
+	call CopyVideoData9
 	ld de, BirdSprite tile 12 ; moving animation sprite
 	ld hl, vNPCSprites2
-	lb bc, BANK(BirdSprite), 12
-	jp CopyVideoData
+	lb bc, LOW(BANK(BirdSprite)), 12
+	ld a, HIGH(BANK(BirdSprite))
+	rra
+	jp CopyVideoData9
 
 InitFacingDirectionList:
 	ld a, [wSpritePlayerStateData1ImageIndex] ; (image index is locked to standing images)
@@ -387,14 +393,18 @@ FishingAnim:
 	jr z, .BoySpriteLoad
 	ld de, GreenSprite
 	ld hl, vNPCSprites
-	lb bc, BANK(GreenSprite), $c
+	lb bc, LOW(BANK(GreenSprite)), $c
+	ld a, HIGH(BANK(GreenSprite))
+	rra
 	jr .KeepLoadingSpriteStuff
 .BoySpriteLoad
 	ld de, RedSprite
 	ld hl, vNPCSprites
-	lb bc, BANK(RedSprite), $c
+	lb bc, LOW(BANK(RedSprite)), $c
+	ld a, HIGH(BANK(RedSprite))
+	rra
 .KeepLoadingSpriteStuff
-	call CopyVideoData
+	call CopyVideoData9
 		ld a, [wPlayerGender] ; added gender check
 		and a      ; added gender check
 	jr z, .BoyTiles ; skip loading Green's stuff if you're Red
@@ -495,10 +505,7 @@ FishingRodOAM:
 	dbsprite 11, 10,  0,  0, $fe, OAM_XFLIP ; right
 
 MACRO fishing_gfx
-	dw \1
-	db \2
-	db BANK(\1)
-	dw vNPCSprites tile \3
+	anim_gfx9 \1, 0, \2, vNPCSprites tile \3
 ENDM
 
 RedFishingTiles:
@@ -507,11 +514,15 @@ RedFishingTiles:
 	fishing_gfx RedFishingTilesSide,  2, $0a
 	fishing_gfx RedFishingRodTiles,   3, $fd
 
+	ASSERT @ - RedFishingTiles == 4 * ANIM_GFX_DESC_SIZE
+
 GreenFishingTiles:
 	fishing_gfx GreenFishingTilesFront, 2, $02
 	fishing_gfx GreenFishingTilesBack,  2, $06
 	fishing_gfx GreenFishingTilesSide,  2, $0a
 	fishing_gfx RedFishingRodTiles,     3, $fd
+
+	ASSERT @ - GreenFishingTiles == 4 * ANIM_GFX_DESC_SIZE
 
 _HandleMidJump::
 	ld a, [wPlayerJumpingYScreenCoordsIndex]

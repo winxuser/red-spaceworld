@@ -1,8 +1,5 @@
 MACRO mon_icon_header
-	dw \1 tile \2
-	db \3
-	db BANK(\1)
-	dw vSprites tile (\4)
+	anim_gfx9 \1, \2, \3, vSprites tile (\4)
 ENDM
 
 MonPartySpritePointers:
@@ -35,3 +32,4 @@ MonPartySpritePointers:
 	mon_icon_header QuadrupedIconFrame2,  0, 1, ICONOFFSET + ICON_QUADRUPED << 2
 	mon_icon_header QuadrupedIconFrame2,  1, 1, ICONOFFSET + ICON_QUADRUPED << 2 + 2
 	mon_icon_header TradeBubbleIconGFX,   4, 4, ICONOFFSET + ICON_TRADEBUBBLE << 2
+	ASSERT @ - MonPartySpritePointers == NUM_MON_PARTY_SPRITE_DESCRIPTORS * ANIM_GFX_DESC_SIZE

@@ -151,78 +151,80 @@ PartyMonSpeeds:
 	db 5, 16, 32
 
 LoadMonPartySpriteGfx:
-; Load mon party sprite tile patterns into VRAM during V-blank.
 	ld hl, MonPartySpritePointers
-	ld a, $1c
+	ld a, NUM_MON_PARTY_SPRITE_DESCRIPTORS
 
 LoadAnimSpriteGfx:
-; Load animated sprite tile patterns into VRAM during V-blank. hl is the address
-; of an array of structures that contain arguments for CopyVideoData and a is
-; the number of structures in the array.
-	ld bc, $0
+; HL = graphics descriptors, A = record count. Transfers during VBlank.
+	and a
+	ret z
 .loop
 	push af
-	push bc
 	push hl
-	add hl, bc
-	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	ld d, a
-	ld a, [hli]
-	ld c, a
-	ld a, [hli]
-	ld b, a
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	call CopyVideoData
+	read_anim_gfx9
+	call CopyVideoData9
 	pop hl
-	pop bc
-	ld a, $6
-	add c
-	ld c, a
+	ld bc, ANIM_GFX_DESC_SIZE
+	add hl, bc
 	pop af
 	dec a
 	jr nz, .loop
 	ret
 
 LoadMonPartySpriteGfxWithLCDDisabled:
-; Load mon party sprite tile patterns into VRAM immediately by disabling the
-; LCD.
 	call DisableLCD
 	ld hl, MonPartySpritePointers
-	ld a, $1c
-	ld bc, $0
+	ld a, NUM_MON_PARTY_SPRITE_DESCRIPTORS
+	call LoadAnimSpriteGfxLCDOff
+	jp EnableLCD
+
+LoadAnimSpriteGfxLCDOff:
+; Same descriptors, immediate transfer. LCD must already be disabled.
+	and a
+	ret z
 .loop
 	push af
-	push bc
 	push hl
+	ld bc, 4
 	add hl, bc
 	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	ld d, a
-	push de
-	ld a, [hli]
 	ld c, a
-	swap c
-	ld b, $0
+	ld b, 0
+	REPT 4
+		sla c
+		rl b
+	ENDR
 	ld a, [hli]
-	ld e, [hl]
-	inc hl
+	ld e, a
 	ld d, [hl]
 	pop hl
-	call FarCopyData2
+	push hl
+	call FarCopyData9
 	pop hl
-	pop bc
-	ld a, $6
-	add c
-	ld c, a
+	ld bc, ANIM_GFX_DESC_SIZE
+	add hl, bc
 	pop af
 	dec a
 	jr nz, .loop
-	jp EnableLCD
+	ret
+
+IF DEF(_MBC5_TEST)
+MBC5DiagnosticLoadAnimVBlank::
+	ld hl, .table
+	ld a, 2
+	jp LoadAnimSpriteGfx
+.table
+	anim_gfx9 MBC5DiagnosticIconUpper, 0, 1, vSprites tile $18
+	anim_gfx9 MBC5DiagnosticIconUpper, 4, 1, vSprites tile $19
+
+MBC5DiagnosticLoadAnimLCDOff::
+	ld hl, .table
+	ld a, 2
+	jp LoadAnimSpriteGfxLCDOff
+.table
+	anim_gfx9 MBC5DiagnosticIconUpper, 0, 1, vSprites tile $1a
+	anim_gfx9 MBC5DiagnosticIconUpper, 4, 1, vSprites tile $1b
+ENDC
 
 INCLUDE "data/icon_pointers.asm"
 
@@ -287,33 +289,21 @@ UnusedPartyMonSpriteFunction:
 	push af
 	ld hl, vSprites tile $00
 	call .LoadTilePatterns
-	pop af
-	add $54
-	ld hl, vSprites tile $04
-	call .LoadTilePatterns
-	xor a
-	ld [wMonPartySpriteSpecies], a
-	jr WriteMonPartySpriteOAMBySpecies
-
-.LoadTilePatterns
-	push hl
+	; The original index arithmetic is unreliable; never read past the table.
 	add a
-	ld c, a
-	ld b, 0
-	ld hl, MonPartySpritePointers
-	add hl, bc
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
+	ret c
+	cp NUM_MON_PARTY_SPRITE_DESCRIPTORS
+	ret nc
+	push hl
 	ld e, a
-	ld a, [hli]
-	ld d, a
-	ld a, [hli]
-	ld c, a
-	ld a, [hli]
-	ld b, a
+	ld d, 0
+	ld hl, MonPartySpritePointers
+	REPT ANIM_GFX_DESC_SIZE
+		add hl, de
+	ENDR
+	read_anim_gfx9
 	pop hl
-	jp CopyVideoData
+	jp CopyVideoData9
 
 WriteMonPartySpriteOAM:
 ; Write the OAM blocks for the first animation frame into the OAM buffer and

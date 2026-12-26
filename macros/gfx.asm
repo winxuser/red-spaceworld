@@ -20,3 +20,30 @@ MACRO? dbsprite
 ; x tile, y tile, x pixel, y pixel, vtile offset, attributes
 	db (\2 * TILE_WIDTH) % $100 + \4, (\1 * TILE_WIDTH) % $100 + \3, \5, \6
 ENDM
+
+; Seven-byte animation graphics record: bank, source, tile count, VRAM address.
+MACRO anim_gfx9
+	ASSERT BANK(\1) < $200
+	ASSERT (\3) > 0 && (\3) <= $ff
+	dw BANK(\1), \1 tile (\2)
+	db \3
+	dw \4
+ENDM
+
+; HL = record; returns B = bank low, carry = bank bit 8,
+; C = tile count, DE = source, HL = VRAM destination.
+MACRO read_anim_gfx9
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	rra
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+ENDM

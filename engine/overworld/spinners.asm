@@ -17,33 +17,19 @@ LoadSpinnerArrowTiles::
 	ld a, [wSimulatedJoypadStatesIndex]
 	bit 0, a ; even or odd?
 	jr nz, .alternateGraphics
-	ld de, 6 * 4
+	ld de, ANIM_GFX_DESC_SIZE * 4
 	add hl, de
 .alternateGraphics
 	ld a, $4
-	ld bc, $0
+
 .loop
 	push af
 	push hl
-	push bc
-	add hl, bc
-	ld a, [hli]
-	ld e, a
-	ld a, [hli]
-	ld d, a
-	ld a, [hli]
-	ld c, a
-	ld a, [hli]
-	ld b, a
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	call CopyVideoData
-	pop bc
-	ld a, $6
-	add c
-	ld c, a
+	read_anim_gfx9
+	call CopyVideoData9
 	pop hl
+	ld bc, ANIM_GFX_DESC_SIZE
+	add hl, bc
 	pop af
 	dec a
 	jr nz, .loop

@@ -329,7 +329,8 @@ MBC5DiagnosticIconTests:
 	push af
 	call EnableLCD
 	pop af
-	ret
+	ret nc
+	jp MBC5DiagnosticAnimationTests
 
 .checkFrame
 	ld a, [hli]
@@ -337,6 +338,47 @@ MBC5DiagnosticIconTests:
 	jr nz, .fail
 	dec b
 	jr nz, .checkFrame
+	scf
+	ret
+.fail
+	and a
+	ret
+
+MBC5DiagnosticAnimationTests:
+	; Copy two distinct tiles from bank $1ff through the shared loaders.
+	xor a
+	ldh [rVBK], a
+	farcall MBC5DiagnosticLoadAnimVBlank
+	call DisableLCD
+	ld hl, vSprites tile $18
+	ld c, $a5
+	call .checkTile
+	jr nc, .resumeLCD
+	ld hl, vSprites tile $19
+	ld c, $3c
+	call .checkTile
+	jr nc, .resumeLCD
+	farcall MBC5DiagnosticLoadAnimLCDOff
+	ld hl, vSprites tile $1a
+	ld c, $a5
+	call .checkTile
+	jr nc, .resumeLCD
+	ld hl, vSprites tile $1b
+	ld c, $3c
+	call .checkTile
+.resumeLCD
+	push af
+	call EnableLCD
+	pop af
+	ret
+.checkTile
+	ld b, 1 tiles
+.loop
+	ld a, [hli]
+	cp c
+	jr nz, .fail
+	dec b
+	jr nz, .loop
 	scf
 	ret
 .fail

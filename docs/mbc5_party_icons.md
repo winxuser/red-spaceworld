@@ -40,5 +40,5 @@ and the restoration of the calling bank. As with the existing diagnostic,
 a green screen reports success and red reports failure. No game save is
 needed. The extra entry is never part of regular gameplay builds.
 
-The six-byte legacy animation tile table (generic icon, fishing, spinner)
-still uses its old bank-byte format. That is a separate conversion item.
+The shared animation graphics tables also use nine-bit banks; see
+[animation graphics](mbc5_animation_graphics.md).

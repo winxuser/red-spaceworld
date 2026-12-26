@@ -2,10 +2,7 @@ MACRO spinner
 ; \1: source
 ; \2: offset (BANK() chokes on literals)
 ; \3: dest
-	dw \1 tile \2
-	db 1
-	db BANK(\1)
-	dw vTileset tile \3
+	anim_gfx9 \1, \2, 1, vTileset tile \3
 ENDM
 
 FacilitySpinnerArrows:
@@ -18,6 +15,8 @@ FacilitySpinnerArrows:
 	spinner Facility_GFX,          $30, $30
 	spinner Facility_GFX,          $31, $31
 
+	ASSERT @ - FacilitySpinnerArrows == 8 * ANIM_GFX_DESC_SIZE
+
 GymSpinnerArrows:
 	spinner SpinnerArrowAnimTiles, 1,   $3c
 	spinner SpinnerArrowAnimTiles, 3,   $3d
@@ -27,3 +26,4 @@ GymSpinnerArrows:
 	spinner Gym_GFX,               $3d, $3d
 	spinner Gym_GFX,               $4c, $4c
 	spinner Gym_GFX,               $4d, $4d
+	ASSERT @ - GymSpinnerArrows == 8 * ANIM_GFX_DESC_SIZE
