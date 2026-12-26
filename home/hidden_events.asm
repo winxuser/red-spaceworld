@@ -14,8 +14,9 @@ CheckForHiddenEventOrBookshelfOrCardKeyDoor::
 	ldh a, [hDidntFindAnyHiddenEvent]
 	and a
 	jr nz, .hiddenEventNotFound
-	ld a, [wHiddenEventFunctionRomBank]
-	call SetRomBank
+	ld a, e ; bank low, B = bank bit 8
+	call SetRomBank9
+	ld b, d ; restore matched Y coordinate
 	ld de, .returnAddress
 	push de
 	jp hl

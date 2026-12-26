@@ -75,9 +75,18 @@ CheckForHiddenEvent::
 	ld [wHiddenEventFunctionArgument], a
 	ld a, [hli]
 	ld [wHiddenEventFunctionRomBank], a
+	ld e, a ; bank low
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	; Return B = bank bit 8, D = original Y register.
+	; C still contains X. The ROM0 caller restores B after switching.
+	ld d, b
+	ld a, h
+	rlca
+	ld b, 0
+	rl b
+	res 7, h
 	ret
 .noMatch
 	ld a, $ff

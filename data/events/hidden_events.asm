@@ -108,16 +108,20 @@ MACRO hidden_event
 	db \2 ; y coord
 	db \1 ; x coord
 	db \4 ; function argument
-	ASSERT BANK(\3) < $100, "Legacy hidden event handler must remain in a low bank"
-	dba \3 ; event function
+	ASSERT BANK(\3) < $200, "Hidden event handler exceeds MBC5 bank range"
+	ASSERT \3 >= 0 && \3 < $8000, "Hidden event handler must be in ROM"
+	db LOW(BANK(\3))
+	dw \3 | (HIGH(BANK(\3)) << 15) ; bit 15 holds bank bit 8
 ENDM
 
 MACRO hidden_text_predef
 	db \2 ; y coord
 	db \1 ; x coord
 	db_tx_pre \4 ; text id
-	ASSERT BANK(\3) < $100, "Legacy hidden event handler must remain in a low bank"
-	dba \3 ; event function
+	ASSERT BANK(\3) < $200, "Hidden event handler exceeds MBC5 bank range"
+	ASSERT \3 >= 0 && \3 < $8000, "Hidden event handler must be in ROM"
+	db LOW(BANK(\3))
+	dw \3 | (HIGH(BANK(\3)) << 15) ; bit 15 holds bank bit 8
 ENDM
 
 ; Some hidden events use SPRITE_FACING_* values,
