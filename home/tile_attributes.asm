@@ -4,7 +4,7 @@ SECTION "Tile Attribute Home", ROM0
 ; into the surrounding attribute buffer in WRAM4.
 ;
 ; INPUT:
-;   a  = source ROM bank
+;   bc = source ROM bank ($001-$1ff)
 ;   hl = source attribute data
 ;   de = destination in WRAM4
 ;
@@ -12,22 +12,17 @@ SECTION "Tile Attribute Home", ROM0
 ; Requires WRAM bank 1 on entry.
 
 CopyMetatileAttributes::
-    ld b, a
-
-    ; Preserve the current ROM bank.
-    ldh a, [hLoadedROMBank]
-    push af
-
     ; Preserve and temporarily disable interrupts.
+    ; The caller's full ROM bank remains in the unchanged HRAM shadows.
     ldh a, [rIE]
     push af
     xor a
     ldh [rIE], a
 
-    ; Select the low attribute ROM bank without changing the shadows.
-    ld a, b
+    ; Select both attribute ROM bank registers without changing the shadows.
+    ld a, c
     ld [rROMB0], a
-    xor a
+    ld a, b
     ld [rROMB1], a
 
     ; Select attribute WRAM bank.
@@ -65,7 +60,6 @@ CopyMetatileAttributes::
     ld c, a
 
     ; Restore both ROM bank registers from the unchanged shadows.
-    pop af
     call RestoreRomBank9
 
     ; Restore interrupts.

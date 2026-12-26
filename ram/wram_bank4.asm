@@ -18,7 +18,7 @@ wRedrawRowOrColumnSrcAttributes::
 wRedrawRowOrColumnSrcAttributesEnd::
 
 ; Current tileset attribute source.
-wTilesetAttributeBank:: db
+wTilesetAttributeBank:: dw ; nine-bit ROM bank (little-endian)
 wTilesetAttributePointer:: dw
 
 wAttributeRAMUsedEnd::

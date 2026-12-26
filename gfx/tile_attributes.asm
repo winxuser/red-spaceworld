@@ -1,12 +1,11 @@
 SECTION "Tile Attribute Pointers", ROMX
 
 MACRO attribute_pointer
-    db BANK(\1)
-    dw \1
+    dw BANK(\1), \1
 ENDM
 
 TilesetAttributePointers::
-    table_width 3
+    table_width 4
     attribute_pointer Overworld_Attributes
     attribute_pointer RedsHouse_Attributes
     attribute_pointer Mart_Attributes

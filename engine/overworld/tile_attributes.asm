@@ -4,48 +4,42 @@
 ;   a = tileset ID
 ;
 ; OUTPUT:
-;   a = attribute ROM bank
+;   bc = nine-bit attribute ROM bank
 ;   hl = attribute data address
 ;   carry set on success
 ;   carry clear on invalid tileset
 ;
-; Preserves BC and DE.
+; Preserves DE.
 
 GetTilesetAttributePointer::
     cp NUM_TILESETS
     jr nc, .invalid
 
-    push bc
     push de
 
-    ; Calculate tileset ID * 3 using 16-bit arithmetic.
-    ld c, a
-    ld b, 0
-    ld h, b
-    ld l, c
+    ; Four bytes per entry: bank word, address word.
+    ld l, a
+    ld h, 0
     add hl, hl
-    add hl, bc
-
+    add hl, hl
     ld de, TilesetAttributePointers
     add hl, de
 
-    ; Read the ROM bank and address.
-    ld a, [hli]
-    ld e, [hl]
+    ld c, [hl]
     inc hl
-    ld d, [hl]
-
-    ld h, d
-    ld l, e
+    ld b, [hl]
+    inc hl
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
 
     pop de
-    pop bc
-
     scf
     ret
 
 .invalid
     xor a
+    ld bc, 0
     ld hl, 0
     ret
 
@@ -149,13 +143,16 @@ LoadTilesetAttributes::
     call GetTilesetAttributePointer
     jr nc, .failure
 
-    ; Preserve the attribute bank and pointer.
+    ; Preserve the attribute pointer in DE; BC holds the full bank.
     ld d, h
     ld e, l
-    ld c, a
 
-    ; Store the attribute ROM bank.
+    ; Store both bytes of the attribute ROM bank.
     ld hl, wTilesetAttributeBank
+    ld a, c
+    call WriteAttributeRAMByte
+    inc hl
+    ld a, b
     call WriteAttributeRAMByte
 
     ; Store the low byte of the pointer.
@@ -264,19 +261,21 @@ GenerateSurroundingAttributes::
 ; Clobbers AF, BC, DE and HL.
 
 DrawAttributeBlock::
-    ; Preserve the destination address.
+    ; Preserve the destination address and metatile ID.
     push hl
+    push bc
 
     ; Retrieve the current attribute data source.
     ld a, [wCurMapTileset]
     call GetTilesetAttributePointer
+    pop de ; E = original metatile ID; carry is unchanged
     jr nc, .invalid
 
-    ; Preserve the source ROM bank.
-    push af
+    ; Preserve the full source ROM bank while calculating the offset.
+    push bc
 
     ; Calculate metatile ID * 16.
-    ld a, c
+    ld a, e
     swap a
     ld b, a
     and $f0
@@ -289,7 +288,7 @@ DrawAttributeBlock::
     add hl, bc
 
     ; Restore ROM bank and destination.
-    pop af
+    pop bc
     pop de
 
     ; Copy the 4x4 attribute block into WRAM4.
@@ -540,25 +539,19 @@ LoadTilesetBank1Graphics::
     cp NUM_TILESETS
     ret nc
 
-    ; Calculate tileset ID * 3.
-    ld c, a
-    ld b, 0
-    ld hl, TilesetBank1GraphicsPointers
-    add hl, bc
-    add hl, bc
-    add hl, bc
-
-    ; Retrieve the source ROM bank.
-    ld a, [hli]
-    and a
-    ret z
-
-    ld b, a
-
-    ; Retrieve the source graphics pointer.
-    ld a, [hli]
-    ld h, [hl]
+    ; Four bytes per entry: bank word, address word.
     ld l, a
+    ld h, 0
+    add hl, hl
+    add hl, hl
+    ld de, TilesetBank1GraphicsPointers
+    add hl, de
+
+    ; Bank zero means no graphics. Test both bytes so $100 is valid.
+    ld a, [hli]
+    or [hl]
+    ret z
+    dec hl ; HL points to the full far pointer
 
     ; Preserve and mask interrupts.
     ldh a, [rIE]
@@ -570,11 +563,10 @@ LoadTilesetBank1Graphics::
     ld a, 1
     ldh [rVBK], a
 
-    ; Load the extended graphics.
-    ld a, b
+    ; Load the extended graphics using the full nine-bit far pointer.
     ld de, vTileset
     ld bc, MAP_TILESET_BANK1_SIZE tiles
-    call FarCopyData2
+    call FarCopyData9
 
     ; Restore VRAM bank 0.
     xor a
@@ -586,12 +578,12 @@ LoadTilesetBank1Graphics::
     ret
 
 ; Optional VRAM bank 1 graphics for each tileset.
-; Each entry contains a ROM bank and a 16-bit pointer.
-; A zero bank indicates no additional graphics.
+; Each entry contains a bank word and a 16-bit pointer.
+; A zero bank word indicates no additional graphics.
 
 INCLUDE "data/tilesets/bank1_graphics.asm"
 
-ASSERT TilesetBank1GraphicsPointersEnd - TilesetBank1GraphicsPointers == NUM_TILESETS * 3
+ASSERT TilesetBank1GraphicsPointersEnd - TilesetBank1GraphicsPointers == NUM_TILESETS * 4
 
 ; Save the current overworld tile IDs and attributes
 ; before drawing a menu or dialogue box.
