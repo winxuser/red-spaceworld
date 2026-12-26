@@ -235,6 +235,7 @@ ROMX $44
     "Tile Attribute Pointers"
     "Tile Attribute Engine"
     "Player Sprite Banking"
+    "Pokedex Detail Pages"
 ROMX $45
 	"Map Header Pointers"
 	"Map Header Banks"

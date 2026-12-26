@@ -455,3 +455,8 @@ INCLUDE "engine/menus/choose_quantity.asm"
 SECTION "Tile Attribute Engine", ROMX
 
 INCLUDE "engine/overworld/tile_attributes.asm"
+
+
+SECTION "Pokedex Detail Pages", ROMX, BANK[$44]
+
+INCLUDE "engine/menus/pokedex_pages.asm"

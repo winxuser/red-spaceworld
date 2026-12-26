@@ -1,3 +1,8 @@
+; Detail-page IDs. Standalone registration screens keep their legacy controls.
+DEF DEX_DETAIL_INFO EQU 0
+DEF DEX_DETAIL_STATS EQU 1
+DEF DEX_DETAIL_STANDALONE EQU $ff
+
 ShowPokedexMenu:
     ld a, [wListScrollOffset]
     push af
@@ -58,6 +63,8 @@ ShowPokedexMenu:
 	jr z, .doPokemonListMenu ; if not seen, ignore A press and return to list
 
 	call PokedexToIndex
+	xor a ; DEX_DETAIL_INFO
+	ld [wPokedexDetailPage], a
 	call ShowPokedexDataInternal ; Call data screen as a subroutine to keep the stack balanced
 
 	; Reload graphics and palettes cleanly upon returning from the data entry
@@ -573,6 +580,8 @@ IsPokemonBitSet:
 	ret
 
 ShowPokedexData:
+	ld a, DEX_DETAIL_STANDALONE
+	ld [wPokedexDetailPage], a
 	call GBPalWhiteOutWithDelay3
 	call ClearScreen
 	call UpdateSprites
@@ -597,32 +606,16 @@ ShowPokedexDataInternal:
 	xor a
 	ldh [hTileAnimations], a
 
-	hlcoord 0, 0
-	ld de, 1
-	lb bc, $64, SCREEN_WIDTH
-	call DrawTileLine
-
-	hlcoord 0, 17
-	ld b, $6f
-	call DrawTileLine
-
-	hlcoord 0, 1
-	ld de, 20
-	lb bc, $66, $10
-	call DrawTileLine
-
-	hlcoord 19, 1
-	ld b, $67
-	call DrawTileLine
-
-	ld a, $63
-	ldcoord_a 0, 0
-	ld a, $65
-	ldcoord_a 19, 0
-	ld a, $6c
-	ldcoord_a 0, 17
-	ld a, $6e
-	ldcoord_a 19, 17
+	farcall DrawPokedexDetailFrame
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_STATS
+	jp z, .drawStatsPage
+	cp DEX_DETAIL_STANDALONE
+	jr z, .drawOverview
+	hlcoord 3, 0
+	ld de, PokedexInfoPageTitle
+	call PlaceString
+.drawOverview
 
 	hlcoord 0, 9
 	ld de, PokedexDataDividerLine
@@ -757,10 +750,13 @@ ShowPokedexDataInternal:
 	call TextCommandProcessor
 	xor a
 	ldh [hClearLetterPrintingDelayFlags], a
+	jr .waitForButtonPress
+.drawStatsPage
+	farcall DrawPokedexStatsPage
 .waitForButtonPress
 	call JoypadLowSensitivity
 	ldh a, [hJoy5]
-	and PAD_A | PAD_B | PAD_SELECT | PAD_UP | PAD_DOWN
+	and PAD_A | PAD_B | PAD_SELECT | PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT
 	jr z, .waitForButtonPress
 
 	bit B_PAD_SELECT, a
@@ -772,11 +768,29 @@ ShowPokedexDataInternal:
 	bit B_PAD_DOWN, a
 	jp nz, .nextPokedexEntry
 
+	and PAD_LEFT | PAD_RIGHT
+	jr nz, .switchDetailPage
 	jp .exitDataScreen
 
+.switchDetailPage
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_STANDALONE
+	jr z, .waitForButtonPress
+	; A held direction must not flip pages repeatedly during redraw.
+	ldh a, [hJoyPressed]
+	and PAD_LEFT | PAD_RIGHT
+	jr z, .waitForButtonPress
+	ld a, [wPokedexDetailPage]
+	xor 1 ; INFO <-> STATS
+	ld [wPokedexDetailPage], a
+	jp .reloadDetailPage
+
 .toggleShinyPreview
-    call TogglePokedexShinyPreview
-    jr .waitForButtonPress
+	ld a, [wPokedexDetailPage]
+	cp DEX_DETAIL_STATS
+	jr z, .waitForButtonPress ; no picture on the stats page
+	call TogglePokedexShinyPreview
+	jr .waitForButtonPress
 
 .exitDataScreen
 	pop af
@@ -845,6 +859,7 @@ ShowPokedexDataInternal:
 	pop af
 
 	; Restore tile animation state before reopening.
+.reloadDetailPage
 	pop af
 	ldh [hTileAnimations], a
 
@@ -857,6 +872,9 @@ ShowPokedexDataInternal:
 	ld [wPokedexNum], a
 	jp .waitForButtonPress
 
+PokedexInfoPageTitle:
+	db "INFO 1/2  L/R@"
+
 HeightWeightText:
 	db   "HT  ?′??″"
 	next "WT   ???lb@"
@@ -865,18 +883,6 @@ PokedexDataDividerLine:
 	db $68, $69, $6B, $69, $6B, $69, $6B, $69, $6B, $6B
 	db $6B, $6B, $69, $6B, $69, $6B, $69, $6B, $69, $6A
 	db "@"
-
-DrawTileLine:
-	push bc
-	push de
-.loop
-	ld [hl], b
-	add hl, de
-	dec c
-	jr nz, .loop
-	pop de
-	pop bc
-	ret
 
 INCLUDE "data/pokemon/dex_entries.asm"
 

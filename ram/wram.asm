@@ -306,7 +306,7 @@ wMenuWatchMovingOutOfBounds:: db
 
 wTradeCenterPointerTableIndex:: db
 
-	ds 1
+wPokedexDetailPage:: db ; transient detail-page state (reuses existing padding)
 
 ; destination pointer for text output
 ; this variable is written to, but is never read from
