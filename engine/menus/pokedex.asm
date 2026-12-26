@@ -644,9 +644,12 @@ ShowPokedexDataInternal:
 	call PlaceString
 .drawOverview
 
-	hlcoord 0, 9
-	ld de, PokedexDataDividerLine
-	call PlaceString
+	; These are raw tile IDs ($58-$5a), not text characters. In the
+	; text engine $58 prompts for A/B and $59/$5a expand battle names.
+	ld hl, PokedexDataDividerLine
+	decoord 0, 9
+	ld bc, SCREEN_WIDTH
+	rst _CopyData
 
 	hlcoord 9, 6
 	ld de, HeightWeightText
@@ -1041,7 +1044,9 @@ PokedexDataDividerLine:
 	REPT SCREEN_WIDTH - 2
 		db DEX_FRAME_DIVIDER
 	ENDR
-	db DEX_FRAME_DIV_RIGHT, "@"
+	db DEX_FRAME_DIV_RIGHT
+PokedexDataDividerLineEnd:
+	ASSERT PokedexDataDividerLineEnd - PokedexDataDividerLine == SCREEN_WIDTH
 
 INCLUDE "data/pokemon/dex_entries.asm"
 
