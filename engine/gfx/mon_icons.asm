@@ -85,7 +85,7 @@ IF USE_CUSTOM_PARTY_ICONS
 	ld e, a
 	farcall FindCustomPartyIconGfx
 
-	; E = 1 if custom artwork exists.
+	; E is nonzero if custom artwork exists (1 low bank, 3 upper).
 	ld a, e
 	and a
 	jr z, .checkFallback

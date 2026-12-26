@@ -3,623 +3,472 @@
 
 CustomPartyIconPointers::
     db ABRA
-    db BANK(CustomAbraIcon)
-    dw CustomAbraIcon
+    mbc5_farptr CustomAbraIcon
 
     db AERODACTYL
-    db BANK(CustomAerodactylIcon)
-    dw CustomAerodactylIcon
+    mbc5_farptr CustomAerodactylIcon
 
     db ALAKAZAM
-    db BANK(CustomAlakazamIcon)
-    dw CustomAlakazamIcon
+    mbc5_farptr CustomAlakazamIcon
 
     db ARBOK
-    db BANK(CustomArbokIcon)
-    dw CustomArbokIcon
+    mbc5_farptr CustomArbokIcon
 
     db ARCANINE
-    db BANK(CustomArcanineIcon)
-    dw CustomArcanineIcon
+    mbc5_farptr CustomArcanineIcon
 
     db ARTICUNO
-    db BANK(CustomArticunoIcon)
-    dw CustomArticunoIcon
+    mbc5_farptr CustomArticunoIcon
 
     db BEEDRILL
-    db BANK(CustomBeedrillIcon)
-    dw CustomBeedrillIcon
+    mbc5_farptr CustomBeedrillIcon
 
     db BELLSPROUT
-    db BANK(CustomBellsproutIcon)
-    dw CustomBellsproutIcon
+    mbc5_farptr CustomBellsproutIcon
 
     db BLASTOISE
-    db BANK(CustomBlastoiseIcon)
-    dw CustomBlastoiseIcon
+    mbc5_farptr CustomBlastoiseIcon
 
     db BOBO
-    db BANK(CustomBoboIcon)
-    dw CustomBoboIcon
+    mbc5_farptr CustomBoboIcon
 
     db BULBASAUR
-    db BANK(CustomBulbasaurIcon)
-    dw CustomBulbasaurIcon
+    mbc5_farptr CustomBulbasaurIcon
 
     db BUTTERFREE
-    db BANK(CustomButterfreeIcon)
-    dw CustomButterfreeIcon
+    mbc5_farptr CustomButterfreeIcon
 
     db CATERPIE
-    db BANK(CustomCaterpieIcon)
-    dw CustomCaterpieIcon
+    mbc5_farptr CustomCaterpieIcon
 
     db CHANSEY
-    db BANK(CustomChanseyIcon)
-    dw CustomChanseyIcon
+    mbc5_farptr CustomChanseyIcon
 
     db CHARIZARD
-    db BANK(CustomCharizardIcon)
-    dw CustomCharizardIcon
+    mbc5_farptr CustomCharizardIcon
 
     db CHARMANDER
-    db BANK(CustomCharmanderIcon)
-    dw CustomCharmanderIcon
+    mbc5_farptr CustomCharmanderIcon
 
     db CHARMELEON
-    db BANK(CustomCharmeleonIcon)
-    dw CustomCharmeleonIcon
+    mbc5_farptr CustomCharmeleonIcon
 
     db CLEFABLE
-    db BANK(CustomClefableIcon)
-    dw CustomClefableIcon
+    mbc5_farptr CustomClefableIcon
 
     db CLEFAIRY
-    db BANK(CustomClefairyIcon)
-    dw CustomClefairyIcon
+    mbc5_farptr CustomClefairyIcon
 
     db CLOYSTER
-    db BANK(CustomCloysterIcon)
-    dw CustomCloysterIcon
+    mbc5_farptr CustomCloysterIcon
 
     db CUBONE
-    db BANK(CustomCuboneIcon)
-    dw CustomCuboneIcon
+    mbc5_farptr CustomCuboneIcon
 
     db DEWGONG
-    db BANK(CustomDewgongIcon)
-    dw CustomDewgongIcon
+    mbc5_farptr CustomDewgongIcon
 
     db DIGLETT
-    db BANK(CustomDiglettIcon)
-    dw CustomDiglettIcon
+    mbc5_farptr CustomDiglettIcon
 
     db DITTO
-    db BANK(CustomDittoIcon)
-    dw CustomDittoIcon
+    mbc5_farptr CustomDittoIcon
 
     db DODRIO
-    db BANK(CustomDodrioIcon)
-    dw CustomDodrioIcon
+    mbc5_farptr CustomDodrioIcon
 
     db DODUO
-    db BANK(CustomDoduoIcon)
-    dw CustomDoduoIcon
+    mbc5_farptr CustomDoduoIcon
 
     db DRAGONAIR
-    db BANK(CustomDragonairIcon)
-    dw CustomDragonairIcon
+    mbc5_farptr CustomDragonairIcon
 
     db DRAGONITE
-    db BANK(CustomDragoniteIcon)
-    dw CustomDragoniteIcon
+    mbc5_farptr CustomDragoniteIcon
 
     db DRATINI
-    db BANK(CustomDratiniIcon)
-    dw CustomDratiniIcon
+    mbc5_farptr CustomDratiniIcon
 
     db DROWZEE
-    db BANK(CustomDrowzeeIcon)
-    dw CustomDrowzeeIcon
+    mbc5_farptr CustomDrowzeeIcon
 
     db DUGTRIO
-    db BANK(CustomDugtrioIcon)
-    dw CustomDugtrioIcon
+    mbc5_farptr CustomDugtrioIcon
 
     db EEVEE
-    db BANK(CustomEeveeIcon)
-    dw CustomEeveeIcon
+    mbc5_farptr CustomEeveeIcon
 
     db EKANS
-    db BANK(CustomEkansIcon)
-    dw CustomEkansIcon
+    mbc5_farptr CustomEkansIcon
 
     db ELECTABUZZ
-    db BANK(CustomElectabuzzIcon)
-    dw CustomElectabuzzIcon
+    mbc5_farptr CustomElectabuzzIcon
 
     db ELECTRODE
-    db BANK(CustomElectrodeIcon)
-    dw CustomElectrodeIcon
+    mbc5_farptr CustomElectrodeIcon
 
     db EXEGGCUTE
-    db BANK(CustomExeggcuteIcon)
-    dw CustomExeggcuteIcon
+    mbc5_farptr CustomExeggcuteIcon
 
     db EXEGGUTOR
-    db BANK(CustomExeggutorIcon)
-    dw CustomExeggutorIcon
+    mbc5_farptr CustomExeggutorIcon
 
     db FARFETCHD
-    db BANK(CustomFarfetchdIcon)
-    dw CustomFarfetchdIcon
+    mbc5_farptr CustomFarfetchdIcon
 
     db FEAROW
-    db BANK(CustomFearowIcon)
-    dw CustomFearowIcon
+    mbc5_farptr CustomFearowIcon
 
     db FLAREON
-    db BANK(CustomFlareonIcon)
-    dw CustomFlareonIcon
+    mbc5_farptr CustomFlareonIcon
 
     db GASTLY
-    db BANK(CustomGastlyIcon)
-    dw CustomGastlyIcon
+    mbc5_farptr CustomGastlyIcon
 
     db GENGAR
-    db BANK(CustomGengarIcon)
-    dw CustomGengarIcon
+    mbc5_farptr CustomGengarIcon
 
     db GEODUDE
-    db BANK(CustomGeodudeIcon)
-    dw CustomGeodudeIcon
+    mbc5_farptr CustomGeodudeIcon
 
     db GLOOM
-    db BANK(CustomGloomIcon)
-    dw CustomGloomIcon
+    mbc5_farptr CustomGloomIcon
 
     db GOLBAT
-    db BANK(CustomGolbatIcon)
-    dw CustomGolbatIcon
+    mbc5_farptr CustomGolbatIcon
 
     db GOLDEEN
-    db BANK(CustomGoldeenIcon)
-    dw CustomGoldeenIcon
+    mbc5_farptr CustomGoldeenIcon
 
     db GOLDUCK
-    db BANK(CustomGolduckIcon)
-    dw CustomGolduckIcon
+    mbc5_farptr CustomGolduckIcon
 
     db GOLEM
-    db BANK(CustomGolemIcon)
-    dw CustomGolemIcon
+    mbc5_farptr CustomGolemIcon
 
     db GRAVELER
-    db BANK(CustomGravelerIcon)
-    dw CustomGravelerIcon
+    mbc5_farptr CustomGravelerIcon
 
     db GRIMER
-    db BANK(CustomGrimerIcon)
-    dw CustomGrimerIcon
+    mbc5_farptr CustomGrimerIcon
 
     db GROWLITHE
-    db BANK(CustomGrowlitheIcon)
-    dw CustomGrowlitheIcon
+    mbc5_farptr CustomGrowlitheIcon
 
     db GYARADOS
-    db BANK(CustomGyaradosIcon)
-    dw CustomGyaradosIcon
+    mbc5_farptr CustomGyaradosIcon
 
     db HANARYU
-    db BANK(CustomHanaryuIcon)
-    dw CustomHanaryuIcon
+    mbc5_farptr CustomHanaryuIcon
 
     db HAPPA
-    db BANK(CustomHappaIcon)
-    dw CustomHappaIcon
+    mbc5_farptr CustomHappaIcon
 
     db HAUNTER
-    db BANK(CustomHaunterIcon)
-    dw CustomHaunterIcon
+    mbc5_farptr CustomHaunterIcon
 
     db HITMONCHAN
-    db BANK(CustomHitmonchanIcon)
-    dw CustomHitmonchanIcon
+    mbc5_farptr CustomHitmonchanIcon
 
     db HITMONLEE
-    db BANK(CustomHitmonleeIcon)
-    dw CustomHitmonleeIcon
+    mbc5_farptr CustomHitmonleeIcon
 
     db HOHO
-    db BANK(CustomHohoIcon)
-    dw CustomHohoIcon
+    mbc5_farptr CustomHohoIcon
 
     db HORSEA
-    db BANK(CustomHorseaIcon)
-    dw CustomHorseaIcon
+    mbc5_farptr CustomHorseaIcon
 
     db HYPNO
-    db BANK(CustomHypnoIcon)
-    dw CustomHypnoIcon
+    mbc5_farptr CustomHypnoIcon
 
     db IVYSAUR
-    db BANK(CustomIvysaurIcon)
-    dw CustomIvysaurIcon
+    mbc5_farptr CustomIvysaurIcon
 
     db JIGGLYPUFF
-    db BANK(CustomJigglypuffIcon)
-    dw CustomJigglypuffIcon
+    mbc5_farptr CustomJigglypuffIcon
 
     db JOLTEON
-    db BANK(CustomJolteonIcon)
-    dw CustomJolteonIcon
+    mbc5_farptr CustomJolteonIcon
 
     db JYNX
-    db BANK(CustomJynxIcon)
-    dw CustomJynxIcon
+    mbc5_farptr CustomJynxIcon
 
     db KABUTO
-    db BANK(CustomKabutoIcon)
-    dw CustomKabutoIcon
+    mbc5_farptr CustomKabutoIcon
 
     db KABUTOPS
-    db BANK(CustomKabutopsIcon)
-    dw CustomKabutopsIcon
+    mbc5_farptr CustomKabutopsIcon
 
     db KADABRA
-    db BANK(CustomKadabraIcon)
-    dw CustomKadabraIcon
+    mbc5_farptr CustomKadabraIcon
 
     db KAKUNA
-    db BANK(CustomKakunaIcon)
-    dw CustomKakunaIcon
+    mbc5_farptr CustomKakunaIcon
 
     db KANGASKHAN
-    db BANK(CustomKangaskhanIcon)
-    dw CustomKangaskhanIcon
+    mbc5_farptr CustomKangaskhanIcon
 
     db KINGLER
-    db BANK(CustomKinglerIcon)
-    dw CustomKinglerIcon
+    mbc5_farptr CustomKinglerIcon
 
     db KOFFING
-    db BANK(CustomKoffingIcon)
-    dw CustomKoffingIcon
+    mbc5_farptr CustomKoffingIcon
 
     db KRABBY
-    db BANK(CustomKrabbyIcon)
-    dw CustomKrabbyIcon
+    mbc5_farptr CustomKrabbyIcon
 
     db LAPRAS
-    db BANK(CustomLaprasIcon)
-    dw CustomLaprasIcon
+    mbc5_farptr CustomLaprasIcon
 
     db LICKITUNG
-    db BANK(CustomLickitungIcon)
-    dw CustomLickitungIcon
+    mbc5_farptr CustomLickitungIcon
 
     db MACHAMP
-    db BANK(CustomMachampIcon)
-    dw CustomMachampIcon
+    mbc5_farptr CustomMachampIcon
 
     db MACHOKE
-    db BANK(CustomMachokeIcon)
-    dw CustomMachokeIcon
+    mbc5_farptr CustomMachokeIcon
 
     db MACHOP
-    db BANK(CustomMachopIcon)
-    dw CustomMachopIcon
+    mbc5_farptr CustomMachopIcon
 
     db MAGIKARP
-    db BANK(CustomMagikarpIcon)
-    dw CustomMagikarpIcon
+    mbc5_farptr CustomMagikarpIcon
 
     db MAGMAR
-    db BANK(CustomMagmarIcon)
-    dw CustomMagmarIcon
+    mbc5_farptr CustomMagmarIcon
 
     db MAGNEMITE
-    db BANK(CustomMagnemiteIcon)
-    dw CustomMagnemiteIcon
+    mbc5_farptr CustomMagnemiteIcon
 
     db MAGNETON
-    db BANK(CustomMagnetonIcon)
-    dw CustomMagnetonIcon
+    mbc5_farptr CustomMagnetonIcon
 
     db MANKEY
-    db BANK(CustomMankeyIcon)
-    dw CustomMankeyIcon
+    mbc5_farptr CustomMankeyIcon
 
     db MAROWAK
-    db BANK(CustomMarowakIcon)
-    dw CustomMarowakIcon
+    mbc5_farptr CustomMarowakIcon
 
     db MEOWTH
-    db BANK(CustomMeowthIcon)
-    dw CustomMeowthIcon
+    mbc5_farptr CustomMeowthIcon
 
     db METAPOD
-    db BANK(CustomMetapodIcon)
-    dw CustomMetapodIcon
+    mbc5_farptr CustomMetapodIcon
 
     db MEW
-    db BANK(CustomMewIcon)
-    dw CustomMewIcon
+    mbc5_farptr CustomMewIcon
 
     db MEWTWO
-    db BANK(CustomMewtwoIcon)
-    dw CustomMewtwoIcon
+    mbc5_farptr CustomMewtwoIcon
 
     db MOLTRES
-    db BANK(CustomMoltresIcon)
-    dw CustomMoltresIcon
+    mbc5_farptr CustomMoltresIcon
 
     db MR_MIME
-    db BANK(CustomMrMimeIcon)
-    dw CustomMrMimeIcon
+    mbc5_farptr CustomMrMimeIcon
 
     db MUK
-    db BANK(CustomMukIcon)
-    dw CustomMukIcon
+    mbc5_farptr CustomMukIcon
 
     db NIDOKING
-    db BANK(CustomNidokingIcon)
-    dw CustomNidokingIcon
+    mbc5_farptr CustomNidokingIcon
 
     db NIDOQUEEN
-    db BANK(CustomNidoqueenIcon)
-    dw CustomNidoqueenIcon
+    mbc5_farptr CustomNidoqueenIcon
 
     db NIDORAN_F
-    db BANK(CustomNidoranFIcon)
-    dw CustomNidoranFIcon
+    mbc5_farptr CustomNidoranFIcon
 
     db NIDORAN_M
-    db BANK(CustomNidoranMIcon)
-    dw CustomNidoranMIcon
+    mbc5_farptr CustomNidoranMIcon
 
     db NIDORINA
-    db BANK(CustomNidorinaIcon)
-    dw CustomNidorinaIcon
+    mbc5_farptr CustomNidorinaIcon
 
     db NIDORINO
-    db BANK(CustomNidorinoIcon)
-    dw CustomNidorinoIcon
+    mbc5_farptr CustomNidorinoIcon
 
     db NINETALES
-    db BANK(CustomNinetalesIcon)
-    dw CustomNinetalesIcon
+    mbc5_farptr CustomNinetalesIcon
 
     db ODDISH
-    db BANK(CustomOddishIcon)
-    dw CustomOddishIcon
+    mbc5_farptr CustomOddishIcon
 
     db OMANYTE
-    db BANK(CustomOmanyteIcon)
-    dw CustomOmanyteIcon
+    mbc5_farptr CustomOmanyteIcon
 
     db OMASTAR
-    db BANK(CustomOmastarIcon)
-    dw CustomOmastarIcon
+    mbc5_farptr CustomOmastarIcon
 
     db ONIX
-    db BANK(CustomOnixIcon)
-    dw CustomOnixIcon
+    mbc5_farptr CustomOnixIcon
 
     db PARAS
-    db BANK(CustomParasIcon)
-    dw CustomParasIcon
+    mbc5_farptr CustomParasIcon
 
     db PARASECT
-    db BANK(CustomParasectIcon)
-    dw CustomParasectIcon
+    mbc5_farptr CustomParasectIcon
 
     db PERSIAN
-    db BANK(CustomPersianIcon)
-    dw CustomPersianIcon
+    mbc5_farptr CustomPersianIcon
 
     db PIDGEOT
-    db BANK(CustomPidgeotIcon)
-    dw CustomPidgeotIcon
+    mbc5_farptr CustomPidgeotIcon
 
     db PIDGEOTTO
-    db BANK(CustomPidgeottoIcon)
-    dw CustomPidgeottoIcon
+    mbc5_farptr CustomPidgeottoIcon
 
     db PIDGEY
-    db BANK(CustomPidgeyIcon)
-    dw CustomPidgeyIcon
+    mbc5_farptr CustomPidgeyIcon
 
     db PIKACHU
-    db BANK(CustomPikachuIcon)
-    dw CustomPikachuIcon
+    mbc5_farptr CustomPikachuIcon
 
     db PINSIR
-    db BANK(CustomPinsirIcon)
-    dw CustomPinsirIcon
+    mbc5_farptr CustomPinsirIcon
 
     db POLIWAG
-    db BANK(CustomPoliwagIcon)
-    dw CustomPoliwagIcon
+    mbc5_farptr CustomPoliwagIcon
 
     db POLIWHIRL
-    db BANK(CustomPoliwhirlIcon)
-    dw CustomPoliwhirlIcon
+    mbc5_farptr CustomPoliwhirlIcon
 
     db POLIWRATH
-    db BANK(CustomPoliwrathIcon)
-    dw CustomPoliwrathIcon
+    mbc5_farptr CustomPoliwrathIcon
 
     db PONYTA
-    db BANK(CustomPonytaIcon)
-    dw CustomPonytaIcon
+    mbc5_farptr CustomPonytaIcon
 
     db PORYGON
-    db BANK(CustomPorygonIcon)
-    dw CustomPorygonIcon
+    mbc5_farptr CustomPorygonIcon
 
     db PRIMEAPE
-    db BANK(CustomPrimeapeIcon)
-    dw CustomPrimeapeIcon
+    mbc5_farptr CustomPrimeapeIcon
 
     db PSYDUCK
-    db BANK(CustomPsyduckIcon)
-    dw CustomPsyduckIcon
+    mbc5_farptr CustomPsyduckIcon
 
     db RAICHU
-    db BANK(CustomRaichuIcon)
-    dw CustomRaichuIcon
+    mbc5_farptr CustomRaichuIcon
 
     db RAPIDASH
-    db BANK(CustomRapidashIcon)
-    dw CustomRapidashIcon
+    mbc5_farptr CustomRapidashIcon
 
     db RATICATE
-    db BANK(CustomRaticateIcon)
-    dw CustomRaticateIcon
+    mbc5_farptr CustomRaticateIcon
 
     db RATTATA
-    db BANK(CustomRattataIcon)
-    dw CustomRattataIcon
+    mbc5_farptr CustomRattataIcon
 
     db RHYDON
-    db BANK(CustomRhydonIcon)
-    dw CustomRhydonIcon
+    mbc5_farptr CustomRhydonIcon
 
     db RHYHORN
-    db BANK(CustomRhyhornIcon)
-    dw CustomRhyhornIcon
+    mbc5_farptr CustomRhyhornIcon
 
     db SANDSHREW
-    db BANK(CustomSandshrewIcon)
-    dw CustomSandshrewIcon
+    mbc5_farptr CustomSandshrewIcon
 
     db SANDSLASH
-    db BANK(CustomSandslashIcon)
-    dw CustomSandslashIcon
+    mbc5_farptr CustomSandslashIcon
 
     db SCYTHER
-    db BANK(CustomScytherIcon)
-    dw CustomScytherIcon
+    mbc5_farptr CustomScytherIcon
 
     db SEADRA
-    db BANK(CustomSeadraIcon)
-    dw CustomSeadraIcon
+    mbc5_farptr CustomSeadraIcon
 
     db SEAKING
-    db BANK(CustomSeakingIcon)
-    dw CustomSeakingIcon
+    mbc5_farptr CustomSeakingIcon
 
     db SEEL
-    db BANK(CustomSeelIcon)
-    dw CustomSeelIcon
+    mbc5_farptr CustomSeelIcon
 
     db SHELLDER
-    db BANK(CustomShellderIcon)
-    dw CustomShellderIcon
+    mbc5_farptr CustomShellderIcon
 
     db SLOWBRO
-    db BANK(CustomSlowbroIcon)
-    dw CustomSlowbroIcon
+    mbc5_farptr CustomSlowbroIcon
 
     db SLOWPOKE
-    db BANK(CustomSlowpokeIcon)
-    dw CustomSlowpokeIcon
+    mbc5_farptr CustomSlowpokeIcon
 
     db SNORLAX
-    db BANK(CustomSnorlaxIcon)
-    dw CustomSnorlaxIcon
+    mbc5_farptr CustomSnorlaxIcon
 
     db SPEAROW
-    db BANK(CustomSpearowIcon)
-    dw CustomSpearowIcon
+    mbc5_farptr CustomSpearowIcon
 
     db SQUIRTLE
-    db BANK(CustomSquirtleIcon)
-    dw CustomSquirtleIcon
+    mbc5_farptr CustomSquirtleIcon
 
     db STARMIE
-    db BANK(CustomStarmieIcon)
-    dw CustomStarmieIcon
+    mbc5_farptr CustomStarmieIcon
 
     db STARYU
-    db BANK(CustomStaryuIcon)
-    dw CustomStaryuIcon
+    mbc5_farptr CustomStaryuIcon
 
     db TANGELA
-    db BANK(CustomTangelaIcon)
-    dw CustomTangelaIcon
+    mbc5_farptr CustomTangelaIcon
 
     db TAUROS
-    db BANK(CustomTaurosIcon)
-    dw CustomTaurosIcon
+    mbc5_farptr CustomTaurosIcon
 
     db TENTACOOL
-    db BANK(CustomTentacoolIcon)
-    dw CustomTentacoolIcon
+    mbc5_farptr CustomTentacoolIcon
 
     db TENTACRUEL
-    db BANK(CustomTentacruelIcon)
-    dw CustomTentacruelIcon
+    mbc5_farptr CustomTentacruelIcon
 
     db VAPOREON
-    db BANK(CustomVaporeonIcon)
-    dw CustomVaporeonIcon
+    mbc5_farptr CustomVaporeonIcon
 
     db VENOMOTH
-    db BANK(CustomVenomothIcon)
-    dw CustomVenomothIcon
+    mbc5_farptr CustomVenomothIcon
 
     db VENONAT
-    db BANK(CustomVenonatIcon)
-    dw CustomVenonatIcon
+    mbc5_farptr CustomVenonatIcon
 
     db VENUSAUR
-    db BANK(CustomVenusaurIcon)
-    dw CustomVenusaurIcon
+    mbc5_farptr CustomVenusaurIcon
 
     db VICTREEBEL
-    db BANK(CustomVictreebelIcon)
-    dw CustomVictreebelIcon
+    mbc5_farptr CustomVictreebelIcon
 
     db VILEPLUME
-    db BANK(CustomVileplumeIcon)
-    dw CustomVileplumeIcon
+    mbc5_farptr CustomVileplumeIcon
 
     db VOLTORB
-    db BANK(CustomVoltorbIcon)
-    dw CustomVoltorbIcon
+    mbc5_farptr CustomVoltorbIcon
 
     db VULPIX
-    db BANK(CustomVulpixIcon)
-    dw CustomVulpixIcon
+    mbc5_farptr CustomVulpixIcon
 
     db WARTORTLE
-    db BANK(CustomWartortleIcon)
-    dw CustomWartortleIcon
+    mbc5_farptr CustomWartortleIcon
 
     db WEEDLE
-    db BANK(CustomWeedleIcon)
-    dw CustomWeedleIcon
+    mbc5_farptr CustomWeedleIcon
 
     db WEEPINBELL
-    db BANK(CustomWeepinbellIcon)
-    dw CustomWeepinbellIcon
+    mbc5_farptr CustomWeepinbellIcon
 
     db WEEZING
-    db BANK(CustomWeezingIcon)
-    dw CustomWeezingIcon
+    mbc5_farptr CustomWeezingIcon
 
     db WIGGLYTUFF
-    db BANK(CustomWigglytuffIcon)
-    dw CustomWigglytuffIcon
+    mbc5_farptr CustomWigglytuffIcon
 
     db ZAPDOS
-    db BANK(CustomZapdosIcon)
-    dw CustomZapdosIcon
+    mbc5_farptr CustomZapdosIcon
 
     db ZUBAT
-    db BANK(CustomZubatIcon)
-    dw CustomZubatIcon
+    mbc5_farptr CustomZubatIcon
 
+IF DEF(_MBC5_TEST)
+    db NO_MON ; synthetic icon used only by the boot diagnostic
+    mbc5_farptr MBC5DiagnosticIconUpper
+ENDC
     db $ff ; end of table

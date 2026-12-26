@@ -1422,7 +1422,9 @@ DrawDexEvolutionIcon:
 	farcall GetOriginalPartyIconCategory
 	farcall GetFallbackPartyIconGfx
 .gfxFound
-	ld b, d ; source ROM bank
+	ld b, d ; source ROM bank low
+	ld c, e
+	srl c ; source ROM bank high
 	ld d, h
 	ld e, l ; source graphics
 	pop af
@@ -1437,8 +1439,9 @@ DrawDexEvolutionIcon:
 	ld h, HIGH(vChars2 tile DEX_EVO_ICON_BASE)
 	xor a
 	ldh [rVBK], a
+	srl c ; carry = source ROM bank bit 8
 	ld c, 4
-	call CopyVideoData
+	call CopyVideoData9
 	pop de
 	pop hl
 

@@ -114,6 +114,8 @@ MBC5DiagnosticBank100:
 	ret nc
 	call MBC5DiagnosticScriptTests
 	ret nc
+	call MBC5DiagnosticIconTests
+	ret nc
 	call .checkBank
 	ret nc
 	; Tail-call path must also restore the original ROM0 caller bank.
@@ -279,6 +281,68 @@ MBC5DiagnosticScriptTests:
 	text_far9 MBC5DiagnosticLowText
 	text_end
 
+; Exercise the actual generated icon table and both animation-frame loads.
+; The test-only NO_MON entry resolves to bank $1ff, not its low-bank mirror.
+MBC5DiagnosticIconTests:
+	ld e, NO_MON
+	farcall FindCustomPartyIconGfx
+	ld a, d
+	cp $ff
+	jr nz, .fail
+	ld a, e
+	cp 3
+	jr nz, .fail
+	ld bc, MBC5DiagnosticIconUpper
+	ld a, h
+	cp b
+	jr nz, .fail
+	ld a, l
+	cp c
+	jr nz, .fail
+
+	; The loader must also report a missing descriptor at the terminator.
+	ld e, $ff
+	farcall FindCustomPartyIconGfx
+	ld a, e
+	and a
+	jr nz, .fail
+
+	; Real VBlank transfers of both 4-tile icon frames into slot 0.
+	xor a
+	ldh [rVBK], a
+	ldh [hPartyMonIndex], a
+	ld e, NO_MON
+	farcall LoadCustomPartyIconGfxIntoSlot
+
+	; Check the actual VRAM bytes with the LCD off, then restore it.
+	call DisableLCD
+	ld hl, vSprites tile 0
+	ld b, 4 tiles
+	ld c, $a5
+	call .checkFrame
+	jr nc, .resumeLCD
+	ld hl, vSprites tile ICONOFFSET
+	ld b, 4 tiles
+	ld c, $3c
+	call .checkFrame
+.resumeLCD
+	push af
+	call EnableLCD
+	pop af
+	ret
+
+.checkFrame
+	ld a, [hli]
+	cp c
+	jr nz, .fail
+	dec b
+	jr nz, .checkFrame
+	scf
+	ret
+.fail
+	and a
+	ret
+
 SECTION "MBC5 Diagnostic 1FF", ROMX[$4000], BANK[$1ff]
 MBC5DiagnosticBank1FF:
 	call .checkBank
@@ -344,4 +408,8 @@ MBC5DiagnosticUpperText:
 	ret
 .end
 	text_end
+
+MBC5DiagnosticIconUpper::
+	ds 4 tiles, $a5
+	ds 4 tiles, $3c
 POPS

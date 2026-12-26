@@ -12,7 +12,8 @@ GetCustomPartyIconID::
         cp c
         jr z, .found
 
-        ; Skip ROM bank and 2-byte graphics pointer.
+        ; Skip the four-byte MBC5 graphics descriptor.
+        inc hl
         inc hl
         inc hl
         inc hl
@@ -26,6 +27,8 @@ GetCustomPartyIconID::
         ld e, $ff
         ret
 
+; E = species. Returns D = low bank, E = 0 missing / 1 low / 3 upper,
+; HL = graphics pointer. DE/HL survive the legacy FarCall return.
 FindCustomPartyIconGfx::
         ld c, e
         ld hl, CustomPartyIconPointers
@@ -38,24 +41,24 @@ FindCustomPartyIconGfx::
         cp c
         jr z, .found
 
-        ; Skip bank byte and graphics pointer.
+        ; Skip the four-byte MBC5 graphics descriptor.
+        inc hl
         inc hl
         inc hl
         inc hl
         jr .loop
 
 .found
-        ; Read graphics ROM bank.
-        ld d, [hl]
-        inc hl
-
-        ; Read graphics address.
+        ; Four-byte descriptor: bank low, bank high, address word.
+        ld a, [hli]
+        ld d, a
+        ld a, [hli]
+        add a
+        inc a
+        ld e, a ; bit 0 = found, bit 1 = bank bit 8
         ld a, [hli]
         ld h, [hl]
         ld l, a
-
-        ; Found custom graphics.
-        ld e, 1
         ret
 
 .notFound
@@ -71,19 +74,18 @@ LoadCustomPartyIconGfxBySpecies::
         and a
         ret z
 
-        ; D = graphics ROM bank
-        ; HL = graphics address
-
+        ; D = low bank, E = packed found/high bit, HL = graphics address.
         push de
         push hl
 
-        ; Load first animation frame
+        ; Load first animation frame.
         ld b, d
+        ld c, e
+        srl c ; C = bank high
         ld d, h
         ld e, l
         ld hl, vSprites tile $28
-        ld c, 4
-        call CopyVideoData
+        call CopyPartyIconFrame9
 
         ; Load second animation frame
         pop de
@@ -94,9 +96,9 @@ LoadCustomPartyIconGfxBySpecies::
 
         ; Restore graphics ROM bank
         pop bc
-        ld c, 4
+        srl c ; C = bank high
         ld hl, vSprites tile $68
-        jp CopyVideoData
+        jp CopyPartyIconFrame9
 
 LoadFirstCustomPartyIconGfx::
         ld hl, wPartySpecies
@@ -170,9 +172,10 @@ LoadCustomPartyIconGfxIntoSlot::
         and a
         ret z
 
-        ; D = graphics ROM bank
-        ; HL = graphics source address
+        ; D = low bank, E = packed found/high bit; HL = graphics source.
         ld b, d
+        ld c, e
+        srl c
 
         ; Preserve source bank and address.
         push bc
@@ -189,8 +192,7 @@ LoadCustomPartyIconGfxIntoSlot::
         ; Load first frame (4 tiles).
         push bc
         push de
-        ld c, 4
-        call CopyVideoData
+        call CopyPartyIconFrame9
         pop de
         pop bc
 
@@ -216,41 +218,51 @@ LoadCustomPartyIconGfxIntoSlot::
         ld h, a
 
         ; Load second frame (4 tiles).
-        ld c, 4
-        jp CopyVideoData
+        jp CopyPartyIconFrame9
 
 ; Original Gen 1 fallback icon graphics
 INCLUDE "gfx/icons/fallback_icons.asm"
 ; Generic icon fallback pointer table
 INCLUDE "data/pokemon/fallback_icon_pointers.asm"
 
+; Same result ABI as FindCustomPartyIconGfx: D low, E 1/3, HL pointer.
 GetFallbackPartyIconGfx::
-        ; Convert category into a 2-byte pointer offset.
         ld a, e
+        cp 10
+        jr c, .valid
+        xor a
+.valid
+        add a
         add a
         ld e, a
         ld d, 0
-
-        ; Look up the graphics pointer.
         ld hl, FallbackPartyIconPointers
         add hl, de
-
-        ; Read the graphics address.
+        ld a, [hli]
+        ld d, a
+        ld a, [hli]
+        add a
+        inc a
+        ld e, a
         ld a, [hli]
         ld h, [hl]
         ld l, a
-
-        ; All fallback icons are currently in this bank.
-        ld d, BANK(FallbackMonsterIcon)
         ret
+
+; B = bank low, C = bank high, DE = source, HL = VRAM destination.
+CopyPartyIconFrame9:
+        srl c ; carry = bank bit 8
+        ld c, 4
+        jp CopyVideoData9
 
 LoadFallbackPartyIconGfxIntoSlot::
         ; Look up the fallback graphics.
         call GetFallbackPartyIconGfx
 
-        ; D = graphics ROM bank
-        ; HL = graphics source address
+        ; D = low bank, E = packed found/high bit; HL = graphics source.
         ld b, d
+        ld c, e
+        srl c
 
         ; Preserve the source bank and address.
         push bc
@@ -267,8 +279,7 @@ LoadFallbackPartyIconGfxIntoSlot::
         ; Load first frame.
         push bc
         push de
-        ld c, 4
-        call CopyVideoData
+        call CopyPartyIconFrame9
         pop de
         pop bc
 
@@ -290,8 +301,7 @@ LoadFallbackPartyIconGfxIntoSlot::
         ld h, a
 
         ; Load second frame.
-        ld c, 4
-        jp CopyVideoData
+        jp CopyPartyIconFrame9
 
 LoadDynamicPartyIconGfxIntoSlot::
         ; Preserve the Pokemon species ID.

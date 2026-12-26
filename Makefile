@@ -22,7 +22,7 @@ pokeblue_obj       := $(rom_obj:.o=_blue.o)
 pokeblue_debug_obj := $(rom_obj:.o=_blue_debug.o)
 pokered_vc_obj     := $(rom_obj:.o=_red_vc.o)
 pokeblue_vc_obj    := $(rom_obj:.o=_blue_vc.o)
-pokeblue_mbc5_test_obj := $(filter-out home_blue.o,$(pokeblue_obj)) home_blue_mbc5_test.o
+pokeblue_mbc5_test_obj := $(filter-out home_blue.o main_blue.o,$(pokeblue_obj)) home_blue_mbc5_test.o main_blue_mbc5_test.o
 
 
 ### Build tools
@@ -94,6 +94,7 @@ tidy:
 	      $(pokeblue_vc_obj) \
 	      $(pokeblue_debug_obj) \
 	      home_blue_mbc5_test.o \
+	      main_blue_mbc5_test.o \
 	      pokeblue_mbc5_test.gbc \
 	      pokeblue_mbc5_test.sym \
 	      pokeblue_mbc5_test.map \
@@ -119,7 +120,7 @@ $(pokeblue_obj):       RGBASMFLAGS += -D _BLUE
 $(pokeblue_debug_obj): RGBASMFLAGS += -D _BLUE -D _DEBUG
 $(pokered_vc_obj):     RGBASMFLAGS += -D _RED -D _RED_VC
 $(pokeblue_vc_obj):    RGBASMFLAGS += -D _BLUE -D _BLUE_VC
-home_blue_mbc5_test.o: RGBASMFLAGS += -D _BLUE -D _MBC5_TEST
+home_blue_mbc5_test.o main_blue_mbc5_test.o: RGBASMFLAGS += -D _BLUE -D _MBC5_TEST
 
 %.patch: %_vc.gbc %.gbc vc/%.patch.template
 	tools/make_patch $*_vc.sym $^ $@
@@ -151,6 +152,7 @@ $(foreach obj,$(all_objs), \
 							$(subst _red.o,.o,$(obj))))))))))
 
 $(eval $(call DEP,home_blue_mbc5_test.o,home.asm))
+$(eval $(call DEP,main_blue_mbc5_test.o,main.asm))
 
 endif
 

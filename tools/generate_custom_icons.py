@@ -71,12 +71,17 @@ lines = [
 for species, label, binary in entries:
     lines.extend([
         f"    db {species}",
-        f"    db BANK({label})",
-        f"    dw {label}",
+        f"    mbc5_farptr {label}",
         "",
     ])
 
-lines.append("    db $ff ; end of table")
+lines.extend([
+    "IF DEF(_MBC5_TEST)",
+    "    db NO_MON ; synthetic icon used only by the boot diagnostic",
+    "    mbc5_farptr MBC5DiagnosticIconUpper",
+    "ENDC",
+    "    db $ff ; end of table",
+])
 POINTERS.write_text("\n".join(lines) + "\n")
 
 print(f"Custom icons registered: {len(entries)}")
