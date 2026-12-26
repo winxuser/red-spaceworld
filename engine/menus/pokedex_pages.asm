@@ -1197,9 +1197,14 @@ DrawDexEvolutionLink:
 
 ; HL = tilemap position, A = internal species.
 DrawDexEvolutionName:
+	; wNamedObjectIndex aliases wPokedexNum. Preserve the viewed species
+	; across every name lookup so only its own appearances are highlighted.
+	ld b, a
+	ld a, [wPokedexNum]
+	push af
+	ld a, b
 	push hl
 	push af
-	ld b, a
 	ld a, [wPokedexNum]
 	cp b
 	jr nz, .notSelected
@@ -1213,7 +1218,10 @@ DrawDexEvolutionName:
 	ld [wNamedObjectIndex], a
 	call GetMonName
 	pop hl
-	jp PlaceString
+	call PlaceString
+	pop af
+	ld [wPokedexNum], a
+	ret
 
 ; HL = icon coordinate, E = logical edge, D = first icon slot.
 DrawDexEvolutionIconsForLink:
