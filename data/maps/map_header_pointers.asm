@@ -71,9 +71,9 @@ MapHeaderPointers::
 	dw OldCityTower5F_h
 	dw OldCityKurtsHouse_h
 	dw OldCityPokecenter2F_h
-	dw BillsHouse_h
 	dw Route2Gate_h
 	dw Route2House_h
+	dw BillsHouse_h
 	dw ViridianForestSouthGate_h
 	dw Museum2F_h
 	dw PewterGym_h
