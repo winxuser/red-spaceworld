@@ -2050,65 +2050,81 @@ RunMapScript::
 	ret
 
 LoadWalkingPlayerSpriteGraphics::
-	ld de, RedSprite
-	ld a, [wPlayerGender]
-	and a
-	jr z, .AreGuy1
-	ld de, GreenSprite
-.AreGuy1
-	ld hl,vNPCSprites
-	jr LoadPlayerSpriteGraphicsCommon
+	farjp LoadWalkingPlayerSpriteGraphics9
 
 LoadSurfingPlayerSpriteGraphics::
-	ld de, SeelSprite
-	ld hl, vNPCSprites
-	jr LoadPlayerSpriteGraphicsCommon
+	farjp LoadSurfingPlayerSpriteGraphics9
 
 LoadBikePlayerSpriteGraphics::
-    ld a, [wRidingVehicle]
-    cp 1
-    jr z, .skateboard
+	farjp LoadBikePlayerSpriteGraphics9
 
-    ; Bicycle graphics
-    ld de, RedBikeSprite
-    ld a, [wPlayerGender]
-    and a
-    jr z, .done
-    ld de, GreenBikeSprite
-    jr .done
+; Keep the ROM0 entry points small. Sprite selection lives in a low ROMX
+; bank, but every graphics source can independently use a nine-bit bank.
+PUSHS
+SECTION "Player Sprite Banking", ROMX, BANK[$44]
 
+LoadWalkingPlayerSpriteGraphics9:
+	ld a, [wPlayerGender]
+	and a
+	jr nz, .female
+	ld de, RedSprite
+	ld bc, BANK(RedSprite)
+	jr LoadPlayerSpriteGraphicsCommon9
+.female
+	ld de, GreenSprite
+	ld bc, BANK(GreenSprite)
+	jr LoadPlayerSpriteGraphicsCommon9
+
+LoadSurfingPlayerSpriteGraphics9:
+	ld de, SeelSprite
+	ld bc, BANK(SeelSprite)
+	jr LoadPlayerSpriteGraphicsCommon9
+
+LoadBikePlayerSpriteGraphics9:
+	ld a, [wRidingVehicle]
+	cp 1
+	jr z, .skateboard
+	ld a, [wPlayerGender]
+	and a
+	jr nz, .female
+	ld de, RedBikeSprite
+	ld bc, BANK(RedBikeSprite)
+	jr LoadPlayerSpriteGraphicsCommon9
 .skateboard
-    ; Male skateboard graphics
-    ld de, RedSkateboardSprite
-    ld a, [wPlayerGender]
-    and a
-    jr z, .done
-
-    ; Female skateboard graphics (not available yet)
-    ; ld de, GreenSkateboardSprite
-
-    ; Temporary female fallback
-    ld de, GreenBikeSprite
-
-.done
-    ld hl, vNPCSprites
-
-LoadPlayerSpriteGraphicsCommon::
+	ld a, [wPlayerGender]
+	and a
+	jr nz, .female
+	ld de, RedSkateboardSprite
+	ld bc, BANK(RedSkateboardSprite)
+	jr LoadPlayerSpriteGraphicsCommon9
+.female
+	; Female skateboard still uses the bicycle graphics as before.
+	ld de, GreenBikeSprite
+	ld bc, BANK(GreenBikeSprite)
+LoadPlayerSpriteGraphicsCommon9:
+	ld hl, vNPCSprites
+	push bc
 	push de
 	push hl
-	lb bc, BANK(RedSprite), $0c
-	call CopyVideoData
+	srl b
+	ld b, c
+	ld c, 12
+	call CopyVideoData9
 	pop hl
 	pop de
+	pop bc
 	ld a, $c0
 	add e
 	ld e, a
 	jr nc, .noCarry
 	inc d
 .noCarry
-	set 3, h ; add $800 ($80 tiles) to hl (1 << 3 == $8)
-	lb bc, BANK(RedSprite), $0c
-	jp CopyVideoData
+	set 3, h
+	srl b
+	ld b, c
+	ld c, 12
+	jp CopyVideoData9
+POPS
 
 ; function to load data from the map header
 LoadMapHeader::
@@ -2477,9 +2493,7 @@ ResetUsingStrengthOutOfBattleBit:
 	ret
 
 ForceBikeOrSurf::
-	ld b, BANK(RedSprite)
-	ld hl, LoadPlayerSpriteGraphics ; in bank 0
-	rst _Bankswitch
+	call LoadPlayerSpriteGraphics
 	jp PlayDefaultMusic ; update map/player state?
 
 CheckForUserInterruption::

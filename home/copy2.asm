@@ -63,6 +63,8 @@ CopyVideoData::
 	ld a, b
 	call SetRomBank
 
+; Both entry points have saved auto-transfer state and the caller bank.
+CopyVideoDataBankReady::
 	ld a, e
 	ldh [hVBlankCopySource], a
 	ld a, d

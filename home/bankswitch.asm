@@ -269,4 +269,21 @@ ColorOverworldSpriteBanked:
 	ldh a, [hColorHackTmp]
 	ret
 
+; VBlank copy: carry = bank bit 8, B = bank low, C = tiles.
+; DE = source address, HL = VRAM destination. Share the legacy copy loop
+; and restore the complete caller bank when it finishes.
+CopyVideoData9::
+	ldh a, [hAutoBGTransferEnabled]
+	push af
+	ld a, 0 ; preserve incoming carry
+	ldh [hAutoBGTransferEnabled], a
+	mbc5_push_bank
+	ldh [hROMBankTemp], a
+	ld a, b
+	ld b, 0
+	rl b
+	call SetRomBank9
+	ld b, a
+	jp CopyVideoDataBankReady
+
 POPS

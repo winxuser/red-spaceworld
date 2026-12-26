@@ -1,12 +1,15 @@
 MACRO overworld_sprite
+	; Keep the four-byte record: pointer, byte count + bank bit 8, bank low.
+	ASSERT BANK(\1) < $200, "Sprite bank out of range"
+	ASSERT \2 == 4 || \2 == 12, "Unsupported sprite sheet size"
 	dw \1
-	db \2 tiles
-	db BANK(\1)
+	db (\2 tiles) | HIGH(BANK(\1))
+	db LOW(BANK(\1))
 ENDM
 
 SpriteSheetPointerTable:
 	table_width 4
-	; graphics, tile count
+	; graphics, tile count (bank bit 8 packed into byte count)
 	overworld_sprite RedSprite, 12              ; SPRITE_RED
 	overworld_sprite BlueSprite, 12             ; SPRITE_BLUE
 	overworld_sprite OakSprite, 12              ; SPRITE_OAK

@@ -155,24 +155,22 @@ LoadMapSpriteTilePatterns:
 	pop bc
 	pop de
 	pop af
-	push hl
-	push hl
-	ld h, d
-	ld l, e
-	pop de
-	ld b, a
+	push hl ; save VRAM destination for the second block
+	push af
 	ld a, [wFontLoaded]
-	bit BIT_FONT_LOADED, a ; reloading upper half of tile patterns after displaying text?
-	jr nz, .skipFirstLoad ; if so, skip loading data into the lower half
-	ld a, b
-	ld b, 0
-	call FarCopyData2 ; load tile pattern data for sprite when standing still
+	bit BIT_FONT_LOADED, a
+	jr nz, .skipFirstLoad
+	pop af
+	call CopySpriteData9
+	jr .firstLoadDone
 .skipFirstLoad
+	pop af
+.firstLoadDone
 	pop de
 	pop hl
 	ldh a, [hVRAMSlot]
-	cp 11 ; is it a 4-tile sprite?
-	jr nc, .skipSecondLoad ; if so, there is no second block
+	cp 11 ; four-tile sprites have no second block
+	jr nc, .skipSecondLoad
 	push de
 	call ReadSpriteSheetData
 	push af
@@ -183,27 +181,23 @@ LoadMapSpriteTilePatterns:
 	inc d
 .noCarry3
 	ld a, [wFontLoaded]
-	bit BIT_FONT_LOADED, a ; reloading upper half of tile patterns after displaying text?
+	bit BIT_FONT_LOADED, a
 	jr nz, .loadWhileLCDOn
 	pop af
 	pop hl
-	set 3, h ; add $800 ($80 tiles) to hl (1 << 3 == $8)
-	push hl
-	ld h, d
-	ld l, e
-	pop de
-	call FarCopyData2 ; load tile pattern data for sprite when walking
+	set 3, h ; walking tile patterns at VRAM destination + $800
+	call CopySpriteData9
 	jr .skipSecondLoad
-; When reloading the upper half of tile patterns after displaying text, the LCD
-; will be on, so CopyVideoData (which writes to VRAM only during V-blank) must
-; be used instead of FarCopyData2.
+; After text, the LCD is on. Reload the walking tiles during VBlank.
 .loadWhileLCDOn
 	pop af
 	pop hl
-	set 3, h ; add $800 ($80 tiles) to hl (1 << 3 == $8)
-	ld b, a
-	swap c
-	call CopyVideoData ; load tile pattern data for sprite when walking
+	set 3, h
+	swap a ; byte count to tile count
+	srl b ; carry = bank bit 8
+	ld b, c
+	ld c, a
+	call CopyVideoData9
 .skipSecondLoad
 	pop hl
 	pop bc
@@ -237,18 +231,37 @@ LoadMapSpriteTilePatterns:
 ; hl = address of sprite sheet entry
 ; OUTPUT:
 ; de = pointer to sprite sheet
-; bc = length in bytes
-; a = ROM bank
+; bc = nine-bit ROM bank
+; a = byte count
+; hl = next table entry
 ReadSpriteSheetData:
 	ld a, [hli]
 	ld e, a
 	ld a, [hli]
 	ld d, a
 	ld a, [hli]
+	ld c, [hl]
+	inc hl
+	ld b, 0
+	bit 0, a
+	jr z, .bankReady
+	inc b
+.bankReady
+	and $f0
+	ret
+
+; LCD off: copy A bytes from BC:DE to HL using a stack far pointer.
+CopySpriteData9:
+	push de
+	push bc
+	ld d, h
+	ld e, l
 	ld c, a
-	xor a
-	ld b, a
-	ld a, [hli]
+	ld b, 0
+	ld hl, sp+0
+	call FarCopyData9
+	pop bc
+	pop hl
 	ret
 
 ; Loads sprite set for outside maps (cities and routes) and sets VRAM slots.
