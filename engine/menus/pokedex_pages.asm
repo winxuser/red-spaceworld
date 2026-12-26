@@ -168,6 +168,7 @@ DrawPokedexStatsPage::
 	call PlaceString
 	hlcoord 8, 3
 	predef PrintMonType
+	call ColorDexStatTypes
 
 	; Bars use the first nine front-picture tiles. This page has no
 	; portrait, and returning to overview reloads all front-picture tiles.
@@ -427,6 +428,112 @@ DexStatBarPalettes:
 	RGB 17,  7, 24
 DexStatBarPalettesEnd:
 	ASSERT DexStatBarPalettesEnd - DexStatBarPalettes == NUM_STATS * 8
+
+; Type labels use the two palette slots not occupied by the UI
+; (1) or stat meters (2..6). The portrait page reloads slot 0 as usual.
+DEF DEX_TYPE_PALETTE_FIRST EQU 0
+DEF DEX_TYPE_PALETTE_SECOND EQU 7
+DEF DEX_TYPE_TEXT_WIDTH EQU 8
+ASSERT DEX_STAT_PALETTE_BASE + NUM_STATS == DEX_TYPE_PALETTE_SECOND
+
+ColorDexStatTypes:
+	ld a, [wMonHType1]
+	ld b, DEX_TYPE_PALETTE_FIRST
+	ld hl, W2_TilesetPaletteMap + 3 * SCREEN_WIDTH + 8
+	call ColorDexTypeText
+
+	ld a, [wMonHType1]
+	ld b, a
+	ld a, [wMonHType2]
+	cp b
+	ret z ; no second label for a single-type species
+	ld b, DEX_TYPE_PALETTE_SECOND
+	ld hl, W2_TilesetPaletteMap + 5 * SCREEN_WIDTH + 8
+	jp ColorDexTypeText
+
+; A = gameplay type ID, B = palette slot, HL = attribute-map address.
+; Preserve the UI background and recolour only the type-name text.
+; No calls or stack operations while WRAM bank 2 is mapped.
+ColorDexTypeText:
+	cp NUM_TYPES
+	jr c, .valid
+	xor a ; invalid types use the Normal colour
+.valid
+	push hl
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, DexTypeTextColors
+	add hl, de
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+
+	ld a, b
+	add a
+	add a
+	add a
+	ld hl, W2_BgPaletteData
+	add l
+	ld l, a
+	jr nc, .paletteAddress
+	inc h
+.paletteAddress
+	ld a, 2
+	ldh [rWBK], a
+	ld a, [W2_BgPaletteData + 8]
+	ld [hli], a
+	ld a, [W2_BgPaletteData + 9]
+	ld [hli], a
+	; The font uses a dark foreground; use the same hue for all
+	; three non-background indices to keep text legible.
+	REPT 3
+		ld a, e
+		ld [hli], a
+		ld a, d
+		ld [hli], a
+	ENDR
+	xor a
+	ldh [rWBK], a
+	pop hl
+	ld a, 2
+	ldh [rWBK], a
+	ld a, b
+	ld c, DEX_TYPE_TEXT_WIDTH
+.cell
+	ld [hli], a
+	dec c
+	jr nz, .cell
+	xor a
+	ldh [rWBK], a
+	ret
+
+; Indexed by the game's type constants, including prototype BIRD,
+; METAL and DARK. Unused IDs mirror the existing Normal-name fallback.
+DexTypeTextColors:
+	table_width 2
+	RGB 14, 14, 10 ; NORMAL
+	RGB 22,  5,  4 ; FIGHTING
+	RGB 10, 10, 23 ; FLYING
+	RGB 19,  5, 20 ; POISON
+	RGB 19, 12,  4 ; GROUND
+	RGB 15, 12,  4 ; ROCK
+	RGB  7, 15, 20 ; BIRD
+	RGB 12, 16,  3 ; BUG
+	RGB 12,  7, 18 ; GHOST
+	RGB  9, 13, 15 ; METAL
+	REPT UNUSED_TYPES_END - UNUSED_TYPES
+		RGB 14, 14, 10
+	ENDR
+	RGB 24,  7,  2 ; FIRE
+	RGB  3, 11, 24 ; WATER
+	RGB  3, 17,  5 ; GRASS
+	RGB 19, 13,  1 ; ELECTRIC
+	RGB 24,  5, 14 ; PSYCHIC_TYPE
+	RGB  2, 16, 19 ; ICE
+	RGB 13,  6, 25 ; DRAGON
+	RGB  7,  5,  9 ; DARK
+	assert_table_length NUM_TYPES
 
 ; Starting moves and the real level-up learnset, without a duplicate table.
 DEF DEX_LEARNSET_VISIBLE_ROWS EQU 10
@@ -1643,6 +1750,11 @@ ShowPokedexMoveByID::
 	predef PrintMoveType
 	pop af
 	ld [wPlayerMoveType], a
+	ld hl, sp+MOVE_TYPE
+	ld a, [hl]
+	ld b, DEX_TYPE_PALETTE_SECOND
+	ld hl, W2_TilesetPaletteMap + 4 * SCREEN_WIDTH + 11
+	call ColorDexTypeText
 
 	hlcoord 2, 5
 	ld de, .category
