@@ -146,6 +146,7 @@ ApplySummaryPagePalettes::
 	call ApplySummaryMovePalettes
 	jp .refresh
 .profile
+	call ApplySummaryHealthPalette
 	ld a, [wMonHType1]
 	ld b, 3
 	ld hl, W2_TilesetPaletteMap + 11 * SCREEN_WIDTH + 10
@@ -200,6 +201,48 @@ ApplySummaryPagePalettes::
 	xor a
 	ldh [rWBK], a
 	ret
+
+; Reapply the health palette after the legacy palette command.
+; These RGB values match PAL_GREENBAR / PAL_YELLOWBAR / PAL_REDBAR
+; in data/sgb/sgb_palettes.asm. Unlike the EXP meter, the health bar
+; uses colour 2 for the filled pixels.
+ApplySummaryHealthPalette:
+	ld a, [wStatusScreenHPBarColor]
+	cp HP_BAR_RED + 1
+	jr c, .valid
+	ld a, HP_BAR_RED
+.valid
+	add a
+	add a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, SummaryHealthPalettes
+	add hl, de
+	ld a, 2
+	ldh [rWBK], a
+	ld de, W2_BgPaletteData + 8
+	ld bc, 8
+	rst _CopyData
+	; HP label, end caps and six meter tiles occupy columns 0..8.
+	; Set the entire row segment explicitly; no portrait/EXP attributes.
+	ld hl, W2_TilesetPaletteMap + 9 * SCREEN_WIDTH
+	ld b, 9
+	ld a, 1
+.cell
+	ld [hli], a
+	dec b
+	jr nz, .cell
+	xor a
+	ld [W2_TileBasedPalettes], a
+	ldh [rWBK], a
+	ret
+
+SummaryHealthPalettes:
+	RGB 31,31,31, 29,25,15, 00,23,00, 00,00,00 ; PAL_GREENBAR
+	RGB 31,31,31, 29,25,15, 30,20,00, 00,00,00 ; PAL_YELLOWBAR
+	RGB 31,31,31, 29,25,15, 30,00,00, 00,00,00 ; PAL_REDBAR
+	ASSERT @ - SummaryHealthPalettes == 3 * 8
 
 LoadSummaryMeterPalettes:
 	ld a, 2
