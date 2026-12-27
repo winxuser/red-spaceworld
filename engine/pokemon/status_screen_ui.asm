@@ -276,16 +276,6 @@ SummaryTypeTextColors:
 DrawSummaryMovesPage::
 	ld a, [wNamedObjectIndex]
 	push af
-	ld hl, wLoadedMonMoves
-	ld de, wMoves
-	ld bc, NUM_MOVES
-	rst _CopyData
-	xor a
-	ld [wMoves + NUM_MOVES], a
-	ld a, $ff
-	ld hl, wStatusMoveTypes
-	ld bc, NUM_MOVES
-	call FillMemory
 	; Ensure the cursor references a real move (even with empty slots).
 	ld a, [wStatusMoveCursor]
 	call SummaryFindForward
@@ -302,29 +292,17 @@ DrawSummaryMovesPage::
 	ld [wStatusMoveSlot], a
 .loop
 	ld a, [wStatusMoveSlot]
-	call SummaryLoadMove
-	jp nc, .empty
-	ld a, [wStatusMoveSlot]
-	ld e, a
-	ld d, 0
-	ld hl, wStatusMoveTypes
-	add hl, de
-	ld a, [wStatusMoveRecord + MOVE_TYPE]
-	ld [hl], a
-	call SummaryMoveName
-	push de
-	call SummaryMoveRow
-	pop de
-	inc hl
-	call PlaceString
+	call SummaryGetMoveID
+	jr nc, .empty
+	; GetMaxPP uses the same WRAM union as wNameBuffer. Print PP first,
+	; then fetch the move name and copy it without text-engine callbacks.
 	call SummaryMoveRow
 	ld de, 14
 	add hl, de
 	call SummaryPrintMovePP
 	call SummaryMoveRow
-	ld de, SCREEN_WIDTH + 2
-	add hl, de
-	call SummaryPrintMoveType
+	inc hl
+	call SummaryPrintMoveName
 	ld a, [wStatusMoveSlot]
 	ld b, a
 	ld a, [wStatusMoveCursor]
@@ -352,12 +330,12 @@ DrawSummaryMovesPage::
 	ld [wNamedObjectIndex], a
 	ret
 
-.listTitle: db "MOVE / TYPE@"
+.listTitle: db "MOVE@"
 .ppTitle: db "PP@"
 .noMove: db "---@"
 
-; A = slot. Carry set for a valid move; copy its real six-byte record.
-SummaryLoadMove:
+; A = slot. Return move ID in A, carry set only for a valid move.
+SummaryGetMoveID:
 	ld e, a
 	ld d, 0
 	ld hl, wLoadedMonMoves
@@ -366,7 +344,12 @@ SummaryLoadMove:
 	and a
 	ret z
 	cp NUM_ATTACKS + 1
-	jr nc, .invalid
+	ret
+
+; A = slot. Carry set for a valid move; copy its real six-byte record.
+SummaryLoadMove:
+	call SummaryGetMoveID
+	ret nc
 	dec a
 	ld hl, Moves
 	ld bc, MOVE_LENGTH
@@ -376,20 +359,30 @@ SummaryLoadMove:
 	farcopy_data9 Moves
 	scf
 	ret
-.invalid
-	and a
-	ret
 
-; Return name in DE. GetMoveName returns the name pointer in DE.
-SummaryMoveName:
+; HL = name destination. Names contain ordinary font tiles, not text
+; commands. Keep the 12-cell field bounded and independent of text speed.
+SummaryPrintMoveName:
+	push hl
 	ld a, [wStatusMoveSlot]
-	ld e, a
-	ld d, 0
-	ld hl, wLoadedMonMoves
-	add hl, de
-	ld a, [hl]
+	call SummaryGetMoveID
+	jr nc, .invalid
 	ld [wNamedObjectIndex], a
-	jp GetMoveName
+	call GetMoveName
+	pop hl
+	ld b, MOVE_NAME_LENGTH - 2
+.copy
+	ld a, [de]
+	cp '@'
+	ret z
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, .copy
+	ret
+.invalid
+	pop hl
+	ret
 
 ; HL = column 0 of the slot's name row (9, 11, 13, 15).
 SummaryMoveRow:
@@ -442,11 +435,10 @@ DrawSummaryMoveDetail:
 	ld [wStatusMoveSlot], a
 	call SummaryLoadMove
 	ret nc
-	call SummaryMoveName
-	hlcoord 1, 8
-	call PlaceString
 	hlcoord 14, 8
 	call SummaryPrintMovePP
+	hlcoord 1, 8
+	call SummaryPrintMoveName
 	hlcoord 1, 9
 	call SummaryPrintMoveType
 	ld a, [wStatusMoveRecord + MOVE_POWER]
@@ -622,38 +614,8 @@ SummaryToggleMoveDetail::
 ApplySummaryMovePalettes:
 	ld a, [wStatusMoveDetail]
 	and a
-	jr z, .list
+	ret z ; list names and PP use the neutral summary palette
 	ld a, [wStatusMoveRecord + MOVE_TYPE]
 	ld b, 3
 	ld hl, W2_TilesetPaletteMap + 9 * SCREEN_WIDTH + 1
 	jp SummaryColorType
-.list
-	ld a, [wStatusMoveTypes + 0]
-	cp NUM_TYPES
-	jr nc, .skip0
-	ld b, 3
-	ld hl, W2_TilesetPaletteMap + 10 * SCREEN_WIDTH + 2
-	call SummaryColorType
-.skip0
-	ld a, [wStatusMoveTypes + 1]
-	cp NUM_TYPES
-	jr nc, .skip1
-	ld b, 4
-	ld hl, W2_TilesetPaletteMap + 12 * SCREEN_WIDTH + 2
-	call SummaryColorType
-.skip1
-	ld a, [wStatusMoveTypes + 2]
-	cp NUM_TYPES
-	jr nc, .skip2
-	ld b, 5
-	ld hl, W2_TilesetPaletteMap + 14 * SCREEN_WIDTH + 2
-	call SummaryColorType
-.skip2
-	ld a, [wStatusMoveTypes + 3]
-	cp NUM_TYPES
-	jr nc, .skip3
-	ld b, 6
-	ld hl, W2_TilesetPaletteMap + 16 * SCREEN_WIDTH + 2
-	call SummaryColorType
-.skip3
-	ret

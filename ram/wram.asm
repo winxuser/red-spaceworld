@@ -1576,7 +1576,7 @@ ASSERT 1 + NUM_STATS + 3 == 9
 wSpriteFlipped:: db
 wFreePictureState2::
 wStatusMoveRecord:: ds MOVE_LENGTH
-wStatusMoveTypes:: ds NUM_MOVES
+wFreeSummaryMoveState:: ds NUM_MOVES
 ASSERT MOVE_LENGTH + NUM_MOVES == 10
 
 ; input for GetMonHeader
