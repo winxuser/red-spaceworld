@@ -204,13 +204,9 @@ HoFLoadPlayerPics:
 	ld de, GreenPicFront
 	ld bc, BANK(GreenPicFront)
 .Routine ; resume original routine
-	call UncompressSpriteFromDE9
-	ld hl, sSpriteBuffer1
-	ld de, sSpriteBuffer0
-	ld bc, $310
-	rst _CopyData
-	ld de, vFrontPic
-	call InterlaceMergeSpriteBuffers
+	call LoadPreparedPictureFromDE9
+	ld hl, vFrontPic
+	call UploadPreparedPicture
 	ld a, [wPlayerGender] ; new gender check
 	and a      ; new gender check
 	jr nz, .GirlStuff2
@@ -220,19 +216,13 @@ HoFLoadPlayerPics:
 .GirlStuff2
 	ld de, GreenPicBack
 	ld bc, BANK(GreenPicBack)
-.routine2 ; original routine
-	call UncompressSpriteFromDE9
-
-IF GEN_2_GRAPHICS ; Use uncompressed red sprite
-	ld a, $66
-	ld c, a
-	ld de, vBackPic
-	call LoadUncompressedSpriteData
-	nop
-	nop
-	nop
-	nop
+.routine2
+IF GEN_2_GRAPHICS
+	call LoadPreparedPictureFromDE9
+	ld hl, vBackPic
+	call UploadPreparedPicture
 ELSE
+	call UncompressSpriteFromDE9
 	predef ScaleSpriteByTwo
 	ld de, vBackPic
 	call InterlaceMergeSpriteBuffers

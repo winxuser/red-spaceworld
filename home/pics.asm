@@ -1,8 +1,12 @@
-; Load the compact planar back picture from the loaded mon header.
+; Load the selected back picture format from the loaded mon header.
 ; HL is the offset of wMonHBackSprite in wMonHeader.
 UncompressMonSprite::
 	call GetMonSpriteSource
+IF GEN_2_GRAPHICS
+	jp LoadPreparedPicture
+ELSE
 	jp UncompressSpriteData9
+ENDC
 
 ; Resolve the picture pointer and its full nine-bit ROM bank.
 ; HL = offset in wMonHeader; returns wSpriteInputPtr and BC.
@@ -56,14 +60,7 @@ LoadCenteredMonFrontSprite::
 	push de
 	ld hl, wMonHFrontSprite - wMonHeader
 	call GetMonSpriteSource
-	call LoadRawPictureToBuffer
-	ld a, [wSpriteFlipped]
-	and a
-	jr z, .upload
-	; Flipped tilemaps still reverse the column order. Only mirror bits.
-	call ReversePictureNibbles
-	call SwapPictureBufferNibbles
-.upload
+	call LoadPreparedPicture
 	pop hl
 	jp UploadPreparedPicture
 

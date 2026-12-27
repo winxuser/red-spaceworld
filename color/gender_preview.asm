@@ -2,27 +2,16 @@ LoadGenderPreviewGraphics::
 	; Load male portrait into tiles $00-$30.
 	ld de, RedPicFront
 	ld bc, BANK(RedPicFront)
-	call UncompressSpriteFromDE9
-	ld de, vFrontPic
-	call .loadPortrait
+	call LoadPreparedPictureFromDE9
+	ld hl, vFrontPic
+	call UploadPreparedPicture
 
 	; Load female portrait into tiles $31-$61.
 	ld de, GreenPicFront
 	ld bc, BANK(GreenPicFront)
-	call UncompressSpriteFromDE9
-	ld de, vBackPic
-	call .loadPortrait
-
-	ret
-
-.loadPortrait
-	push de
-	ld hl, sSpriteBuffer1
-	ld de, sSpriteBuffer0
-	ld bc, 2 * SPRITEBUFFERSIZE
-	rst _CopyData
-	pop de
-	jp InterlaceMergeSpriteBuffers
+	call LoadPreparedPictureFromDE9
+	ld hl, vBackPic
+	jp UploadPreparedPicture
 
 
 LoadGenderPreviewPalettes::

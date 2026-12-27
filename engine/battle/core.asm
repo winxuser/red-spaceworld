@@ -6579,14 +6579,11 @@ LoadPlayerBackPic:
 	ld de, RedPicBack
 	ld bc, BANK(RedPicBack)
 .next
-	call UncompressSpriteFromDE9
-
 IF GEN_2_GRAPHICS
-	call LoadMonBackSpriteHook ; No pixelated backsprites
-	nop
-	nop
+	call LoadPreparedPictureFromDE9
+	call LoadMonBackSpriteHook
 ELSE
-	; This is unchanged
+	call UncompressSpriteFromDE9
 	predef ScaleSpriteByTwo
 ENDC
 
@@ -7188,11 +7185,9 @@ _LoadTrainerPic:
 	ld c, a
 	ld a, [wTrainerPicBank + 1]
 	ld b, a
-	call UncompressSpriteFromDE9
-	ld de, vFrontPic
-	ld a, $77
-	ld c, a
-	jp LoadUncompressedSpriteData
+	call LoadPreparedPictureFromDE9
+	ld hl, vFrontPic
+	jp UploadPreparedPicture
 
 ; unreferenced
 ResetCryModifiers:
@@ -7337,10 +7332,8 @@ INCLUDE "engine/battle/effects.asm"
 IF GEN_2_GRAPHICS
 
 LoadMonBackSpriteHook:
-	ld a, $66
-	ld de, vBackPic
-	ld c, a
-	jp LoadUncompressedSpriteData
+	ld hl, vBackPic
+	jp UploadPreparedPicture
 
 PrintEXPBarAt1711:
 	coord de, 17, 11

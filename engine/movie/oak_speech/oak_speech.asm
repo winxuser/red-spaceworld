@@ -261,7 +261,7 @@ DisplayPicCenteredOrUpperRight:
 	call GetPredefRegisters
 IntroDisplayPicCenteredOrUpperRight:
 ; B = low bank, C bit 7 = bank bit 8
-; DE = address of compressed pic
+; DE = address of prepared picture
 ; C bits 0-6: 0 = centred, non-zero = upper-right
 	push bc
 	ld a, c
@@ -269,13 +269,9 @@ IntroDisplayPicCenteredOrUpperRight:
 	and 1
 	ld c, b
 	ld b, a
-	call UncompressSpriteFromDE9
-	ld hl, sSpriteBuffer1
-	ld de, sSpriteBuffer0
-	ld bc, 2 * SPRITEBUFFERSIZE
-	rst _CopyData
-	ld de, vFrontPic
-	call InterlaceMergeSpriteBuffers
+	call LoadPreparedPictureFromDE9
+	ld hl, vFrontPic
+	call UploadPreparedPicture
 	pop bc
 	ld a, c
 	and $7f ; ignore bank bit 8 when choosing placement

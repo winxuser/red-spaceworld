@@ -5,23 +5,15 @@ SpaceworldTrainerCard_LoadPlayerPic::
     jr nz, .female
     ld de, RedPicFront
     ld bc, BANK(RedPicFront)
-    jr .decompress
+    jr .load
 .female
     ld de, GreenPicFront
     ld bc, BANK(GreenPicFront)
-.decompress
-    call UncompressSpriteFromDE9
-
-    ; Copy the decompressed sprite buffer.
-    ld hl, sSpriteBuffer1
-    ld de, sSpriteBuffer0
-    ld bc, 2 * SPRITEBUFFERSIZE
-    rst _CopyData
-
-    ; Interlace and upload 49 tiles to VRAM.
-    ; Tile $30 corresponds to $9300.
-    ld de, vChars2 tile $30
-    jp InterlaceMergeSpriteBuffers
+.load
+    call LoadPreparedPictureFromDE9
+    ; Upload 49 prepared tiles to $9300.
+    ld hl, vChars2 tile $30
+    jp UploadPreparedPicture
 
 SpaceworldTrainerCard_LoadMainGFX::
     ld hl, SpaceworldTrainerCardGFX
