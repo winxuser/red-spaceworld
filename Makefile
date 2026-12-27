@@ -250,8 +250,8 @@ $(filter %main.o,$(all_objs)): data/pokemon/custom_icon_pointers.asm $(CUSTOM_PA
 	$(if $(tools/gfx),\
 		tools/gfx $(tools/gfx) --depth 1 -o $@ $@ || $$($(RM) $@ && false))
 
-%.pic: %.2bpp
-	tools/pkmncompress $< $@
+%.pic: %.2bpp tools/make_raw_pic.py
+	python3 tools/make_raw_pic.py $< $@
 
 
 ### File extensions that are never generated and should be manually created

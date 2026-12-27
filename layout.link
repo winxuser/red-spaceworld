@@ -108,7 +108,6 @@ ROMX $12
 	"Screen Effects"
 	"Maps 8"
 ROMX $13
-	"Trainer Pics"
 	org $7d04
 	"Maps 9"
 	"Predefs"
@@ -201,40 +200,23 @@ ROMX $30
 ROMX $31
 	"bank31"
 ROMX $32
-	"Pics 1"
 ROMX $33
-	"Pics 2"
 ROMX $34
-	"Pics 3"
 ROMX $35
-	"Pics 4"
 ROMX $36
-	"Pics 5"
 ROMX $37
-	"Pics 7"
 ROMX $38
-	"Pics 8"
 ROMX $39
-	"Pics 9"
 ROMX $3A
-	"Pics 10"
 ROMX $3B
-	"Pics 11"
 ROMX $3C
-	"Pics 12"
 ROMX $3D
-	"Pics 13"
 ROMX $3E
-	"Pics 14"
 ROMX $3F
-	"Pics 15"
 ROMX $40
 ROMX $41
-	"Pics 16"
 ROMX $42
-	"Pics 17"
 ROMX $43
-	"Pics 18"
 ROMX $44
     "Tile Attribute Pointers"
     "Tile Attribute Engine"
@@ -262,37 +244,66 @@ ROMX $4E
 ROMX $4F
 
 ROMX $50
+	"Raw Pictures 01"
 ROMX $51
+	"Raw Pictures 02"
 ROMX $52
+	"Raw Pictures 03"
 ROMX $53
+	"Raw Pictures 04"
 ROMX $54
+	"Raw Pictures 05"
 ROMX $55
+	"Raw Pictures 06"
 ROMX $56
+	"Raw Pictures 07"
 ROMX $57
+	"Raw Pictures 08"
 
 ROMX $58
+	"Raw Pictures 09"
 ROMX $59
+	"Raw Pictures 10"
 ROMX $5A
+	"Raw Pictures 11"
 ROMX $5B
+	"Raw Pictures 12"
 ROMX $5C
+	"Raw Pictures 13"
 ROMX $5D
+	"Raw Pictures 14"
 ROMX $5E
+	"Raw Pictures 15"
 ROMX $5F
+	"Raw Pictures 16"
 
 ROMX $60
+	"Raw Pictures 17"
 ROMX $61
+	"Raw Pictures 18"
 ROMX $62
+	"Raw Pictures 19"
 ROMX $63
+	"Raw Pictures 20"
 ROMX $64
+	"Raw Pictures 21"
 ROMX $65
+	"Raw Pictures 22"
 ROMX $66
+	"Raw Pictures 23"
 ROMX $67
+	"Raw Pictures 24"
 
 ROMX $68
+	"Raw Pictures 25"
 ROMX $69
+	"Raw Pictures 26"
 ROMX $6A
+	"Raw Pictures 27"
 ROMX $6B
+	"Raw Pictures 28"
 ROMX $6C
+	"Raw Pictures 29"
 ROMX $6D
 ROMX $6E
 ROMX $6F

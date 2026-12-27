@@ -1,4 +1,4 @@
-; Decompress the front or back picture from the loaded mon header.
+; Load the raw front or back picture from the loaded mon header.
 ; HL is the offset of the desired picture pointer in wMonHeader.
 UncompressMonSprite::
 	ld bc, wMonHeader

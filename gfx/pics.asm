@@ -1,8 +1,11 @@
-SECTION "Pics 1", ROMX
+; Uncompressed pictures. Each .pic is 1 + 2 * SPRITEBUFFERSIZE bytes.
+; Maximum 20 pictures per 16 KiB bank (15,700 bytes at 7x7 tiles).
+
+
+SECTION "Raw Pictures 01", ROMX
 
 MoltresPicFront::    INCBIN "gfx/pokemon/moltres/front.pic"
 MoltresPicBack::     INCBIN "gfx/pokemon/moltres/back.pic"
-
 TentacoolPicFront::  INCBIN "gfx/pokemon/tentacool/front.pic"
 TentacoolPicBack::   INCBIN "gfx/pokemon/tentacool/back.pic"
 ScytherPicFront::    INCBIN "gfx/pokemon/scyther/front.pic"
@@ -15,13 +18,15 @@ PinsirPicFront::     INCBIN "gfx/pokemon/pinsir/front.pic"
 PinsirPicBack::      INCBIN "gfx/pokemon/pinsir/back.pic"
 TangelaPicFront::    INCBIN "gfx/pokemon/tangela/front.pic"
 TangelaPicBack::     INCBIN "gfx/pokemon/tangela/back.pic"
-
 JolteonPicFront::    INCBIN "gfx/pokemon/jolteon/front.pic"
 JolteonPicBack::     INCBIN "gfx/pokemon/jolteon/back.pic"
 VaporeonPicFront::   INCBIN "gfx/pokemon/vaporeon/front.pic"
 VaporeonPicBack::    INCBIN "gfx/pokemon/vaporeon/back.pic"
 MachopPicFront::     INCBIN "gfx/pokemon/machop/front.pic"
 MachopPicBack::      INCBIN "gfx/pokemon/machop/back.pic"
+
+SECTION "Raw Pictures 02", ROMX
+
 ZubatPicFront::      INCBIN "gfx/pokemon/zubat/front.pic"
 ZubatPicBack::       INCBIN "gfx/pokemon/zubat/back.pic"
 EkansPicFront::      INCBIN "gfx/pokemon/ekans/front.pic"
@@ -38,14 +43,13 @@ KakunaPicFront::     INCBIN "gfx/pokemon/kakuna/front.pic"
 KakunaPicBack::      INCBIN "gfx/pokemon/kakuna/back.pic"
 BeedrillPicFront::   INCBIN "gfx/pokemon/beedrill/front.pic"
 BeedrillPicBack::    INCBIN "gfx/pokemon/beedrill/back.pic"
-
-
-SECTION "Pics 2", ROMX
-
 HaunterPicFront::    INCBIN "gfx/pokemon/haunter/front.pic"
 HaunterPicBack::     INCBIN "gfx/pokemon/haunter/back.pic"
 AbraPicFront::       INCBIN "gfx/pokemon/abra/front.pic"
 AbraPicBack::        INCBIN "gfx/pokemon/abra/back.pic"
+
+SECTION "Raw Pictures 03", ROMX
+
 AlakazamPicFront::   INCBIN "gfx/pokemon/alakazam/front.pic"
 AlakazamPicBack::    INCBIN "gfx/pokemon/alakazam/back.pic"
 PidgeottoPicFront::  INCBIN "gfx/pokemon/pidgeotto/front.pic"
@@ -57,36 +61,19 @@ StarmiePicBack::     INCBIN "gfx/pokemon/starmie/back.pic"
 RedPicBack::         INCBIN "gfx/gstrainers/redb.pic"
 GreenPicBack::       INCBIN "gfx/gstrainers/kris_back.pic"
 OldManPicBack::      INCBIN "gfx/gstrainers/oldmanb.pic"
-
 GastlyPicFront::     INCBIN "gfx/pokemon/gastly/front.pic"
 GastlyPicBack::      INCBIN "gfx/pokemon/gastly/back.pic"
 VileplumePicFront::  INCBIN "gfx/pokemon/vileplume/front.pic"
 VileplumePicBack::   INCBIN "gfx/pokemon/vileplume/back.pic"
-
-
-SECTION "Pics 3", ROMX
-
-; Removed 'mon sprites from here
-
-
-SECTION "Pics 4", ROMX
-
-; Removed 'mon sprites from here
-
-
-SECTION "Pics 5", ROMX
-
-; Removed 'mon sprites from here
-
-
-SECTION "Trainer Pics", ROMX
-
 TrainerPics::
 YoungsterPic::     INCBIN "gfx/gstrainers/youngster.pic"
 BugCatcherPic::    INCBIN "gfx/gstrainers/bugcatcher.pic"
 LassPic::          INCBIN "gfx/gstrainers/lass.pic"
 SailorPic::        INCBIN "gfx/gstrainers/sailor.pic"
 JrTrainerMPic::    INCBIN "gfx/gstrainers/jr.trainerm.pic"
+
+SECTION "Raw Pictures 04", ROMX
+
 JrTrainerFPic::    INCBIN "gfx/gstrainers/jr.trainerf.pic"
 PokemaniacPic::    INCBIN "gfx/gstrainers/pokemaniac.pic"
 SuperNerdPic::     INCBIN "gfx/gstrainers/supernerd.pic"
@@ -107,6 +94,9 @@ BirdKeeperPic::    INCBIN "gfx/gstrainers/birdkeeper.pic"
 BlackbeltPic::     INCBIN "gfx/gstrainers/blackbelt.pic"
 Rival1Pic::        INCBIN "gfx/gstrainers/rival1.pic"
 ProfOakPic::       INCBIN "gfx/gstrainers/prof.oak.pic"
+
+SECTION "Raw Pictures 05", ROMX
+
 ChiefPic::
 ScientistPic::     INCBIN "gfx/gstrainers/scientist.pic"
 GiovanniPic::      INCBIN "gfx/gstrainers/giovanni.pic"
@@ -129,17 +119,11 @@ ChannelerPic::     INCBIN "gfx/gstrainers/channeler.pic"
 AgathaPic::        INCBIN "gfx/gstrainers/agatha.pic"
 LancePic::         INCBIN "gfx/gstrainers/lance.pic"
 
-SECTION "Trainer Pics 2", ROMX
+SECTION "Raw Pictures 06", ROMX
 
 SwimmerFPic::      INCBIN "gfx/gstrainers/swimmer_f.pic" ; unused
 SwimmermPc::       INCBIN "gfx/gstrainers/swimmer_m.pic" ; unused
 MikanPic::         INCBIN "gfx/gstrainers/mikan.pic" ; unused
-
-
-; Inserted pokemon images go here
-
-SECTION "Pics 7", ROMX
-
 GrowlithePicFront::   INCBIN "gfx/pokemon/growlithe/front.pic"
 GrowlithePicBack::    INCBIN "gfx/pokemon/growlithe/back.pic"
 OnixPicFront::        INCBIN "gfx/pokemon/onix/front.pic"
@@ -157,6 +141,9 @@ GravelerPicBack::     INCBIN "gfx/pokemon/graveler/back.pic"
 ChanseyPicFront::     INCBIN "gfx/pokemon/chansey/front.pic"
 ChanseyPicBack::      INCBIN "gfx/pokemon/chansey/back.pic"
 MachokePicFront::     INCBIN "gfx/pokemon/machoke/front.pic"
+
+SECTION "Raw Pictures 07", ROMX
+
 MachokePicBack::      INCBIN "gfx/pokemon/machoke/back.pic"
 MrMimePicFront::      INCBIN "gfx/pokemon/mr.mime/front.pic"
 MrMimePicBack::       INCBIN "gfx/pokemon/mr.mime/back.pic"
@@ -168,10 +155,6 @@ ArbokPicFront::       INCBIN "gfx/pokemon/arbok/front.pic"
 ArbokPicBack::        INCBIN "gfx/pokemon/arbok/back.pic"
 ParasectPicFront::    INCBIN "gfx/pokemon/parasect/front.pic"
 ParasectPicBack::     INCBIN "gfx/pokemon/parasect/back.pic"
-
-
-SECTION "Pics 8", ROMX
-
 PsyduckPicFront::     INCBIN "gfx/pokemon/psyduck/front.pic"
 PsyduckPicBack::      INCBIN "gfx/pokemon/psyduck/back.pic"
 DrowzeePicFront::     INCBIN "gfx/pokemon/drowzee/front.pic"
@@ -181,6 +164,9 @@ GolemPicBack::        INCBIN "gfx/pokemon/golem/back.pic"
 MagmarPicFront::      INCBIN "gfx/pokemon/magmar/front.pic"
 MagmarPicBack::       INCBIN "gfx/pokemon/magmar/back.pic"
 ElectabuzzPicFront::  INCBIN "gfx/pokemon/electabuzz/front.pic"
+
+SECTION "Raw Pictures 08", ROMX
+
 ElectabuzzPicBack::   INCBIN "gfx/pokemon/electabuzz/back.pic"
 MagnetonPicFront::    INCBIN "gfx/pokemon/magneton/front.pic"
 MagnetonPicBack::     INCBIN "gfx/pokemon/magneton/back.pic"
@@ -201,16 +187,14 @@ KangaskhanPicBack::   INCBIN "gfx/pokemon/kangaskhan/back.pic"
 NidoranMPicFront::    INCBIN "gfx/pokemon/nidoranm/front.pic"
 NidoranMPicBack::     INCBIN "gfx/pokemon/nidoranm/back.pic"
 ClefairyPicFront::    INCBIN "gfx/pokemon/clefairy/front.pic"
+
+SECTION "Raw Pictures 09", ROMX
+
 ClefairyPicBack::     INCBIN "gfx/pokemon/clefairy/back.pic"
 SpearowPicFront::     INCBIN "gfx/pokemon/spearow/front.pic"
 SpearowPicBack::      INCBIN "gfx/pokemon/spearow/back.pic"
 VoltorbPicFront::     INCBIN "gfx/pokemon/voltorb/front.pic"
 VoltorbPicBack::      INCBIN "gfx/pokemon/voltorb/back.pic"
-
-
-
-SECTION "Pics 9", ROMX
-
 NidokingPicFront::    INCBIN "gfx/pokemon/nidoking/front.pic"
 NidokingPicBack::     INCBIN "gfx/pokemon/nidoking/back.pic"
 SlowbroPicFront::     INCBIN "gfx/pokemon/slowbro/front.pic"
@@ -226,6 +210,9 @@ ExeggcutePicBack::    INCBIN "gfx/pokemon/exeggcute/back.pic"
 GrimerPicFront::      INCBIN "gfx/pokemon/grimer/front.pic"
 GrimerPicBack::       INCBIN "gfx/pokemon/grimer/back.pic"
 GengarPicFront::      INCBIN "gfx/pokemon/gengar/front.pic"
+
+SECTION "Raw Pictures 10", ROMX
+
 GengarPicBack::       INCBIN "gfx/pokemon/gengar/back.pic"
 NidoranFPicFront::    INCBIN "gfx/pokemon/nidoranf/front.pic"
 NidoranFPicBack::     INCBIN "gfx/pokemon/nidoranf/back.pic"
@@ -243,14 +230,12 @@ GyaradosPicFront::    INCBIN "gfx/pokemon/gyarados/front.pic"
 GyaradosPicBack::     INCBIN "gfx/pokemon/gyarados/back.pic"
 ShellderPicFront::    INCBIN "gfx/pokemon/shellder/front.pic"
 ShellderPicBack::     INCBIN "gfx/pokemon/shellder/back.pic"
-
-
-
-SECTION "Pics 10", ROMX
-
 ArticunoPicFront::    INCBIN "gfx/pokemon/articuno/front.pic"
 ArticunoPicBack::     INCBIN "gfx/pokemon/articuno/back.pic"
 ZapdosPicFront::      INCBIN "gfx/pokemon/zapdos/front.pic"
+
+SECTION "Raw Pictures 11", ROMX
+
 ZapdosPicBack::       INCBIN "gfx/pokemon/zapdos/back.pic"
 DittoPicFront::       INCBIN "gfx/pokemon/ditto/front.pic"
 DittoPicBack::        INCBIN "gfx/pokemon/ditto/back.pic"
@@ -271,6 +256,9 @@ DratiniPicBack::      INCBIN "gfx/pokemon/dratini/back.pic"
 DragonairPicFront::   INCBIN "gfx/pokemon/dragonair/front.pic"
 DragonairPicBack::    INCBIN "gfx/pokemon/dragonair/back.pic"
 KabutoPicFront::      INCBIN "gfx/pokemon/kabuto/front.pic"
+
+SECTION "Raw Pictures 12", ROMX
+
 KabutoPicBack::       INCBIN "gfx/pokemon/kabuto/back.pic"
 KabutopsPicFront::    INCBIN "gfx/pokemon/kabutops/front.pic"
 KabutopsPicBack::     INCBIN "gfx/pokemon/kabutops/back.pic"
@@ -282,11 +270,6 @@ SandshrewPicFront::   INCBIN "gfx/pokemon/sandshrew/front.pic"
 SandshrewPicBack::    INCBIN "gfx/pokemon/sandshrew/back.pic"
 SandslashPicFront::   INCBIN "gfx/pokemon/sandslash/front.pic"
 SandslashPicBack::    INCBIN "gfx/pokemon/sandslash/back.pic"
-
-
-
-SECTION "Pics 11", ROMX
-
 OmanytePicFront::     INCBIN "gfx/pokemon/omanyte/front.pic"
 OmanytePicBack::      INCBIN "gfx/pokemon/omanyte/back.pic"
 OmastarPicFront::     INCBIN "gfx/pokemon/omastar/front.pic"
@@ -296,6 +279,9 @@ JigglypuffPicBack::   INCBIN "gfx/pokemon/jigglypuff/back.pic"
 WigglytuffPicFront::  INCBIN "gfx/pokemon/wigglytuff/front.pic"
 WigglytuffPicBack::   INCBIN "gfx/pokemon/wigglytuff/back.pic"
 EeveePicFront::       INCBIN "gfx/pokemon/eevee/front.pic"
+
+SECTION "Raw Pictures 13", ROMX
+
 EeveePicBack::        INCBIN "gfx/pokemon/eevee/back.pic"
 FlareonPicFront::     INCBIN "gfx/pokemon/flareon/front.pic"
 FlareonPicBack::      INCBIN "gfx/pokemon/flareon/back.pic"
@@ -309,10 +295,6 @@ VenomothPicFront::    INCBIN "gfx/pokemon/venomoth/front.pic"
 VenomothPicBack::     INCBIN "gfx/pokemon/venomoth/back.pic"
 DewgongPicFront::     INCBIN "gfx/pokemon/dewgong/front.pic"
 DewgongPicBack::      INCBIN "gfx/pokemon/dewgong/back.pic"
-
-
-SECTION "Pics 12", ROMX
-
 CaterpiePicFront::    INCBIN "gfx/pokemon/caterpie/front.pic"
 CaterpiePicBack::     INCBIN "gfx/pokemon/caterpie/back.pic"
 MetapodPicFront::     INCBIN "gfx/pokemon/metapod/front.pic"
@@ -320,6 +302,9 @@ MetapodPicBack::      INCBIN "gfx/pokemon/metapod/back.pic"
 ButterfreePicFront::  INCBIN "gfx/pokemon/butterfree/front.pic"
 ButterfreePicBack::   INCBIN "gfx/pokemon/butterfree/back.pic"
 MachampPicFront::     INCBIN "gfx/pokemon/machamp/front.pic"
+
+SECTION "Raw Pictures 14", ROMX
+
 MachampPicBack::      INCBIN "gfx/pokemon/machamp/back.pic"
 GolduckPicFront::     INCBIN "gfx/pokemon/golduck/front.pic"
 GolduckPicBack::      INCBIN "gfx/pokemon/golduck/back.pic"
@@ -340,6 +325,9 @@ KinglerPicBack::      INCBIN "gfx/pokemon/kingler/back.pic"
 CloysterPicFront::    INCBIN "gfx/pokemon/cloyster/front.pic"
 CloysterPicBack::     INCBIN "gfx/pokemon/cloyster/back.pic"
 ElectrodePicFront::   INCBIN "gfx/pokemon/electrode/front.pic"
+
+SECTION "Raw Pictures 15", ROMX
+
 ElectrodePicBack::    INCBIN "gfx/pokemon/electrode/back.pic"
 ClefablePicFront::    INCBIN "gfx/pokemon/clefable/front.pic"
 ClefablePicBack::     INCBIN "gfx/pokemon/clefable/back.pic"
@@ -347,9 +335,6 @@ WeezingPicFront::     INCBIN "gfx/pokemon/weezing/front.pic"
 WeezingPicBack::      INCBIN "gfx/pokemon/weezing/back.pic"
 PersianPicFront::     INCBIN "gfx/pokemon/persian/front.pic"
 PersianPicBack::      INCBIN "gfx/pokemon/persian/back.pic"
-
-SECTION "Pics 13", ROMX
-
 BulbasaurPicFront::   INCBIN "gfx/pokemon/bulbasaur/front.pic"
 BulbasaurPicBack::    INCBIN "gfx/pokemon/bulbasaur/back.pic"
 VenusaurPicFront::    INCBIN "gfx/pokemon/venusaur/front.pic"
@@ -363,6 +348,9 @@ SeakingPicBack::      INCBIN "gfx/pokemon/seaking/back.pic"
 PonytaPicFront::      INCBIN "gfx/pokemon/ponyta/front.pic"
 RapidashPicFront::    INCBIN "gfx/pokemon/rapidash/front.pic"
 PonytaPicBack::       INCBIN "gfx/pokemon/ponyta/back.pic"
+
+SECTION "Raw Pictures 16", ROMX
+
 RapidashPicBack::     INCBIN "gfx/pokemon/rapidash/back.pic"
 RattataPicFront::     INCBIN "gfx/pokemon/rattata/front.pic"
 RattataPicBack::      INCBIN "gfx/pokemon/rattata/back.pic"
@@ -383,12 +371,12 @@ MagnemitePicBack::    INCBIN "gfx/pokemon/magnemite/back.pic"
 CharmanderPicFront::  INCBIN "gfx/pokemon/charmander/front.pic"
 CharmanderPicBack::   INCBIN "gfx/pokemon/charmander/back.pic"
 SquirtlePicFront::    INCBIN "gfx/pokemon/squirtle/front.pic"
+
+SECTION "Raw Pictures 17", ROMX
+
 SquirtlePicBack::     INCBIN "gfx/pokemon/squirtle/back.pic"
 CharmeleonPicFront::  INCBIN "gfx/pokemon/charmeleon/front.pic"
 CharmeleonPicBack::   INCBIN "gfx/pokemon/charmeleon/back.pic"
-
-SECTION "Pics 14", ROMX
-
 WartortlePicFront::   INCBIN "gfx/pokemon/wartortle/front.pic"
 WartortlePicBack::    INCBIN "gfx/pokemon/wartortle/back.pic"
 CharizardPicFront::   INCBIN "gfx/pokemon/charizard/front.pic"
@@ -406,6 +394,9 @@ WeepinbellPicFront::  INCBIN "gfx/pokemon/weepinbell/front.pic"
 WeepinbellPicBack::   INCBIN "gfx/pokemon/weepinbell/back.pic"
 VictreebelPicFront::  INCBIN "gfx/pokemon/victreebel/front.pic"
 VictreebelPicBack::   INCBIN "gfx/pokemon/victreebel/back.pic"
+
+SECTION "Raw Pictures 18", ROMX
+
 MewPicFront::         INCBIN "gfx/pokemon/mew/front.pic"
 MewPicBack::          INCBIN "gfx/pokemon/mew/back.pic"
 FarfetchdPicFront::   INCBIN "gfx/pokemon/farfetchd/front.pic"
@@ -426,6 +417,9 @@ HappaPicFront::       INCBIN "gfx/pokemon/happa/front.pic"
 HappaPicBack::        INCBIN "gfx/pokemon/happa/back.pic"
 HanamoguraPicFront::  INCBIN "gfx/pokemon/hanamogura/front.pic"
 HanamoguraPicBack::   INCBIN "gfx/pokemon/hanamogura/back.pic"
+
+SECTION "Raw Pictures 19", ROMX
+
 HanaryuPicFront::     INCBIN "gfx/pokemon/hanaryu/front.pic"
 HanaryuPicBack::      INCBIN "gfx/pokemon/hanaryu/back.pic"
 HonogumaPicFront::    INCBIN "gfx/pokemon/honoguma/front.pic"
@@ -434,10 +428,6 @@ BorubeaPicFront::     INCBIN "gfx/pokemon/borubea/front.pic"
 BorubeaPicBack::      INCBIN "gfx/pokemon/borubea/back.pic"
 DainabeaPicFront::    INCBIN "gfx/pokemon/dainabea/front.pic"
 DainabeaPicBack::     INCBIN "gfx/pokemon/dainabea/back.pic"
-
-
-SECTION "Pics 15", ROMX
-
 KurusuPicFront::      INCBIN "gfx/pokemon/kurusu/front.pic"
 KurusuPicBack::       INCBIN "gfx/pokemon/kurusu/back.pic"
 AkuaPicFront::        INCBIN "gfx/pokemon/akua/front.pic"
@@ -450,6 +440,9 @@ BoboPicFront::        INCBIN "gfx/pokemon/bobo/front.pic"
 BoboPicBack::         INCBIN "gfx/pokemon/bobo/back.pic"
 PachimePicFront::     INCBIN "gfx/pokemon/pachime/front.pic"
 PachimePicBack::      INCBIN "gfx/pokemon/pachime/back.pic"
+
+SECTION "Raw Pictures 20", ROMX
+
 MokokoPicFront::      INCBIN "gfx/pokemon/mokoko/front.pic"
 MokokoPicBack::       INCBIN "gfx/pokemon/mokoko/back.pic"
 DenryuPicFront::      INCBIN "gfx/pokemon/denryu/front.pic"
@@ -470,6 +463,9 @@ PichuPicFront::       INCBIN "gfx/pokemon/pichu/front.pic"
 PichuPicBack::        INCBIN "gfx/pokemon/pichu/back.pic"
 PyPicFront::          INCBIN "gfx/pokemon/py/front.pic"
 PyPicBack::           INCBIN "gfx/pokemon/py/back.pic"
+
+SECTION "Raw Pictures 21", ROMX
+
 PupurinPicFront::     INCBIN "gfx/pokemon/pupurin/front.pic"
 PupurinPicBack::      INCBIN "gfx/pokemon/pupurin/back.pic"
 MizuoPicFront::       INCBIN "gfx/pokemon/mizuo/front.pic"
@@ -490,16 +486,15 @@ GurotesuPicFront::    INCBIN "gfx/pokemon/gurotesu/front.pic"
 GurotesuPicBack::     INCBIN "gfx/pokemon/gurotesu/back.pic"
 EkushinguPicFront::   INCBIN "gfx/pokemon/ekushingu/front.pic"
 EkushinguPicBack::    INCBIN "gfx/pokemon/ekushingu/back.pic"
+
+SECTION "Raw Pictures 22", ROMX
+
 ParaPicFront::        INCBIN "gfx/pokemon/para/front.pic"
 ParaPicBack::         INCBIN "gfx/pokemon/para/back.pic"
 KokumoPicFront::      INCBIN "gfx/pokemon/kokumo/front.pic"
 KokumoPicBack::       INCBIN "gfx/pokemon/kokumo/back.pic"
 TsuheddoPicFront::    INCBIN "gfx/pokemon/tsuheddo/front.pic"
 TsuheddoPicBack::     INCBIN "gfx/pokemon/tsuheddo/back.pic"
-
-
-SECTION "Pics 16", ROMX
-
 YoroidoriPicFront::   INCBIN "gfx/pokemon/yoroidori/front.pic"
 YoroidoriPicBack::    INCBIN "gfx/pokemon/yoroidori/back.pic"
 AnimonPicFront::      INCBIN "gfx/pokemon/animon/front.pic"
@@ -514,6 +509,9 @@ DonfanPicFront::      INCBIN "gfx/pokemon/donfan/front.pic"
 DonfanPicBack::       INCBIN "gfx/pokemon/donfan/back.pic"
 TsuinzuPicFront::     INCBIN "gfx/pokemon/tsuinzu/front.pic"
 TsuinzuPicBack::      INCBIN "gfx/pokemon/tsuinzu/back.pic"
+
+SECTION "Raw Pictures 23", ROMX
+
 KirinrikiPicFront::   INCBIN "gfx/pokemon/kirinriki/front.pic"
 KirinrikiPicBack::    INCBIN "gfx/pokemon/kirinriki/back.pic"
 PeintaPicFront::      INCBIN "gfx/pokemon/peinta/front.pic"
@@ -534,6 +532,9 @@ RedibaPicFront::      INCBIN "gfx/pokemon/rediba/front.pic"
 RedibaPicBack::       INCBIN "gfx/pokemon/rediba/back.pic"
 MitsuboshiPicFront::  INCBIN "gfx/pokemon/mitsuboshi/front.pic"
 MitsuboshiPicBack::   INCBIN "gfx/pokemon/mitsuboshi/back.pic"
+
+SECTION "Raw Pictures 24", ROMX
+
 PuchikonPicFront::    INCBIN "gfx/pokemon/puchikon/front.pic"
 PuchikonPicBack::     INCBIN "gfx/pokemon/puchikon/back.pic"
 EfiPicFront::         INCBIN "gfx/pokemon/efi/front.pic"
@@ -555,8 +556,7 @@ KapoeraPicBack::      INCBIN "gfx/pokemon/kapoera/back.pic"
 PudiPicFront::        INCBIN "gfx/pokemon/pudi/front.pic"
 PudiPicBack::         INCBIN "gfx/pokemon/pudi/back.pic"
 
-
-SECTION "Pics 17", ROMX
+SECTION "Raw Pictures 25", ROMX
 
 HanekoPicFront::      INCBIN "gfx/pokemon/haneko/front.pic"
 HanekoPicBack::       INCBIN "gfx/pokemon/haneko/back.pic"
@@ -578,6 +578,9 @@ TsubomittoPicFront::  INCBIN "gfx/pokemon/tsubomitto/front.pic"
 TsubomittoPicBack::   INCBIN "gfx/pokemon/tsubomitto/back.pic"
 MirutankuPicFront::   INCBIN "gfx/pokemon/mirutanku/front.pic"
 MirutankuPicBack::    INCBIN "gfx/pokemon/mirutanku/back.pic"
+
+SECTION "Raw Pictures 26", ROMX
+
 BomushikaPicFront::   INCBIN "gfx/pokemon/bomushika/front.pic"
 BomushikaPicBack::    INCBIN "gfx/pokemon/bomushika/back.pic"
 GifutoPicFront::      INCBIN "gfx/pokemon/gifuto/front.pic"
@@ -598,6 +601,9 @@ HappiPicFront::       INCBIN "gfx/pokemon/happi/front.pic"
 HappiPicBack::        INCBIN "gfx/pokemon/happi/back.pic"
 ShizasuPicFront::     INCBIN "gfx/pokemon/shizasu/front.pic"
 ShizasuPicBack::      INCBIN "gfx/pokemon/shizasu/back.pic"
+
+SECTION "Raw Pictures 27", ROMX
+
 PurakkusuPicFront::   INCBIN "gfx/pokemon/purakkusu/front.pic"
 PurakkusuPicBack::    INCBIN "gfx/pokemon/purakkusu/back.pic"
 DebiruPicFront::      INCBIN "gfx/pokemon/debiru/front.pic"
@@ -606,10 +612,6 @@ HerugaPicFront::      INCBIN "gfx/pokemon/heruga/front.pic"
 HerugaPicBack::       INCBIN "gfx/pokemon/heruga/back.pic"
 UrufumanPicFront::    INCBIN "gfx/pokemon/urufuman/front.pic"
 UrufumanPicBack::     INCBIN "gfx/pokemon/urufuman/back.pic"
-
-
-SECTION "Pics 18", ROMX
-
 WaurufuPicFront::     INCBIN "gfx/pokemon/waurufu/front.pic"
 WaurufuPicBack::      INCBIN "gfx/pokemon/waurufu/back.pic"
 Porigon2PicFront::    INCBIN "gfx/pokemon/porigon2/front.pic"
@@ -622,6 +624,9 @@ KingudoraPicFront::   INCBIN "gfx/pokemon/kingudora/front.pic"
 KingudoraPicBack::    INCBIN "gfx/pokemon/kingudora/back.pic"
 RaiPicFront::         INCBIN "gfx/pokemon/rai/front.pic"
 RaiPicBack::          INCBIN "gfx/pokemon/rai/back.pic"
+
+SECTION "Raw Pictures 28", ROMX
+
 EnPicFront::          INCBIN "gfx/pokemon/en/front.pic"
 EnPicBack::           INCBIN "gfx/pokemon/en/back.pic"
 SuiPicFront::         INCBIN "gfx/pokemon/sui/front.pic"
@@ -638,3 +643,7 @@ TeiruPicFront::       INCBIN "gfx/pokemon/teiru/front.pic"
 TeiruPicBack::        INCBIN "gfx/pokemon/teiru/back.pic"
 RiifiPicFront::       INCBIN "gfx/pokemon/riifi/front.pic"
 RiifiPicBack::        INCBIN "gfx/pokemon/riifi/back.pic"
+
+SECTION "Raw Pictures 29", ROMX
+
+INCLUDE "gfx/player.asm"
