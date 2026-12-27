@@ -3,6 +3,7 @@
 DEF SUMMARY_BAR_TILE_BASE EQU PIC_SIZE
 DEF SUMMARY_BAR_TILE_COUNT EQU 9
 DEF SUMMARY_BAR_CELLS EQU 5
+DEF SUMMARY_EXP_BAR_CELLS EQU 18
 DEF SUMMARY_BAR_PALETTE_BASE EQU 3
 ASSERT SUMMARY_BAR_TILE_BASE + SUMMARY_BAR_TILE_COUNT <= $6d
 ASSERT SUMMARY_BAR_PALETTE_BASE + NUM_STATS == 8
@@ -23,16 +24,48 @@ DrawSummaryStatBars::
 	ENDR
 	ret
 
-; Actual stat is a big-endian word. One pixel per 10 points,
-; rounded up for nonzero values, saturation at 400.
+DrawSummaryTrainingBars::
+	FOR row, NUM_STATS
+		hlcoord 17, 9 + row
+		ld de, wLoadedMonHPExp + row * 2
+		call DrawSummaryTrainingBar
+	ENDR
+	ret
+
+; Read a big-endian stat; display one pixel per 10 points (maximum 400).
 DrawSummaryStatBar:
 	push hl
+	call SummaryReadWord
+	ld bc, 10
+	ld d, SUMMARY_BAR_CELLS * 8
+	call SummaryWordMeterPixels
+	pop hl
+	ld c, SUMMARY_BAR_CELLS
+	jr DrawSummaryMeterTiles
+
+; Three tiles = 24 pixels for 0..65535 stat experience.
+; Round up to show even small nonzero training progress.
+DEF SUMMARY_TRAINING_BAR_CELLS EQU 3
+DrawSummaryTrainingBar:
+	push hl
+	call SummaryReadWord
+	ld bc, 2731
+	ld d, SUMMARY_TRAINING_BAR_CELLS * 8
+	call SummaryWordMeterPixels
+	pop hl
+	ld c, SUMMARY_TRAINING_BAR_CELLS
+	jr DrawSummaryMeterTiles
+
+SummaryReadWord:
 	ld a, [de]
 	ld h, a
 	inc de
 	ld a, [de]
 	ld l, a
-	ld bc, 10
+	ret
+
+; HL = value, BC = points per pixel, D = maximum pixels.
+SummaryWordMeterPixels:
 	ld e, 0
 .count
 	ld a, h
@@ -40,7 +73,7 @@ DrawSummaryStatBar:
 	jr z, .done
 	inc e
 	ld a, e
-	cp SUMMARY_BAR_CELLS * 8
+	cp d
 	jr nc, .done
 	ld a, l
 	sub c
@@ -51,8 +84,10 @@ DrawSummaryStatBar:
 	jr nc, .count
 .done
 	ld a, e
-	pop hl
-	ld c, SUMMARY_BAR_CELLS
+	ret
+
+; HL = tilemap start, A = filled pixels, C = number of tiles.
+DrawSummaryMeterTiles:
 .cell
 	cp 8
 	jr c, .partial
@@ -100,9 +135,16 @@ ApplySummaryPagePalettes::
 	dec a
 	jr z, .stats
 	dec a
-	jr nz, .refresh
+	jr z, .moves
+	dec a
+	jr z, .training
+	dec a
+	jp nz, .refresh
+	call ApplySummaryTrainerPalette
+	jp .refresh
+.moves
 	call ApplySummaryMovePalettes
-	jr .refresh
+	jp .refresh
 .profile
 	ld a, [wMonHType1]
 	ld b, 3
@@ -112,28 +154,36 @@ ApplySummaryPagePalettes::
 	ld b, a
 	ld a, [wMonHType2]
 	cp b
-	jr z, .refresh
+	jp z, .refresh
 	ld b, 5
 	ld hl, W2_TilesetPaletteMap + 13 * SCREEN_WIDTH + 10
 	call SummaryColorType
-	jr .refresh
+	jp .refresh
 .stats
+	call LoadSummaryMeterPalettes
+	ld hl, W2_TilesetPaletteMap + 9 * SCREEN_WIDTH + 10
+	ld c, SUMMARY_BAR_CELLS
+	jr .meterMap
+.training
+	call LoadSummaryMeterPalettes
+	ld hl, W2_TilesetPaletteMap + 9 * SCREEN_WIDTH + 17
+	ld c, SUMMARY_TRAINING_BAR_CELLS
+.meterMap
+	ld a, SCREEN_WIDTH
+	sub c
+	ld e, a
+	ld d, 0
 	ld a, 2
 	ldh [rWBK], a
-	ld hl, SummaryStatPalettes
-	ld de, W2_BgPaletteData + SUMMARY_BAR_PALETTE_BASE * 8
-	ld bc, NUM_STATS * 8
-	rst _CopyData
-	ld hl, W2_TilesetPaletteMap + 9 * SCREEN_WIDTH + 10
-	ld de, SCREEN_WIDTH - SUMMARY_BAR_CELLS
 	ld b, NUM_STATS
 	ld a, SUMMARY_BAR_PALETTE_BASE
 .row
-	ld c, SUMMARY_BAR_CELLS
+	push bc
 .cell
 	ld [hli], a
 	dec c
 	jr nz, .cell
+	pop bc
 	add hl, de
 	inc a
 	dec b
@@ -150,6 +200,41 @@ ApplySummaryPagePalettes::
 	xor a
 	ldh [rWBK], a
 	ret
+
+LoadSummaryMeterPalettes:
+	ld a, 2
+	ldh [rWBK], a
+	ld hl, SummaryStatPalettes
+	ld de, W2_BgPaletteData + SUMMARY_BAR_PALETTE_BASE * 8
+	ld bc, NUM_STATS * 8
+	rst _CopyData
+	xor a
+	ldh [rWBK], a
+	ret
+
+ApplySummaryTrainerPalette:
+	ld a, 2
+	ldh [rWBK], a
+	ld hl, SummaryExpPalette
+	ld de, W2_BgPaletteData + 4 * 8
+	ld bc, 8
+	rst _CopyData
+	ld hl, W2_TilesetPaletteMap + 16 * SCREEN_WIDTH + 1
+	ld c, SUMMARY_EXP_BAR_CELLS
+	ld a, 4
+.cell
+	ld [hli], a
+	dec c
+	jr nz, .cell
+	xor a
+	ldh [rWBK], a
+	ret
+
+SummaryExpPalette:
+	RGB 31, 31, 31
+	RGB 22, 29, 31
+	RGB 10, 21, 27
+	RGB  3, 14, 25
 
 ; A = type, B = CGB palette slot, HL = tile attribute start.
 SummaryColorType:
@@ -692,4 +777,208 @@ SummaryPartyStep:
 	ret
 .disabled
 	and a
+	ret
+
+; All trainer EXP data is calculated from the loaded Pokemon and its
+; actual growth curve. Never change wLoadedMonExp or battle EXP state.
+DrawSummaryTrainerExperience::
+	call CalculateSummaryExperience
+	hlcoord 1, 11
+	ld de, .total
+	call PlaceString
+	hlcoord 12, 11
+	ld de, wLoadedMonExp
+	lb bc, 3, 7
+	call PrintNumber
+	hlcoord 1, 12
+	ld de, .remaining
+	call PlaceString
+	hlcoord 12, 12
+	ld de, wSummaryExpRemaining
+	lb bc, 3, 7
+	call PrintNumber
+	hlcoord 1, 13
+	ld de, .next
+	call PlaceString
+	ld a, [wLoadedMonLevel]
+	cp MAX_LEVEL
+	jr nc, .max
+	inc a
+	ld [wSummaryExpFloor], a ; the level-floor scratch is no longer needed
+	hlcoord 16, 13
+	ld de, wSummaryExpFloor
+	lb bc, 1, 3
+	call PrintNumber
+	jr .progress
+.max
+	hlcoord 16, 13
+	ld de, .maxText
+	call PlaceString
+.progress
+	hlcoord 1, 15
+	ld de, .progressText
+	call PlaceString
+	hlcoord 16, 15
+	ld de, wSummaryExpPercent
+	lb bc, 1, 3
+	call PrintNumber
+	hlcoord 19, 15
+	ld [hl], '%'
+	; Convert nominal progress percentage into an 18-cell meter.
+	xor a
+	ldh [hMultiplicand], a
+	ldh [hMultiplicand + 1], a
+	ld a, [wSummaryExpPercent]
+	ldh [hMultiplicand + 2], a
+	ld a, SUMMARY_EXP_BAR_CELLS * 8
+	ldh [hMultiplier], a
+	call Multiply
+	ld a, 100
+	ldh [hDivisor], a
+	ld b, 4
+	call Divide
+	ldh a, [hQuotient + 3]
+	hlcoord 1, 16
+	ld c, SUMMARY_EXP_BAR_CELLS
+	jp DrawSummaryMeterTiles
+
+.total: db "TOTAL EXP@"
+.remaining: db "TO NEXT@"
+.next: db "NEXT LEVEL@"
+.maxText: db "MAX@"
+.progressText: db "LEVEL PROGRESS@"
+
+CalculateSummaryExperience:
+	xor a
+	ld hl, wSummaryExpRemaining
+	ld bc, 4
+	call FillMemory
+	ld a, [wLoadedMonLevel]
+	cp MAX_LEVEL
+	jr c, .calculate
+	ld a, 100
+	ld [wSummaryExpPercent], a
+	ret
+.calculate
+	; Level floor. Some growth curves have a negative level-1
+	; threshold; clamp it to zero instead of treating it as 24-bit EXP.
+	and a
+	jr nz, .levelValid
+	inc a
+.levelValid
+	ld d, a
+	farcall CalcExperience
+	ld hl, hExperience
+	ld de, wSummaryExpFloor
+	ld bc, 3
+	rst _CopyData
+	ld a, [wSummaryExpFloor]
+	bit 7, a
+	jr z, .nextLevel
+	xor a
+	ld hl, wSummaryExpFloor
+	ld bc, 3
+	call FillMemory
+.nextLevel
+	ld a, [wLoadedMonLevel]
+	and a
+	jr nz, .hasLevel
+	inc a
+.hasLevel
+	inc a
+	ld d, a
+	farcall CalcExperience
+	ld hl, hExperience
+	ld de, wSummaryExpRange
+	ld bc, 3
+	rst _CopyData
+	; Remaining EXP = max(next threshold - current, 0).
+	ld hl, wSummaryExpRange
+	ld de, wSummaryExpRemaining
+	ld bc, 3
+	rst _CopyData
+	ld hl, wSummaryExpRemaining + 2
+	ld de, wLoadedMonExp + 2
+	call SummarySubtract24
+	jr nc, .range
+	xor a
+	ld hl, wSummaryExpRemaining
+	ld bc, 3
+	call FillMemory
+.range
+	; Span = next threshold - current level threshold.
+	ld hl, wSummaryExpRange + 2
+	ld de, wSummaryExpFloor + 2
+	call SummarySubtract24
+	ret c
+	ld a, [wSummaryExpRange]
+	ld hl, wSummaryExpRange + 1
+	or [hl]
+	inc hl
+	or [hl]
+	ret z
+	; Progress = span - remaining. Clamp at zero for invalid or
+	; under-level EXP, and at the complete span for over-level EXP.
+	ld hl, wSummaryExpRange
+	ld de, wSummaryExpFloor
+	ld bc, 3
+	rst _CopyData
+	ld hl, wSummaryExpFloor + 2
+	ld de, wSummaryExpRemaining + 2
+	call SummarySubtract24
+	ret c
+	; Percent = floor(progress * 100 / span).
+	; Multiply has a full four-byte product; divide by the three-byte
+	; span using at most 100 subtractions, with no 8-bit truncation.
+	ld hl, wSummaryExpFloor
+	ld a, [hli]
+	ldh [hMultiplicand], a
+	ld a, [hli]
+	ldh [hMultiplicand + 1], a
+	ld a, [hl]
+	ldh [hMultiplicand + 2], a
+	ld a, 100
+	ldh [hMultiplier], a
+	call Multiply
+	ld c, 0
+.percentLoop
+	ld hl, wSummaryExpRange + 2
+	ldh a, [hProduct + 3]
+	sub [hl]
+	ldh [hProduct + 3], a
+	dec hl
+	ldh a, [hProduct + 2]
+	sbc [hl]
+	ldh [hProduct + 2], a
+	dec hl
+	ldh a, [hProduct + 1]
+	sbc [hl]
+	ldh [hProduct + 1], a
+	ldh a, [hProduct]
+	sbc 0
+	ldh [hProduct], a
+	jr c, .percentDone
+	inc c
+	ld a, c
+	cp 100
+	jr c, .percentLoop
+.percentDone
+	ld a, c
+	ld [wSummaryExpPercent], a
+	ret
+
+; Subtract a three-byte big-endian value at DE from HL in place.
+; Call with pointers to low bytes. Carry means unsigned underflow.
+SummarySubtract24:
+	ld b, 3
+	and a
+.loop
+	ld a, [de]
+	ld c, a
+	ld a, [hl]
+	sbc c
+	ld [hld], a
+	dec de
+	dec b
+	jr nz, .loop
 	ret

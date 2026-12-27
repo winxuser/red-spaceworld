@@ -222,10 +222,13 @@ StatusScreen:
 
 .drawTraining
 	call .DrawStatLabels
+	hlcoord 1, 8
+	ld de, .StatLabel
+	call PlaceString
 	hlcoord 9, 8
 	ld de, .DVLabel
 	call PlaceString
-	hlcoord 13, 8
+	hlcoord 12, 8
 	ld de, .EXLabel
 	call PlaceString
 	call .DecodeDVs
@@ -234,11 +237,18 @@ StatusScreen:
 		ld de, wStatusScreenDVs + row
 		lb bc, 1, 2
 		call PrintNumber
-		hlcoord 14, 9 + row
+		hlcoord 12, 9 + row
 		ld de, wLoadedMonHPExp + row * 2
 		lb bc, 2, 5
 		call PrintNumber
 	ENDR
+	farcall DrawSummaryTrainingBars
+	hlcoord 1, 15
+	ld de, .TrainingScale
+	call PlaceString
+	hlcoord 1, 16
+	ld de, .DVScale
+	call PlaceString
 	jp .waitForInput
 
 .drawMoves
@@ -246,79 +256,24 @@ StatusScreen:
 	jp .waitForInput
 
 .drawTrainer
-	call DrawVerticalDivider
 	hlcoord 1, 8
-	ld de, OTText
+	ld de, .TrainerOTLabel
 	call PlaceString
 	ld hl, OTPointers
 	call .GetStringPointer
 	ld d, h
 	ld e, l
+	hlcoord 5, 8
+	call PlaceString
 	hlcoord 1, 9
+	ld de, .TrainerIDLabel
 	call PlaceString
-	hlcoord 1, 11
-	ld de, IDNoText
-	call PlaceString
-	hlcoord 1, 12
+	hlcoord 9, 9
 	ld de, wLoadedMonOTID
 	lb bc, LEADING_ZEROES | 2, 5
 	call PrintNumber
-
-	hlcoord 10, 8
-	ld de, .TotalEXPLabel
-	call PlaceString
-	hlcoord 13, 9
-	ld de, wLoadedMonExp
-	lb bc, 3, 7
-	call PrintNumber
-	hlcoord 10, 11
-	ld de, .NextEXPLabel
-	call PlaceString
-
-	; CalcExpToLevelUp uses the loaded copy; restore all three bytes.
-	ld a, [wLoadedMonExp]
-	push af
-	ld a, [wLoadedMonExp + 1]
-	push af
-	ld a, [wLoadedMonExp + 2]
-	push af
-	call CalcExpToLevelUp
-	hlcoord 13, 12
-	ld de, wLoadedMonExp
-	lb bc, 3, 7
-	call PrintNumber
-	pop af
-	ld [wLoadedMonExp + 2], a
-	pop af
-	ld [wLoadedMonExp + 1], a
-	pop af
-	ld [wLoadedMonExp], a
-
-	ld a, [wLoadedMonLevel]
-	push af
-	cp MAX_LEVEL
-	jr z, .atMaxLevel
-	inc a
-	ld [wLoadedMonLevel], a
-.atMaxLevel
-	hlcoord 14, 14
-	ld [hl], '<to>'
-	inc hl
-	call PrintLevelFull
-	pop af
-	ld [wLoadedMonLevel], a
-
-IF GEN_2_GRAPHICS
-	decoord 18, 16
-	ld a, [wBattleMonLevel]
-	push af
-	ld a, [wLoadedMonLevel]
-	ld [wBattleMonLevel], a
-	farcall PrintEXPBar
-	pop af
-	ld [wBattleMonLevel], a
-ENDC
-
+	farcall DrawSummaryTrainerExperience
+	jp .waitForInput
 
 .waitForInput
 	hlcoord 0, 17
@@ -618,10 +573,13 @@ ENDC
 .TypeLabel: db "TYPE@"
 .ValueLabel: db "VALUE@"
 .BarScaleLabel: db "BAR SCALE: 400@"
+.StatLabel: db "STAT@"
 .DVLabel: db "DV@"
 .EXLabel: db "STATEXP@"
-.TotalEXPLabel: db "EXP POINTS@"
-.NextEXPLabel: db "NEXT LEVEL@"
+.TrainingScale: db "STAT EXP MAX 65535@"
+.DVScale: db "DV MAX 15@"
+.TrainerOTLabel: db "OT:@"
+.TrainerIDLabel: db "ID NO.@"
 .HPText: db "HP@"
 .AttackText: db "ATTACK@"
 .DefenseText: db "DEFENSE@"

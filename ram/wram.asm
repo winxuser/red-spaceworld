@@ -1575,9 +1575,18 @@ wStatusMoveSlot:: db
 ASSERT 1 + NUM_STATS + 3 == 9
 wSpriteFlipped:: db
 wFreePictureState2::
+UNION
 wStatusMoveRecord:: ds MOVE_LENGTH
 wFreeSummaryMoveState:: ds NUM_MOVES
 ASSERT MOVE_LENGTH + NUM_MOVES == 10
+NEXTU
+; Trainer page uses the same transient storage as move information.
+wSummaryExpFloor:: ds 3 ; later reused for current-level progress
+wSummaryExpRange:: ds 3 ; next-level threshold, then level span
+wSummaryExpRemaining:: ds 3
+wSummaryExpPercent:: db
+ENDU
+ASSERT @ - wFreePictureState2 == 10
 
 ; input for GetMonHeader
 wCurSpecies::
