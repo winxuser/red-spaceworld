@@ -240,6 +240,7 @@ ROMX $4B
 ROMX $4C
 	"Water Animation Preparation"
 ROMX $4D
+	"Summary Screen UI"
 ROMX $4E
 ROMX $4F
 

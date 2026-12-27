@@ -430,11 +430,11 @@ ENDC
 
 	; Set upper-left to pokemon's palette
 	ld hl, W2_TilesetPaletteMap
-	ld de, 20 - 8
+	ld de, SCREEN_WIDTH - 7
 	ld b, 7
 	xor a
 .drawRow
-	ld c, 8
+	ld c, 7
 .palLoop
 	ld [hli], a
 	dec c

@@ -131,6 +131,7 @@ StatusScreen:
 	; Load the picture once. Changing pages only rebuilds the tilemap.
 	hlcoord 0, 0
 	call LoadFlippedFrontSpriteByMonIndex
+	farcall LoadSummaryStatBarGraphics
 
 .pageLoop
 	call ClearScreen
@@ -165,8 +166,15 @@ StatusScreen:
 	jp .drawTrainer
 
 .drawProfile
+	; The party menu can leave its horizontal HP layout enabled.
+	ldh a, [hUILayoutFlags]
+	push af
+	res BIT_PARTY_MENU_HP_BAR, a
+	ldh [hUILayoutFlags], a
 	hlcoord 0, 9
 	predef DrawHP
+	pop af
+	ldh [hUILayoutFlags], a
 	ld hl, wStatusScreenHPBarColor
 	call GetHealthBarColor
 
@@ -200,6 +208,10 @@ StatusScreen:
 		lb bc, 2, 3
 		call PrintNumber
 	ENDR
+	farcall DrawSummaryStatBars
+	hlcoord 1, 15
+	ld de, .BarScaleLabel
+	call PlaceString
 	jp .waitForInput
 
 .drawTraining
@@ -383,6 +395,7 @@ ENDC
 	call PlaceString
 	ld b, SET_PAL_STATUS_SCREEN
 	call RunPaletteCommand
+	farcall ApplySummaryPagePalettes
 	call Delay3
 	call GBPalNormal
 	ld a, [wCheckFor180DegreeTurn]
@@ -585,6 +598,7 @@ ENDC
 .TrainerTitle: db "TRAINER 5/5@"
 .TypeLabel: db "TYPE@"
 .ValueLabel: db "VALUE@"
+.BarScaleLabel: db "BAR SCALE: 400@"
 .DVLabel: db "DV@"
 .EXLabel: db "STATEXP@"
 .TotalEXPLabel: db "EXP POINTS@"
