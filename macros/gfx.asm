@@ -25,6 +25,7 @@ ENDM
 MACRO anim_gfx9
 	ASSERT BANK(\1) < $200
 	ASSERT (\3) > 0 && (\3) <= $ff
+	ASSERT \1 + (\2) * TILE_SIZE >= $4000 && \1 + ((\2) + (\3)) * TILE_SIZE <= $8000, "Animation graphics must fit in one ROMX bank"
 	dw BANK(\1), \1 tile (\2)
 	db \3
 	dw \4

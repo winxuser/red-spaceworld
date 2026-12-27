@@ -4,13 +4,23 @@ JumpMoveEffect:
 	ret
 
 _JumpMoveEffect:
-	farjp9 DispatchMoveEffect
+	; Resolve the pointer first, then enter the handler from the battle
+	; core. This avoids returning via the upper bank after every effect.
+	push de
+	farcall9 DispatchMoveEffect
+	ld b, d
+	ld c, e
+	pop de
+	ld a, h
+	and a
+	ret z
+	jp Bankswitch9
 
 PUSHS
 SECTION "Battle Effect Dispatch", ROMX, BANK[$101]
 
-; The battle engine remains in its original bank. Read the descriptor
-; in an upper bank, then return through Bankswitch9 to the battle core.
+; Read the descriptor in the upper bank. Return DE = bank, HL = target.
+; HL = 0 denotes an invalid or absent effect. No effect executes here.
 DispatchMoveEffect:
 	ldh a, [hWhoseTurn]
 	and a
@@ -19,9 +29,9 @@ DispatchMoveEffect:
 	ld a, [wEnemyMoveEffect]
 .next
 	and a
-	ret z ; no additional effect
+	jr z, .invalid
 	cp NUM_MOVE_EFFECTS + 1
-	ret nc ; invalid effect ID
+	jr nc, .invalid
 	dec a
 	ld l, a
 	ld h, 0
@@ -29,17 +39,17 @@ DispatchMoveEffect:
 	add hl, hl
 	ld bc, MoveEffectPointerTable
 	add hl, bc
-	ld c, [hl] ; bank low
-	inc hl
-	ld b, [hl] ; bank high
-	inc hl
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld a, h
-	and a
-	ret z ; empty pointer: the battle core handles these effects separately
-	jp Bankswitch9
+	ret
+.invalid
+	ld hl, 0
+	ret
 
 INCLUDE "data/moves/effects_pointers.asm"
 

@@ -208,23 +208,6 @@ LoadAnimSpriteGfxLCDOff:
 	jr nz, .loop
 	ret
 
-IF DEF(_MBC5_TEST)
-MBC5DiagnosticLoadAnimVBlank::
-	ld hl, .table
-	ld a, 2
-	jp LoadAnimSpriteGfx
-.table
-	anim_gfx9 MBC5DiagnosticIconUpper, 0, 1, vSprites tile $18
-	anim_gfx9 MBC5DiagnosticIconUpper, 4, 1, vSprites tile $19
-
-MBC5DiagnosticLoadAnimLCDOff::
-	ld hl, .table
-	ld a, 2
-	jp LoadAnimSpriteGfxLCDOff
-.table
-	anim_gfx9 MBC5DiagnosticIconUpper, 0, 1, vSprites tile $1a
-	anim_gfx9 MBC5DiagnosticIconUpper, 4, 1, vSprites tile $1b
-ENDC
 
 INCLUDE "data/icon_pointers.asm"
 

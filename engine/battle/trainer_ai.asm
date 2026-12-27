@@ -53,13 +53,7 @@ AIEnemyTrainerChooseMoves:
 	add hl, hl
 	ld bc, AIMoveChoiceModificationFunctionPointers
 	add hl, bc
-	ld c, [hl]
-	inc hl
-	ld b, [hl]
-	inc hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	read_farptr9
 	call Bankswitch9
 	jr .nextMoveChoiceModification
 .loopFindMinimumEntries ; all entries will be decremented sequentially until one of them is zero
@@ -124,6 +118,7 @@ AIMoveChoiceModificationFunctionPointers:
 	mbc5_farptr AIMoveChoiceModification6
 	mbc5_farptr AIMoveChoiceModification7
 	assert_table_length NUM_AI_MOVE_CHOICE_LAYERS
+AIMoveChoiceModificationFunctionPointersEnd::
 
 ; discourages moves that cause no damage but only a status ailment if player's mon already has one
 AIMoveChoiceModification1:
@@ -825,13 +820,7 @@ TrainerAI:
 	ld a, [hli]
 	ld [wAICount], a
 .getpointer
-	ld c, [hl] ; bank low
-	inc hl
-	ld b, [hl] ; bank high
-	inc hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	read_farptr9
 	jp Bankswitch9
 
 INCLUDE "data/trainers/ai_pointers.asm"

@@ -1,4 +1,11 @@
 DisplayStartMenu::
+	ASSERT BANK(StartMenu_Pokedex) < $100, "Start menu direct jump group requires a low bank"
+	ASSERT BANK(StartMenu_Pokemon) == BANK(StartMenu_Pokedex), "Start menu targets must share a bank"
+	ASSERT BANK(StartMenu_Item) == BANK(StartMenu_Pokedex), "Start menu targets must share a bank"
+	ASSERT BANK(StartMenu_TownMap) == BANK(StartMenu_Pokedex), "Start menu targets must share a bank"
+	ASSERT BANK(StartMenu_TrainerInfo) == BANK(StartMenu_Pokedex), "Start menu targets must share a bank"
+	ASSERT BANK(StartMenu_SaveReset) == BANK(StartMenu_Pokedex), "Start menu targets must share a bank"
+	ASSERT BANK(StartMenu_Option) == BANK(StartMenu_Pokedex), "Start menu targets must share a bank"
 	ld a, BANK(StartMenu_Pokedex)
 	call SetRomBank
 	ld a, [wWalkBikeSurfState]

@@ -31,6 +31,7 @@ VBlank::
 	bit 0, a
 	jr nz, .skipOAM
 	call hDMARoutine
+	ASSERT BANK(GbcVBlankHook) < $100, "VBlank hook must stay in a low bank"
 	ld a, BANK(GbcVBlankHook)
 	call SetRomBank
 	call GbcVBlankHook

@@ -224,9 +224,6 @@ DelayFrameHook:
 	pop bc
 	ret
 
-IF DEF(_MBC5_TEST)
-INCLUDE "home/mbc5_diagnostic.asm"
-ENDC
 
 POPS
 

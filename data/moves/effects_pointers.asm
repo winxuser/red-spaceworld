@@ -88,3 +88,4 @@ MoveEffectPointerTable:
 	mbc5_farptr SplashEffect              ; SPLASH_EFFECT
 	mbc5_farptr DisableEffect             ; DISABLE_EFFECT
 	assert_table_length NUM_MOVE_EFFECTS
+MoveEffectPointerTableEnd::

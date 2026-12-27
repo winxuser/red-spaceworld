@@ -2,6 +2,13 @@
 
 Pokémon Red/Blue overhauled with full GBC support. Made by FroggestSpirit, Drenn, and dannye. Also check out the crysaudio branch.
 
+## Lost Horizons MBC5 builds
+
+Build the normal CGB-only MBC5 ROMs with `make -j$(nproc)`.
+Run `make mbc5-check` for cartridge, linker and far-pointer validation.
+See [MBC5 conversion and acceptance checklist](docs/mbc5_completion.md).
+The old boot-only diagnostic target has been retired.
+
 Original README follows...
 
 # Pokémon Red and Blue [![Build Status][ci-badge]][ci]

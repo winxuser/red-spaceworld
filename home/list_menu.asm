@@ -12,6 +12,7 @@ DisplayListMenuID::
 	ld a, $01 ; hardcoded bank
 	jr .bankswitch
 .specialBattleType ; Old Man battle
+	ASSERT BANK(DisplayBattleMenu) < $100, "Legacy list menu needs a low bank"
 	ld a, BANK(DisplayBattleMenu)
 .bankswitch
 	call BankswitchHome

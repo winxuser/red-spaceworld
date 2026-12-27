@@ -76,14 +76,13 @@ SetRomBank::
 ; Preserve A, flags, and all other registers. Do not use DI/EI because
 ; IME may already be disabled. Requires a normal stack in ROM0.
 SetRomBank9::
-	; Low-to-low switches do not change bit 8. The interrupt wrapper
-	; resynchronizes the hardware from the low-byte shadow on entry.
+	; If bit 8 is unchanged, only update the low register. This also
+	; accelerates upper-to-upper switches. The interrupt wrapper
+	; resynchronizes the hardware from both shadows on entry.
 	push af
-	ld a, b
-	and 1
-	jr nz, .fullSwitch
 	ldh a, [hLoadedROMBankHigh]
-	and a
+	xor b
+	and 1
 	jr nz, .fullSwitch
 	pop af
 	ldh [hLoadedROMBank], a

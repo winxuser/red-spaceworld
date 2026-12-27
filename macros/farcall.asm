@@ -114,9 +114,22 @@ ENDM
 
 ; Four-byte descriptor for FarCopyData9. Existing eight-bit tables are unchanged.
 MACRO mbc5_farptr
-	ASSERT BANK(\1) < $200, "MBC5 bank out of range"
+	ASSERT BANK(\1) > 0 && BANK(\1) < $200, "MBC5 ROMX bank out of range"
 	ASSERT \1 >= $4000 && \1 < $8000, "MBC5 far pointer must address ROMX"
 	dw BANK(\1), \1
+ENDM
+
+; Read a four-byte bank/address descriptor at HL.
+; Returns BC = bank, HL = target, A = target low. Keeps DE and flags.
+; Auto-increment loads avoid two separate INC HL instructions.
+MACRO read_farptr9
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
 ENDM
 
 ; Copy BC bytes from an already calculated HL in BANK(source_label) to DE.

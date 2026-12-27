@@ -23,13 +23,7 @@ UseItem_::
 	add hl, hl
 	ld bc, ItemUsePtrTable
 	add hl, bc
-	ld c, [hl] ; bank low
-	inc hl
-	ld b, [hl] ; bank high
-	inc hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	read_farptr9
 	jp Bankswitch9
 
 .invalidItem
@@ -122,6 +116,7 @@ ItemUsePtrTable:
 	mbc5_farptr ItemUsePPRestore  ; ELIXER
 	mbc5_farptr ItemUsePPRestore  ; MAX_ELIXER
 	assert_table_length NUM_ITEMS
+ItemUsePtrTableEnd::
 
 POPS
 

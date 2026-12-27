@@ -461,6 +461,7 @@ ROMX $FE
 ROMX $FF
 
 ROMX $100
+	"Extended Tileset Graphics 2"
 ROMX $101
 	"Battle Effect Dispatch"
 ROMX $102
@@ -468,6 +469,7 @@ ROMX $102
 ROMX $103
 	"Custom Party Icons A"
 ROMX $104
+	"Extended Tileset Graphics 4"
 ROMX $105
 ROMX $106
 ROMX $107
@@ -750,6 +752,7 @@ ROMX $1FC
 ROMX $1FD
 ROMX $1FE
 ROMX $1FF
+	"Extended Tileset Graphics 3"
 
 WRAM0
     "Audio RAM"

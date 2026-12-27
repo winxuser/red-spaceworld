@@ -99,3 +99,4 @@ TrainerAIPointers:
 	db 1
 	mbc5_farptr LanceAI ; lance
 	assert_table_length NUM_TRAINERS
+TrainerAIPointersEnd::

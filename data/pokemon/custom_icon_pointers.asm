@@ -467,8 +467,5 @@ CustomPartyIconPointers::
     db ZUBAT
     mbc5_farptr CustomZubatIcon
 
-IF DEF(_MBC5_TEST)
-    db NO_MON ; synthetic icon used only by the boot diagnostic
-    mbc5_farptr MBC5DiagnosticIconUpper
-ENDC
     db $ff ; end of table
+CustomPartyIconPointersEnd::

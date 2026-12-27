@@ -253,6 +253,9 @@ SetSpritePosition1::
 SetSpritePosition2::
 	ld hl, _SetSpritePosition2
 SpritePositionBankswitch::
+	ASSERT BANK("Trainer Sight") < $100, "Legacy sprite position helper needs a low bank"
+	ASSERT BANK(_SetSpritePosition1) == BANK("Trainer Sight")
+	ASSERT BANK(_SetSpritePosition2) == BANK("Trainer Sight")
 	ld b, BANK("Trainer Sight")
 	jp Bankswitch
 

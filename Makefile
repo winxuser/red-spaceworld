@@ -22,7 +22,6 @@ pokeblue_obj       := $(rom_obj:.o=_blue.o)
 pokeblue_debug_obj := $(rom_obj:.o=_blue_debug.o)
 pokered_vc_obj     := $(rom_obj:.o=_red_vc.o)
 pokeblue_vc_obj    := $(rom_obj:.o=_blue_vc.o)
-pokeblue_mbc5_test_obj := $(filter-out home_blue.o main_blue.o,$(pokeblue_obj)) home_blue_mbc5_test.o main_blue_mbc5_test.o
 
 
 ### Build tools
@@ -56,7 +55,6 @@ RGBGFXFLAGS  ?= -Weverything
 	red \
 	blue \
 	blue_debug \
-	mbc5-test \
 	mbc5-check \
 	red_vc \
 	blue_vc \
@@ -69,9 +67,8 @@ all: $(roms)
 red:        pokered.gbc
 blue:       pokeblue.gbc
 blue_debug: pokeblue_debug.gbc
-mbc5-test:  pokeblue_mbc5_test.gbc
 
-# Validate ordinary builds; does not build or boot a diagnostic ROM.
+# Validate ordinary builds, including linked far-pointer tables.
 mbc5-check: $(roms)
 	python3 tools/check_mbc5.py $(roms)
 
@@ -126,7 +123,6 @@ $(pokeblue_obj):       RGBASMFLAGS += -D _BLUE
 $(pokeblue_debug_obj): RGBASMFLAGS += -D _BLUE -D _DEBUG
 $(pokered_vc_obj):     RGBASMFLAGS += -D _RED -D _RED_VC
 $(pokeblue_vc_obj):    RGBASMFLAGS += -D _BLUE -D _BLUE_VC
-home_blue_mbc5_test.o main_blue_mbc5_test.o: RGBASMFLAGS += -D _BLUE -D _MBC5_TEST
 
 %.patch: %_vc.gbc %.gbc vc/%.patch.template
 	tools/make_patch $*_vc.sym $^ $@
@@ -157,8 +153,6 @@ $(foreach obj,$(all_objs), \
 						$(subst _blue.o,.o, \
 							$(subst _red.o,.o,$(obj))))))))))
 
-$(eval $(call DEP,home_blue_mbc5_test.o,home.asm))
-$(eval $(call DEP,main_blue_mbc5_test.o,main.asm))
 
 endif
 
@@ -176,14 +170,6 @@ pokeblue.gbc:       RGBFIXFLAGS += -p 0x00 -t "POKEMON BLUE"
 pokeblue_debug.gbc: RGBFIXFLAGS += -p 0xff -t "POKEMON BLUE"
 pokered_vc.gbc:     RGBFIXFLAGS += -p 0x00 -t "POKEMON RED"
 pokeblue_vc.gbc:    RGBFIXFLAGS += -p 0x00 -t "POKEMON BLUE"
-
-# Only the diagnostic build places test code in the reserved banks.
-layout_mbc5_test.link: layout.link Makefile
-	awk '{ print } $$0 ~ /"LoadMonFrontSprite"/ { print "\t\"MBC5 Diagnostic Map Helper\"" } $$0 == "ROMX $$FF" { print "\t\"MBC5 Diagnostic FF\"" } $$0 == "ROMX $$100" { print "\t\"MBC5 Diagnostic 100\"" } $$0 == "ROMX $$1FF" { print "\t\"MBC5 Diagnostic 1FF\"" }' $< > $@
-
-pokeblue_mbc5_test.gbc: $(pokeblue_mbc5_test_obj) layout_mbc5_test.link
-	$(RGBLINK) $(RGBLINKFLAGS) -p 0x00 -l layout_mbc5_test.link -m $(@:.gbc=.map) -n $(@:.gbc=.sym) -o $@ $(filter %.o,$^)
-	$(RGBFIX) $(RGBFIXFLAGS) -p 0x00 -t "MBC5 BANK TEST" $@
 
 # Declare each object list explicitly: ordinary expansion of the old
 # %_obj prerequisite produced an empty input list for rgblink.

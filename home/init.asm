@@ -84,6 +84,7 @@ Init::
     call z, .inc_a
     ld [hRandomLast + 1], a
 
+	ASSERT BANK(WriteDMACodeToHRAM) < $100, "Boot DMA installer needs a low bank"
 	ld a, BANK(WriteDMACodeToHRAM)
 	call SetRomBank
 	call WriteDMACodeToHRAM
@@ -131,9 +132,6 @@ Init::
 	dec a
 	ld [wUpdateSpritesEnabled], a
 
-IF DEF(_MBC5_TEST)
-	jp MBC5Diagnostic
-ENDC
 
 	predef PlayIntro
 

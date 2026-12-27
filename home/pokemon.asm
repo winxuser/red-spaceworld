@@ -340,6 +340,8 @@ RedrawPartyMenu::
 	ld hl, RedrawPartyMenu_
 
 DrawPartyMenuCommon::
+	ASSERT BANK(RedrawPartyMenu_) < $100, "Legacy party menu needs a low bank"
+	ASSERT BANK(DrawPartyMenu_) == BANK(RedrawPartyMenu_), "Party menu helpers must share a bank"
 	ld b, BANK(RedrawPartyMenu_)
 	jp Bankswitch
 

@@ -47,9 +47,6 @@ RunNPCMovementScript::
 	mbc5_farptr PalletMovementScriptPointerTable
 	mbc5_farptr PewterMuseumGuyMovementScriptPointerTable
 	mbc5_farptr PewterGymGuyMovementScriptPointerTable
-IF DEF(_MBC5_TEST)
-	mbc5_farptr MBC5DiagnosticNPCMovementTable
-ENDC
 .playerStepOutFromDoor
 	farjp PlayerStepOutFromDoor
 

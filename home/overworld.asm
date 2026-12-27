@@ -777,7 +777,9 @@ HandleBlackOut::
 	ld hl, wStatusFlags4
 	res BIT_BATTLE_OVER_OR_BLACKOUT, [hl]
 	ASSERT BANK(ResetStatusAndHalveMoneyOnBlackout) < $100, "Legacy map routine needs a low bank"
-	ld a, BANK(ResetStatusAndHalveMoneyOnBlackout) ; also BANK(PrepareForSpecialWarp) and BANK(SpecialEnterMap)
+	ASSERT BANK(PrepareForSpecialWarp) == BANK(ResetStatusAndHalveMoneyOnBlackout)
+	ASSERT BANK(SpecialEnterMap) == BANK(ResetStatusAndHalveMoneyOnBlackout)
+	ld a, BANK(ResetStatusAndHalveMoneyOnBlackout)
 	call SetRomBank
 	call ResetStatusAndHalveMoneyOnBlackout
 	call PrepareForSpecialWarp
@@ -2145,6 +2147,8 @@ LoadMapHeader::
     ; Look up the current map's header pointer.
     ; Temporarily select the ROM bank containing
     ; the Region 2 pointer table and helper.
+    ASSERT BANK(Region2MapHeaderPointers) < $100, "Legacy map header lookup needs a low bank"
+    ASSERT BANK(GetMapHeaderPointerByGroup) == BANK(Region2MapHeaderPointers)
     ld a, BANK(Region2MapHeaderPointers)
     call BankswitchHome
     call GetMapHeaderPointerByGroup
@@ -2384,6 +2388,7 @@ LoadMapHeader::
 	ld b, $00
 	mbc5_push_bank
 	ASSERT BANK(MapSongBanks) < $100, "Legacy map routine needs a low bank"
+	ASSERT BANK(GetMapSongByGroup) == BANK(MapSongBanks)
 	ld a, BANK(MapSongBanks)
 	call SetRomBank
 	; Select the music table using the current map group.
@@ -2469,6 +2474,8 @@ SwitchToMapRomBank::
 	push bc
 	ld c, a
 	ld b, $00
+    ASSERT BANK(MapHeaderBanks) < $100, "Legacy map bank lookup needs a low bank"
+    ASSERT BANK(GetMapHeaderBankByGroup) == BANK(MapHeaderBanks)
     ld a, BANK(MapHeaderBanks)
     call BankswitchHome
     call GetMapHeaderBankByGroup

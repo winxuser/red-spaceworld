@@ -36,7 +36,7 @@ for png in icons:
     label = f"Custom{species.title().replace('_', '')}Icon"
     entries.append((species, label, png.with_suffix(".2bpp")))
 
-# 128 bytes per icon; 151 icons split across two banks.
+# 128 bytes per icon; split entries between two graphics sections.
 half = (len(entries) + 1) // 2
 
 if half * 128 > 16384:
@@ -76,15 +76,12 @@ for species, label, binary in entries:
     ])
 
 lines.extend([
-    "IF DEF(_MBC5_TEST)",
-    "    db NO_MON ; synthetic icon used only by the boot diagnostic",
-    "    mbc5_farptr MBC5DiagnosticIconUpper",
-    "ENDC",
     "    db $ff ; end of table",
+    "CustomPartyIconPointersEnd::",
 ])
 POINTERS.write_text("\n".join(lines) + "\n")
 
 print(f"Custom icons registered: {len(entries)}")
-print(f"Bank $7D: {len(entries[:half])} icons")
-print(f"Bank $7E: {len(entries[half:])} icons")
+print(f"Custom Party Icons A (bank $103): {len(entries[:half])} icons")
+print(f"Custom Party Icons B (bank $7E): {len(entries[half:])} icons")
 print("Generated graphics and pointer tables.")

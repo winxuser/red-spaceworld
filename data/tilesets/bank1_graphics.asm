@@ -1,37 +1,37 @@
 TilesetBank1GraphicsPointers::
-    dw BANK(Overworld_Bank1_GFX), Overworld_Bank1_GFX
-    dw BANK(RedsHouse_Bank1_GFX), RedsHouse_Bank1_GFX
-    dw BANK(Mart_Bank1_GFX), Mart_Bank1_GFX
-    dw BANK(Forest_Bank1_GFX), Forest_Bank1_GFX
-    dw BANK(RedsHouse_Bank1_GFX), RedsHouse_Bank1_GFX
-    dw BANK(Gym_Bank1_GFX), Gym_Bank1_GFX
-    dw BANK(Pokecenter_Bank1_GFX), Pokecenter_Bank1_GFX
-    dw BANK(Gym_Bank1_GFX), Gym_Bank1_GFX
-    dw BANK(House_Bank1_GFX), House_Bank1_GFX
-    dw BANK(Gate_Bank1_GFX), Gate_Bank1_GFX
-    dw BANK(Gate_Bank1_GFX), Gate_Bank1_GFX
-    dw BANK(Underground_Bank1_GFX), Underground_Bank1_GFX
-    dw BANK(Gate_Bank1_GFX), Gate_Bank1_GFX
-    dw BANK(Ship_Bank1_GFX), Ship_Bank1_GFX
-    dw BANK(ShipPort_Bank1_GFX), ShipPort_Bank1_GFX
-    dw BANK(Cemetery_Bank1_GFX), Cemetery_Bank1_GFX
-    dw BANK(Interior_Bank1_GFX), Interior_Bank1_GFX
-    dw BANK(Cavern_Bank1_GFX), Cavern_Bank1_GFX
-    dw BANK(Lobby_Bank1_GFX), Lobby_Bank1_GFX
-    dw BANK(Mansion_Bank1_GFX), Mansion_Bank1_GFX
-    dw BANK(Lab_Bank1_GFX), Lab_Bank1_GFX
-    dw BANK(Club_Bank1_GFX), Club_Bank1_GFX
-    dw BANK(Facility_Bank1_GFX), Facility_Bank1_GFX
-    dw BANK(Plateau_Bank1_GFX), Plateau_Bank1_GFX
-    dw BANK(TrashedHouse_Bank1_GFX), TrashedHouse_Bank1_GFX
-    dw BANK(OldCityTS_Bank1_GFX), OldCityTS_Bank1_GFX
-    dw BANK(WestCityTS_Bank1_GFX), WestCityTS_Bank1_GFX
-    dw BANK(BirdonTS_Bank1_GFX), BirdonTS_Bank1_GFX
-    dw BANK(FontTS_Bank1_GFX), FontTS_Bank1_GFX
-    dw BANK(HighTechTS_Bank1_GFX), HighTechTS_Bank1_GFX
-    dw BANK(KantoTS_Bank1_GFX), KantoTS_Bank1_GFX
-    dw BANK(NorthCityTS_Bank1_GFX), NorthCityTS_Bank1_GFX
-    dw BANK(SouthCityTS_Bank1_GFX), SouthCityTS_Bank1_GFX
-    dw BANK(Tower_Bank1_GFX), Tower_Bank1_GFX
-    dw BANK(TraditionalHouse_Bank1_GFX), TraditionalHouse_Bank1_GFX
+    mbc5_farptr Overworld_Bank1_GFX
+    mbc5_farptr RedsHouse_Bank1_GFX
+    mbc5_farptr Mart_Bank1_GFX
+    mbc5_farptr Forest_Bank1_GFX
+    mbc5_farptr RedsHouse_Bank1_GFX
+    mbc5_farptr Gym_Bank1_GFX
+    mbc5_farptr Pokecenter_Bank1_GFX
+    mbc5_farptr Gym_Bank1_GFX
+    mbc5_farptr House_Bank1_GFX
+    mbc5_farptr Gate_Bank1_GFX
+    mbc5_farptr Gate_Bank1_GFX
+    mbc5_farptr Underground_Bank1_GFX
+    mbc5_farptr Gate_Bank1_GFX
+    mbc5_farptr Ship_Bank1_GFX
+    mbc5_farptr ShipPort_Bank1_GFX
+    mbc5_farptr Cemetery_Bank1_GFX
+    mbc5_farptr Interior_Bank1_GFX
+    mbc5_farptr Cavern_Bank1_GFX
+    mbc5_farptr Lobby_Bank1_GFX
+    mbc5_farptr Mansion_Bank1_GFX
+    mbc5_farptr Lab_Bank1_GFX
+    mbc5_farptr Club_Bank1_GFX
+    mbc5_farptr Facility_Bank1_GFX
+    mbc5_farptr Plateau_Bank1_GFX
+    mbc5_farptr TrashedHouse_Bank1_GFX
+    mbc5_farptr OldCityTS_Bank1_GFX
+    mbc5_farptr WestCityTS_Bank1_GFX
+    mbc5_farptr BirdonTS_Bank1_GFX
+    mbc5_farptr FontTS_Bank1_GFX
+    mbc5_farptr HighTechTS_Bank1_GFX
+    mbc5_farptr KantoTS_Bank1_GFX
+    mbc5_farptr NorthCityTS_Bank1_GFX
+    mbc5_farptr SouthCityTS_Bank1_GFX
+    mbc5_farptr Tower_Bank1_GFX
+    mbc5_farptr TraditionalHouse_Bank1_GFX
 TilesetBank1GraphicsPointersEnd::

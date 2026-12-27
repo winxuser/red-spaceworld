@@ -1,47 +1,73 @@
-# MBC5 completion checklist
+# MBC5 engine conversion
 
-The normal game has moved from MBC3 to MBC5+RAM+BATTERY (CGB-only, 32 KiB SRAM).
-The linker explicitly lists all 511 switchable ROMX banks through $1ff. ROM0 bank switching, interrupt
-restoration, predefs, far text, map headers, graphics, item dispatch and
-trainer AI use nine-bit-aware paths. Old save fields remain unchanged.
+Lost Horizons targets MBC5+RAM+BATTERY, CGB-only, 8 MiB ROM and 32 KiB SRAM.
+The linker lists all 511 switchable ROMX banks ($001 through $1ff). The
+normal game exercises the upper half without special diagnostic builds.
+Core bank switching, interrupt restoration, predefs, text, map headers,
+graphics, item and battle dispatch, trainer AI and other converted
+descriptors carry the full nine-bit bank. Existing save fields are unchanged.
 
-## Normal gameplay now uses the upper half
+## Normal upper-bank allocations
 
 | ROM bank | Content |
 | --- | --- |
-| $101 | Battle effect dispatcher and 86 effect records |
+| $100 | Existing underground, ship, port, cemetery, interior, cavern, lobby and mansion VRAM bank-1 graphics |
+| $101 | Battle effect lookup and effect descriptors |
 | $102 | Existing overworld, bedroom, mart, forest, gym, center, house and gate VRAM bank-1 graphics |
 | $103 | Existing custom party icon graphics A |
+| $104 | Existing font, high-tech, Kanto, north/south city, tower and traditional-house VRAM bank-1 graphics |
+| $1ff | Existing lab, club, facility, plateau, trashed house, Old City, West City and Birdon VRAM bank-1 graphics |
 
-The normal cartridge now occupies 8 MiB after RGBFIX padding. These changes
-move existing assets without changing their bytes or file names. $100, $ff
-and $1ff remain available for the optional older diagnostic, not needed for
-normal gameplay testing. The former allocations in banks $48 and $7d are freed; their entries stay in the layout.
+This covers bank bit 8 with both low-byte edge values ($00 and $ff). No
+graphics bytes were edited. Existing source labels and asset filenames remain.
+Banks $48 and $7d were freed by the prior pass. The retired diagnostic is
+available in Git history; its old outputs are still removed by make tidy.
+
+## Final optimizations
+
+* SetRomBank9 changes only bit 0-7 when the bank's high bit already matches.
+  Cross-half changes still mask interrupt sources and update both shadows.
+* Battle effect lookup returns the full target bank/address to the battle
+  core before executing the handler. Lower-bank effects no longer return
+  via the upper bank, avoiding two high-bit transitions per effect.
+* Shared read_farptr9 decodes the existing four-byte descriptor with
+  auto-increment loads. Item dispatch, trainer actions and AI layers use it.
+* Compile-time guards protect legacy byte-sized bank references, direct
+  same-bank menu jumps, timing-sensitive VBlank and boot routines, and
+  animation source spans. No extra ROM0 code is required by the guards.
+* The normal ROM checker validates layout, header, checksums, upper-bank
+  symbols and linked descriptor range/stride/bank bounds for six tables.
+  It also compares representative descriptors with their actual linked
+  targets, including banks $100 and $1ff.
 
 ## Compatibility boundary
 
-Legacy low-bank far calls and byte-based dba/dab tables explicitly reject
-upper-bank targets. Audio byte streams and its fast per-byte reader remain
-low-bank-only, as do certain timing-sensitive VBlank routines. This is
-intentional; ordinary callers may be in upper banks, but those source
-assets/routines must stay below $100. Moving the audio engine or its music
-and SFX streams to the upper half is a separate optional migration, not
-required to use MBC5 capacity for gameplay. Keep same-bank groups together
-until their individual references are audited. Map IDs, species IDs, WRAM
-and SRAM expansion are independent projects.
+Legacy low-bank far calls, dba/dab and certain direct call groups remain
+explicitly constrained. The fast audio byte reader and its audio streams
+stay in banks below $100; some VBlank and stack-based routines are likewise
+pinned. Callers can be in either ROM half. This is intentional and does not
+limit the overall 8 MiB ROM or require audio rewrites. Move these groups only
+after auditing the specific internal references and timing.
 
-## Release gate
+For new code, use farcall9/farjp9 and full-bank descriptors. For banked data,
+use FarReadByte9, FarCopyData9 and CopyVideoData9 as appropriate. Keep a
+single object or data stream inside its source bank. Preserve both bank
+shadows and let the ROM0 helpers perform bank changes. The 8-bit species,
+map and item IDs and SRAM/WRAM size are separate features, not MBC5
+limitations.
 
-1. Run `make -j$(nproc)` and `make mbc5-check`. The latter verifies the real
-   Red, Blue and Blue debug ROMs and symbol files, without a special test ROM.
-2. Boot and load an existing save; save again, reboot, and confirm restoration.
-3. Walk outside, enter and leave buildings, open and close Town Map, and
-   confirm both tile colors and VRAM bank-1 graphics are correct.
-4. Open the party with a custom icon from group A (e.g. a starter), observe
-   both frames, and open its Pokédex evolution page. Check a fallback icon.
-5. Battle with a normal attack, status effect, stat change, healing move,
-   multi-hit or charging move, and trainer AI; verify music continues.
-6. Check the 12 time-of-day palette transitions and map transitions.
+## Normal build acceptance
 
-The static check verifies layout and cartridge metadata, not runtime behavior.
-Call the engine migration finished once these normal-build checks pass.
+1. Run `make -j$(nproc)` and `make mbc5-check`. The checker reads Red, Blue and
+   Blue debug ROMs, symbol files and layout, not a diagnostic ROM.
+2. Boot, load an existing save, save, reboot and verify the saved state.
+3. Walk outside and enter/leave interiors including the starter lab
+   (bank $1ff) and a lobby/cave/interior using bank $100. Open and close the
+   Town Map, check both tile colors and 12 time-of-day palette transitions.
+4. Check party icons (both frames), fallback icons and Pokédex evolutions.
+5. Battle using a normal attack, status/stat effects, healing, charging and
+   multi-hit moves; verify trainer AI and sound playback.
+6. Check save/load, PC transfers, shops, and key items as usual.
+
+The normal ROM checker is structural validation, not an emulator. Once
+normal builds and gameplay checks pass, the engine conversion can be closed.
