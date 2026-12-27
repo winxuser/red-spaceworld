@@ -1395,6 +1395,7 @@ INCLUDE "color/refreshmaps.asm"
 INCLUDE "color/loadpalettes.asm"
 
 INCLUDE "color/vblank.asm"
+INCLUDE "color/tile_animations.asm"
 INCLUDE "color/sprites.asm"
 INCLUDE "color/ssanne.asm"
 INCLUDE "color/boulder.asm"

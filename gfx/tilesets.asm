@@ -1,6 +1,12 @@
+; Outdoor tilesets share the first animated flower frame at tile $03.
+; Replace exactly one tile without shifting the existing graphics IDs.
+
 SECTION "Tileset - overworld", ROMX
 
-Overworld_GFX::     INCBIN "gfx/tilesets/overworld.2bpp"
+Overworld_GFX::
+    INCBIN "gfx/tilesets/overworld.2bpp", 0, 3 tiles
+    INCBIN "gfx/tilesets/flower/flower1.2bpp"
+    INCBIN "gfx/tilesets/overworld.2bpp", 4 tiles
 Overworld_Block::   INCBIN "gfx/blocksets/overworld.bst"
 
 
@@ -125,7 +131,10 @@ TrashedHouse_Block::INCBIN "gfx/blocksets/trashedhouse.bst"
 
 SECTION "Tileset - old_city", ROMX
 
-OldCityTS_GFX::     INCBIN "gfx/tilesets/old_city.2bpp"
+OldCityTS_GFX::
+    INCBIN "gfx/tilesets/old_city.2bpp", 0, 3 tiles
+    INCBIN "gfx/tilesets/flower/flower1.2bpp"
+    INCBIN "gfx/tilesets/old_city.2bpp", 4 tiles
 OldCityTS_Block::   INCBIN "gfx/blocksets/old_city.bst"
 
 SECTION "Tileset - mart", ROMX
@@ -137,39 +146,60 @@ Mart_Block::        INCBIN "gfx/blocksets/mart.bst"
 
 SECTION "Tileset - west_city_ts", ROMX
 
-WestCityTS_GFX::	INCBIN "gfx/tilesets/west_city_ts.2bpp"
+WestCityTS_GFX::
+    INCBIN "gfx/tilesets/west_city_ts.2bpp", 0, 3 tiles
+    INCBIN "gfx/tilesets/flower/flower1.2bpp"
+    INCBIN "gfx/tilesets/west_city_ts.2bpp", 4 tiles
 WestCityTS_Block::	INCBIN "gfx/blocksets/west_city_ts.bst"
 
 SECTION "Tileset - birdon_ts", ROMX
 
-BirdonTS_GFX::	    INCBIN "gfx/tilesets/birdon_ts.2bpp"
+BirdonTS_GFX::
+    INCBIN "gfx/tilesets/birdon_ts.2bpp", 0, 3 tiles
+    INCBIN "gfx/tilesets/flower/flower1.2bpp"
+    INCBIN "gfx/tilesets/birdon_ts.2bpp", 4 tiles
 BirdonTS_Block::	INCBIN "gfx/blocksets/birdon_ts.bst"
 
 SECTION "Tileset - font_ts", ROMX
 
-FontTS_GFX::	    INCBIN "gfx/tilesets/font_ts.2bpp"
+FontTS_GFX::
+    INCBIN "gfx/tilesets/font_ts.2bpp", 0, 3 tiles
+    INCBIN "gfx/tilesets/flower/flower1.2bpp"
+    INCBIN "gfx/tilesets/font_ts.2bpp", 4 tiles
 FontTS_Block::  	INCBIN "gfx/blocksets/font_ts.bst"
 
 SECTION "Tileset - hightech_ts", ROMX
 
-HighTechTS_GFX::	INCBIN "gfx/tilesets/hightech_ts.2bpp"
+HighTechTS_GFX::
+    INCBIN "gfx/tilesets/hightech_ts.2bpp", 0, 3 tiles
+    INCBIN "gfx/tilesets/flower/flower1.2bpp"
+    INCBIN "gfx/tilesets/hightech_ts.2bpp", 4 tiles
 HighTechTS_Block::  INCBIN "gfx/blocksets/hightech_ts.bst"
 
 
 
 SECTION "Tileset - kanto_ts", ROMX
 
-KantoTS_GFX::	    INCBIN "gfx/tilesets/kanto_ts.2bpp"
+KantoTS_GFX::
+    INCBIN "gfx/tilesets/kanto_ts.2bpp", 0, 3 tiles
+    INCBIN "gfx/tilesets/flower/flower1.2bpp"
+    INCBIN "gfx/tilesets/kanto_ts.2bpp", 4 tiles
 KantoTS_Block::     INCBIN "gfx/blocksets/kanto_ts.bst"
 
 SECTION "Tileset - north_city_ts", ROMX
 
-NorthCityTS_GFX::	INCBIN "gfx/tilesets/north_city_ts.2bpp"
+NorthCityTS_GFX::
+    INCBIN "gfx/tilesets/north_city_ts.2bpp", 0, 3 tiles
+    INCBIN "gfx/tilesets/flower/flower1.2bpp"
+    INCBIN "gfx/tilesets/north_city_ts.2bpp", 4 tiles
 NorthCityTS_Block:: INCBIN "gfx/blocksets/north_city_ts.bst"
 
 SECTION "Tileset - south_city_ts", ROMX
 
-SouthCityTS_GFX::	INCBIN "gfx/tilesets/south_city_ts.2bpp"
+SouthCityTS_GFX::
+    INCBIN "gfx/tilesets/south_city_ts.2bpp", 0, 3 tiles
+    INCBIN "gfx/tilesets/flower/flower1.2bpp"
+    INCBIN "gfx/tilesets/south_city_ts.2bpp", 4 tiles
 SouthCityTS_Block:: INCBIN "gfx/blocksets/south_city_ts.bst"
 
 SECTION "Tileset - tower", ROMX

@@ -17,7 +17,7 @@ Tilesets:
 	tileset Mart,         $18,$19,$30,  -1, TILEANIM_NONE
 	tileset Forest,        -1, -1, -1, $04, TILEANIM_NONE
 	tileset RedsHouse2,    -1, -1, -1,  -1, TILEANIM_NONE
-	tileset Dojo,         $3A, -1, -1,  -1, TILEANIM_WATER_FLOWER
+	tileset Dojo,         $3A, -1, -1,  -1, TILEANIM_WATER ; preserve indoor tile $03
 	tileset Pokecenter,   $0C,$24,$34,  -1, TILEANIM_NONE
 	tileset Gym,          $3A, -1, -1,  -1, TILEANIM_NONE
 	tileset House,         -1, -1, -1,  -1, TILEANIM_NONE
