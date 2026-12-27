@@ -2231,6 +2231,18 @@ GetDexMoveDescription:
 	ld de, DexMoveEffectDesc_NO_ADDITIONAL_EFFECT
 	ret
 
+PrintSummaryMoveEffect::
+	ld a, [wStatusMoveCursor]
+	ld e, a
+	ld d, 0
+	ld hl, wLoadedMonMoves
+	add hl, de
+	ld b, [hl]
+	ld a, [wStatusMoveRecord + MOVE_EFFECT]
+	call GetDexMoveDescription
+	hlcoord 1, 12
+	jp PlaceString
+
 INCLUDE "data/moves/dex_descriptions.asm"
 
 INCLUDE "engine/menus/move_dex.asm"

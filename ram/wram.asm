@@ -1568,9 +1568,16 @@ wDisableVBlankWYUpdate:: db ; if non-zero, don't update WY during V-blank
 ; Former picture decompression state. Reusable without shifting WRAM.
 wStatusScreenPage:: db
 wStatusScreenDVs:: ds NUM_STATS
-wFreePictureState1:: ds 9 - 1 - NUM_STATS
+wFreePictureState1::
+wStatusMoveCursor:: db
+wStatusMoveDetail:: db
+wStatusMoveSlot:: db
+ASSERT 1 + NUM_STATS + 3 == 9
 wSpriteFlipped:: db
-wFreePictureState2:: ds 10
+wFreePictureState2::
+wStatusMoveRecord:: ds MOVE_LENGTH
+wStatusMoveTypes:: ds NUM_MOVES
+ASSERT MOVE_LENGTH + NUM_MOVES == 10
 
 ; input for GetMonHeader
 wCurSpecies::

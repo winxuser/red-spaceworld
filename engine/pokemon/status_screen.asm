@@ -126,6 +126,8 @@ StatusScreen:
 
 	xor a
 	ld [wStatusScreenPage], a
+	ld [wStatusMoveCursor], a
+	ld [wStatusMoveDetail], a
 	ld [wCurrentMenuItem], a
 
 	; Load the picture once. Changing pages only rebuilds the tilemap.
@@ -236,82 +238,7 @@ StatusScreen:
 	jp .waitForInput
 
 .drawMoves
-	xor a
-	ld bc, NUM_MOVES + 1
-	ld hl, wMoves
-	call FillMemory
-	ld hl, wLoadedMonMoves
-	ld de, wMoves
-	ld bc, NUM_MOVES
-	rst _CopyData
-	callfar FormatMovesString
-
-	hlcoord 3, 9
-	ld de, wMovesString
-	call PlaceString
-
-	hlcoord 11, 10
-	ld de, SCREEN_WIDTH * 2
-	ld a, '<BOLD_P>'
-	ld c, NUM_MOVES
-	call StatusScreen_PrintPP
-
-	ld hl, wLoadedMonMoves
-	decoord 14, 10
-	ld b, 0
-
-.printMovePPLoop
-	ld a, [hli]
-	and a
-	jr z, .ppPrintingDone
-	push bc
-	push hl
-	push de
-
-	ld hl, wCurrentMenuItem
-	ld a, [hl]
-	push af
-	ld a, b
-	ld [hl], a
-	push hl
-	callfar GetMaxPP
-	pop hl
-	pop af
-	ld [hl], a
-
-	pop de
-	pop hl
-	push hl
-	ld bc, MON_PP - MON_MOVES - 1
-	add hl, bc
-	ld a, [hl]
-	and PP_MASK
-	ld [wStatusScreenCurrentPP], a
-	ld h, d
-	ld l, e
-	push hl
-	ld de, wStatusScreenCurrentPP
-	lb bc, 1, 2
-	call PrintNumber
-	ld a, '/'
-	ld [hli], a
-	ld de, wMaxPP
-	lb bc, 1, 2
-	call PrintNumber
-
-	pop hl
-	ld de, SCREEN_WIDTH * 2
-	add hl, de
-	ld d, h
-	ld e, l
-	pop hl
-	pop bc
-	inc b
-	ld a, b
-	cp NUM_MOVES
-	jr nz, .printMovePPLoop
-
-.ppPrintingDone
+	farcall DrawSummaryMovesPage
 	jp .waitForInput
 
 .drawTrainer
@@ -392,6 +319,15 @@ ENDC
 .waitForInput
 	hlcoord 0, 17
 	ld de, .FooterText
+	ld a, [wStatusScreenPage]
+	cp 2
+	jr nz, .drawFooter
+	ld de, .MoveFooterText
+	ld a, [wStatusMoveDetail]
+	and a
+	jr z, .drawFooter
+	ld de, .MoveDetailFooterText
+.drawFooter
 	call PlaceString
 	ld b, SET_PAL_STATUS_SCREEN
 	call RunPaletteCommand
@@ -409,16 +345,54 @@ ENDC
 .skipCry
 .inputLoop
 	call JoypadLowSensitivity
+	ld a, [wStatusScreenPage]
+	cp 2
+	jr z, .moveInput
 	ldh a, [hJoy5]
 	bit B_PAD_A, a
-	jr nz, .exitStatus
+	jp nz, .exitStatus
 	bit B_PAD_B, a
-	jr nz, .exitStatus
+	jp nz, .exitStatus
 	bit B_PAD_RIGHT, a
 	jr nz, .pressedRight
 	bit B_PAD_LEFT, a
 	jr nz, .pressedLeft
 	jr .inputLoop
+
+.moveInput
+	ldh a, [hJoy5]
+	bit B_PAD_RIGHT, a
+	jr nz, .pressedRight
+	bit B_PAD_LEFT, a
+	jr nz, .pressedLeft
+	ldh a, [hJoyPressed]
+	bit B_PAD_B, a
+	jr nz, .moveBack
+	bit B_PAD_A, a
+	jr nz, .moveToggle
+	ld a, [wStatusMoveDetail]
+	and a
+	jr nz, .inputLoop
+	ldh a, [hJoy5]
+	bit B_PAD_UP, a
+	jr nz, .moveUp
+	bit B_PAD_DOWN, a
+	jr nz, .moveDown
+	jr .inputLoop
+.moveUp
+	farcall SummaryMovePrevious
+	jp .pageLoop
+.moveDown
+	farcall SummaryMoveNext
+	jp .pageLoop
+.moveToggle
+	farcall SummaryToggleMoveDetail
+	jp .pageLoop
+.moveBack
+	ld a, [wStatusMoveDetail]
+	and a
+	jp nz, .moveToggle
+	jp .exitStatus
 
 .pressedRight
 	ld hl, wStatusScreenPage
@@ -439,6 +413,8 @@ ENDC
 
 .savePage
 	ld [hl], a
+	xor a
+	ld [wStatusMoveDetail], a
 	jp .pageLoop
 
 .exitStatus
@@ -609,6 +585,8 @@ ENDC
 .SpeedText: db "SPEED@"
 .SpecialText: db "SPECIAL@"
 .FooterText: db "L/R PAGE    A/B BACK@"
+.MoveFooterText: db "U/D A INFO  B BACK@"
+.MoveDetailFooterText: db "A/B LIST    L/R PAGE@"
 
 .GetStringPointer
 	ld a, [wMonDataLocation]

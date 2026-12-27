@@ -99,6 +99,9 @@ ApplySummaryPagePalettes::
 	jr z, .profile
 	dec a
 	jr z, .stats
+	dec a
+	jr nz, .refresh
+	call ApplySummaryMovePalettes
 	jr .refresh
 .profile
 	ld a, [wMonHType1]
@@ -267,3 +270,390 @@ SummaryTypeTextColors:
 	RGB 13,  6, 25 ; DRAGON
 	RGB  7,  5,  9 ; DARK
 	assert_table_length NUM_TYPES
+
+
+; Four move slots, including empty slots and zero remaining PP.
+DrawSummaryMovesPage::
+	ld a, [wNamedObjectIndex]
+	push af
+	ld hl, wLoadedMonMoves
+	ld de, wMoves
+	ld bc, NUM_MOVES
+	rst _CopyData
+	xor a
+	ld [wMoves + NUM_MOVES], a
+	ld a, $ff
+	ld hl, wStatusMoveTypes
+	ld bc, NUM_MOVES
+	call FillMemory
+	; Ensure the cursor references a real move (even with empty slots).
+	ld a, [wStatusMoveCursor]
+	call SummaryFindForward
+	ld a, [wStatusMoveDetail]
+	and a
+	jp nz, .detail
+	hlcoord 1, 8
+	ld de, .listTitle
+	call PlaceString
+	hlcoord 14, 8
+	ld de, .ppTitle
+	call PlaceString
+	xor a
+	ld [wStatusMoveSlot], a
+.loop
+	ld a, [wStatusMoveSlot]
+	call SummaryLoadMove
+	jp nc, .empty
+	ld a, [wStatusMoveSlot]
+	ld e, a
+	ld d, 0
+	ld hl, wStatusMoveTypes
+	add hl, de
+	ld a, [wStatusMoveRecord + MOVE_TYPE]
+	ld [hl], a
+	call SummaryMoveName
+	push de
+	call SummaryMoveRow
+	pop de
+	inc hl
+	call PlaceString
+	call SummaryMoveRow
+	ld de, 14
+	add hl, de
+	call SummaryPrintMovePP
+	call SummaryMoveRow
+	ld de, SCREEN_WIDTH + 2
+	add hl, de
+	call SummaryPrintMoveType
+	ld a, [wStatusMoveSlot]
+	ld b, a
+	ld a, [wStatusMoveCursor]
+	cp b
+	jr nz, .next
+	call SummaryMoveRow
+	ld [hl], '▶'
+	jr .next
+.empty
+	call SummaryMoveRow
+	inc hl
+	ld de, .noMove
+	call PlaceString
+.next
+	ld hl, wStatusMoveSlot
+	inc [hl]
+	ld a, [hl]
+	cp NUM_MOVES
+	jp nz, .loop
+	jr .done
+.detail
+	call DrawSummaryMoveDetail
+.done
+	pop af
+	ld [wNamedObjectIndex], a
+	ret
+
+.listTitle: db "MOVE / TYPE@"
+.ppTitle: db "PP@"
+.noMove: db "---@"
+
+; A = slot. Carry set for a valid move; copy its real six-byte record.
+SummaryLoadMove:
+	ld e, a
+	ld d, 0
+	ld hl, wLoadedMonMoves
+	add hl, de
+	ld a, [hl]
+	and a
+	ret z
+	cp NUM_ATTACKS + 1
+	jr nc, .invalid
+	dec a
+	ld hl, Moves
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld de, wStatusMoveRecord
+	ld bc, MOVE_LENGTH
+	farcopy_data9 Moves
+	scf
+	ret
+.invalid
+	and a
+	ret
+
+; Return name in DE. GetMoveName returns the name pointer in DE.
+SummaryMoveName:
+	ld a, [wStatusMoveSlot]
+	ld e, a
+	ld d, 0
+	ld hl, wLoadedMonMoves
+	add hl, de
+	ld a, [hl]
+	ld [wNamedObjectIndex], a
+	jp GetMoveName
+
+; HL = column 0 of the slot's name row (9, 11, 13, 15).
+SummaryMoveRow:
+	ld a, [wStatusMoveSlot]
+	ld hl, wTileMap + 9 * SCREEN_WIDTH
+	ld bc, SCREEN_WIDTH * 2
+	jp AddNTimes
+
+; Preserve the battle type scratch used by the existing type printer.
+SummaryPrintMoveType:
+	ld a, [wPlayerMoveType]
+	push af
+	ld a, [wStatusMoveRecord + MOVE_TYPE]
+	ld [wPlayerMoveType], a
+	predef PrintMoveType
+	pop af
+	ld [wPlayerMoveType], a
+	ret
+
+; HL = left edge of the five-cell PP fraction.
+SummaryPrintMovePP:
+	push hl
+	ld a, [wCurrentMenuItem]
+	push af
+	ld a, [wStatusMoveSlot]
+	ld [wCurrentMenuItem], a
+	callfar GetMaxPP
+	pop af
+	ld [wCurrentMenuItem], a
+	ld a, [wStatusMoveSlot]
+	ld e, a
+	ld d, 0
+	ld hl, wLoadedMonPP
+	add hl, de
+	ld a, [hl]
+	and PP_MASK
+	ld [wStatusScreenCurrentPP], a
+	pop hl
+	ld de, wStatusScreenCurrentPP
+	lb bc, 1, 2
+	call PrintNumber
+	ld [hl], '/'
+	inc hl
+	ld de, wMaxPP
+	lb bc, 1, 2
+	jp PrintNumber
+
+DrawSummaryMoveDetail:
+	ld a, [wStatusMoveCursor]
+	ld [wStatusMoveSlot], a
+	call SummaryLoadMove
+	ret nc
+	call SummaryMoveName
+	hlcoord 1, 8
+	call PlaceString
+	hlcoord 14, 8
+	call SummaryPrintMovePP
+	hlcoord 1, 9
+	call SummaryPrintMoveType
+	ld a, [wStatusMoveRecord + MOVE_POWER]
+	ld b, a
+	ld a, [wStatusMoveRecord + MOVE_EFFECT]
+	cp SPECIAL_DAMAGE_EFFECT
+	jr z, .variable
+	cp BIDE_EFFECT
+	jr z, .variable
+	ld a, b
+	cp 1
+	jr z, .variable
+	and a
+	ld de, .status
+	jr z, .category
+	ld a, [wStatusMoveRecord + MOVE_TYPE]
+	cp SPECIAL
+	ld de, .physical
+	jr c, .category
+	ld de, .special
+	jr .category
+.variable
+	ld de, .variableText
+.category
+	hlcoord 11, 9
+	call PlaceString
+	hlcoord 1, 10
+	ld de, .powerLabel
+	call PlaceString
+	ld a, [wStatusMoveRecord + MOVE_EFFECT]
+	cp SPECIAL_DAMAGE_EFFECT
+	jr z, .varPower
+	cp BIDE_EFFECT
+	jr z, .varPower
+	ld a, [wStatusMoveRecord + MOVE_POWER]
+	cp 1
+	jr z, .varPower
+	and a
+	jr z, .noPower
+	hlcoord 7, 10
+	ld de, wStatusMoveRecord + MOVE_POWER
+	lb bc, 1, 3
+	call PrintNumber
+	jr .accuracy
+.varPower
+	ld de, .var
+	jr .powerText
+.noPower
+	ld de, .dash
+.powerText
+	hlcoord 7, 10
+	call PlaceString
+.accuracy
+	hlcoord 11, 10
+	ld de, .accuracyLabel
+	call PlaceString
+	ld a, [wStatusMoveRecord + MOVE_EFFECT]
+	cp SWIFT_EFFECT
+	jr z, .always
+	ld a, [wStatusMoveRecord + MOVE_ACC]
+	call SummaryAccuracyPercent
+	ld [wStatusScreenCurrentPP], a
+	hlcoord 16, 10
+	ld de, wStatusScreenCurrentPP
+	lb bc, 1, 3
+	call PrintNumber
+	hlcoord 19, 10
+	ld [hl], '%'
+	jr .effect
+.always
+	hlcoord 15, 10
+	ld de, .sure
+	call PlaceString
+.effect
+	hlcoord 1, 11
+	ld de, .effectLabel
+	call PlaceString
+	farcall PrintSummaryMoveEffect
+	ret
+
+.status: db "STATUS@"
+.physical: db "PHYSICAL@"
+.special: db "SPECIAL@"
+.variableText: db "VARIABLE@"
+.powerLabel: db "POWER@"
+.accuracyLabel: db "ACC@"
+.effectLabel: db "EFFECT@"
+.var: db "VAR@"
+.dash: db "---@"
+.sure: db "SURE@"
+
+; Recover nominal percent from the encoded accuracy (same as Move Dex).
+SummaryAccuracyPercent:
+	ld e, a
+	ld d, 0
+	ld hl, 254
+	ld b, 100
+.multiply
+	add hl, de
+	dec b
+	jr nz, .multiply
+	ld de, -255
+	ld b, 0
+.divide
+	add hl, de
+	jr nc, .done
+	inc b
+	jr .divide
+.done
+	ld a, b
+	ret
+
+SummaryMoveNext::
+	ld a, [wStatusMoveCursor]
+	inc a
+	jr SummaryFindForward
+
+SummaryMovePrevious::
+	ld a, [wStatusMoveCursor]
+	dec a
+	ld d, -1
+	jr SummaryFindMove
+
+SummaryFindForward:
+	ld d, 1
+SummaryFindMove:
+	ASSERT NUM_MOVES == 4
+	ld c, NUM_MOVES
+.loop
+	and NUM_MOVES - 1
+	ld b, a
+	push bc
+	push de
+	ld e, a
+	ld d, 0
+	ld hl, wLoadedMonMoves
+	add hl, de
+	ld a, [hl]
+	pop de
+	pop bc
+	and a
+	jr z, .next
+	cp NUM_ATTACKS + 1
+	jr c, .found
+.next
+	ld a, b
+	add d
+	dec c
+	jr nz, .loop
+	xor a
+	ld [wStatusMoveCursor], a
+	ret
+.found
+	ld a, b
+	ld [wStatusMoveCursor], a
+	ret
+
+SummaryToggleMoveDetail::
+	ld a, [wStatusMoveDetail]
+	and a
+	jr nz, .close
+	ld a, [wStatusMoveCursor]
+	call SummaryLoadMove
+	ret nc
+	ld a, 1
+	ld [wStatusMoveDetail], a
+	ret
+.close
+	xor a
+	ld [wStatusMoveDetail], a
+	ret
+
+ApplySummaryMovePalettes:
+	ld a, [wStatusMoveDetail]
+	and a
+	jr z, .list
+	ld a, [wStatusMoveRecord + MOVE_TYPE]
+	ld b, 3
+	ld hl, W2_TilesetPaletteMap + 9 * SCREEN_WIDTH + 1
+	jp SummaryColorType
+.list
+	ld a, [wStatusMoveTypes + 0]
+	cp NUM_TYPES
+	jr nc, .skip0
+	ld b, 3
+	ld hl, W2_TilesetPaletteMap + 10 * SCREEN_WIDTH + 2
+	call SummaryColorType
+.skip0
+	ld a, [wStatusMoveTypes + 1]
+	cp NUM_TYPES
+	jr nc, .skip1
+	ld b, 4
+	ld hl, W2_TilesetPaletteMap + 12 * SCREEN_WIDTH + 2
+	call SummaryColorType
+.skip1
+	ld a, [wStatusMoveTypes + 2]
+	cp NUM_TYPES
+	jr nc, .skip2
+	ld b, 5
+	ld hl, W2_TilesetPaletteMap + 14 * SCREEN_WIDTH + 2
+	call SummaryColorType
+.skip2
+	ld a, [wStatusMoveTypes + 3]
+	cp NUM_TYPES
+	jr nc, .skip3
+	ld b, 6
+	ld hl, W2_TilesetPaletteMap + 16 * SCREEN_WIDTH + 2
+	call SummaryColorType
+.skip3
+	ret
