@@ -250,8 +250,14 @@ $(filter %main.o,$(all_objs)): data/pokemon/custom_icon_pointers.asm $(CUSTOM_PA
 	$(if $(tools/gfx),\
 		tools/gfx $(tools/gfx) --depth 1 -o $@ $@ || $$($(RM) $@ && false))
 
+# Mon front pictures are ready to upload; all other pictures still use
+# compact planar data for the existing scaling/alignment routines.
+gfx/pokemon/%/front.pic: RAW_PIC_FLAGS += --centered
+gfx/pokemon/front/%.pic: RAW_PIC_FLAGS += --centered
+gfx/battle/ghost.pic: RAW_PIC_FLAGS += --centered
+
 %.pic: %.2bpp tools/make_raw_pic.py
-	python3 tools/make_raw_pic.py $< $@
+	python3 tools/make_raw_pic.py $(RAW_PIC_FLAGS) $< $@
 
 
 ### File extensions that are never generated and should be manually created

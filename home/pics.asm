@@ -1,6 +1,12 @@
-; Load the raw front or back picture from the loaded mon header.
-; HL is the offset of the desired picture pointer in wMonHeader.
+; Load the compact planar back picture from the loaded mon header.
+; HL is the offset of wMonHBackSprite in wMonHeader.
 UncompressMonSprite::
+	call GetMonSpriteSource
+	jp UncompressSpriteData9
+
+; Resolve the picture pointer and its full nine-bit ROM bank.
+; HL = offset in wMonHeader; returns wSpriteInputPtr and BC.
+GetMonSpriteSource::
 	ld bc, wMonHeader
 	add hl, bc
 	ld a, [hli]
@@ -25,7 +31,7 @@ UncompressMonSprite::
 	ld a, [wMonHPicBankHighBits]
 	and 1
 	ld b, a
-	jp UncompressSpriteData9
+	ret
 .back
 	ld a, [wMonHBackPicBank]
 	ld c, a
@@ -33,29 +39,39 @@ UncompressMonSprite::
 	srl a
 	and 1
 	ld b, a
-	jp UncompressSpriteData9
+	ret
 .kabutops
 	ld bc, BANK(FossilKabutopsPic)
-	jp UncompressSpriteData9
+	ret
 .aerodactyl
 	ld bc, BANK(FossilAerodactylPic)
-	jp UncompressSpriteData9
+	ret
 .ghost
 	ld bc, BANK(GhostPic)
-	jp UncompressSpriteData9
+	ret
+
+; Mon front records are already aligned and interlaced at build time.
+; Preserve the final SRAM buffer as well as the existing VBlank upload.
+LoadCenteredMonFrontSprite::
+	push de
+	ld hl, wMonHFrontSprite - wMonHeader
+	call GetMonSpriteSource
+	call LoadRawPictureToBuffer
+	ld a, [wSpriteFlipped]
+	and a
+	jr z, .upload
+	; Flipped tilemaps still reverse the column order. Only mirror bits.
+	call ReversePictureNibbles
+	call SwapPictureBufferNibbles
+.upload
+	pop hl
+	jp UploadPreparedPicture
 
 SECTION "LoadMonFrontSprite", ROM0
 
 ; de: destination location
 LoadMonFrontSprite::
-	push de
-	ld hl, wMonHFrontSprite - wMonHeader
-	call UncompressMonSprite
-	ld hl, wMonHSpriteDim
-	ld a, [hli]
-	ld c, a
-	pop de
-	; fall through
+	jp LoadCenteredMonFrontSprite
 
 ; postprocesses uncompressed sprite chunks to a 2bpp sprite and loads it into video ram
 ; calculates alignment parameters to place both sprite chunks in the center of the 7*7 tile sprite buffers
@@ -178,20 +194,25 @@ InterlaceMergeSpriteBuffers::
 	jr nz, .interlaceLoop
 	ld a, [wSpriteFlipped]
 	and a
-	jr z, .notFlipped
-	ld bc, 2 * SPRITEBUFFERSIZE
-	ld hl, sSpriteBuffer1
-.swapLoop
-	swap [hl]    ; if flipped swap nybbles in all bytes
-	inc hl
-	dec bc
-	ld a, b
-	or c
-	jr nz, .swapLoop
-.notFlipped
+	call nz, SwapPictureBufferNibbles
 	pop hl ; hl = output address
+
+; HL = VRAM destination, final 49 tiles in SRAM buffers 1 and 2.
+UploadPreparedPicture::
 	ld de, sSpriteBuffer1
 	ld c, PIC_SIZE ; tiles
 	ldh a, [hLoadedROMBank]
 	ld b, a
 	jp CopyVideoData
+
+SwapPictureBufferNibbles::
+	ld bc, 2 * SPRITEBUFFERSIZE
+	ld hl, sSpriteBuffer1
+.swapLoop
+	swap [hl]
+	inc hl
+	dec bc
+	ld a, b
+	or c
+	jr nz, .swapLoop
+	ret

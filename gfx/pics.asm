@@ -1,4 +1,6 @@
 ; Uncompressed pictures. Each .pic is 1 + 2 * SPRITEBUFFERSIZE bytes.
+; Mon fronts (including fossils and ghost) are centered 2bpp; other
+; pictures are compact 1bpp planes for the legacy scaling/rendering paths.
 ; Maximum 20 pictures per 16 KiB bank (15,700 bytes at 7x7 tiles).
 
 
