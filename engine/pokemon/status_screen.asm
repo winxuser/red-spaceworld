@@ -75,24 +75,22 @@ DrawHP_:
 	pop de
 	ret
 
-; Draws a line starting from hl high b and wide c
-DrawLineBox:
-	ld de, SCREEN_WIDTH ; New line
-.PrintVerticalLine
-	ld [hl], $78 ; │
-	add hl, de
-	dec b
-	jr nz, .PrintVerticalLine
-	ld [hl], $77 ; ┘
-	dec hl
-.PrintHorizLine
-	ld [hl], $6f ; ← (halfarrow ending)
-	dec hl
-	dec c
-	jr nz, .PrintHorizLine
-	ret
+DEF SUMMARY_NUM_PAGES EQU 5
+DEF SUMMARY_PAGE_MOVES EQU 2
 
 StatusScreen:
+	; Preserve the caller's transfer state, text delay and overworld flag.
+	ldh a, [hAutoBGTransferEnabled]
+	push af
+	ld a, [wStatusFlags5]
+	push af
+	set BIT_NO_TEXT_DELAY, a
+	ld [wStatusFlags5], a
+	ld a, [wCheckFor180DegreeTurn]
+	push af
+	xor a
+	ld [wCheckFor180DegreeTurn], a
+
 	; Browsing is read-only: preserve the caller's menu and selected mon.
 	ld a, [wCurrentMenuItem]
 	push af
@@ -135,11 +133,10 @@ StatusScreen:
 	ld [wStatusMoveDetail], a
 	ld [wCurrentMenuItem], a
 
-	; Load the picture once per Pokemon, not once per page.
+	; Only a new Pokemon needs the portrait, identity and species palette.
+.redrawMon
+	farcall ClearSummaryMonCanvas
 	call .LoadSummaryPortrait
-
-.pageLoop
-	call ClearScreen
 	xor a
 	ldh [hStartTileID], a
 	inc a
@@ -148,8 +145,7 @@ StatusScreen:
 	predef CopyUncompressedPicToTilemap
 	xor a
 	ld [wSpriteFlipped], a
-
-	call .DrawSummaryHeader
+	call .DrawSummaryMonHeader
 	farcall DrawSummaryPartyBrowseHint
 
 	hlcoord 0, 7
@@ -159,6 +155,16 @@ StatusScreen:
 	ld [hli], a
 	dec c
 	jr nz, .drawRow7LineLoop
+
+	; Cache the portrait palette and fixed header attributes for this mon.
+	ld b, SET_PAL_STATUS_SCREEN
+	call RunPaletteCommand
+
+.pageLoop
+	; Build the new page offscreen. Keep rows 1..7 and the 7x7 portrait.
+	; Clear only the title field and the ten rows below the divider.
+	farcall ClearSummaryPageCanvas
+	call .DrawSummaryPageTitle
 
 	ld a, [wStatusScreenPage]
 	and a
@@ -279,7 +285,7 @@ StatusScreen:
 	hlcoord 0, 17
 	ld de, .FooterText
 	ld a, [wStatusScreenPage]
-	cp 2
+	cp SUMMARY_PAGE_MOVES
 	jr nz, .drawFooter
 	ld de, .MoveFooterText
 	ld a, [wStatusMoveDetail]
@@ -288,9 +294,10 @@ StatusScreen:
 	ld de, .MoveDetailFooterText
 .drawFooter
 	call PlaceString
-	ld b, SET_PAL_STATUS_SCREEN
-	call RunPaletteCommand
 	farcall ApplySummaryPagePalettes
+	; Publish the finished tilemap/attributes in the normal three portions.
+	ld a, 1
+	ldh [hAutoBGTransferEnabled], a
 	call Delay3
 	call GBPalNormal
 	ld a, [wCheckFor180DegreeTurn]
@@ -310,7 +317,7 @@ StatusScreen:
 	bit B_PAD_START, a
 	jp nz, .browseNext
 	ld a, [wStatusScreenPage]
-	cp 2
+	cp SUMMARY_PAGE_MOVES
 	jr z, .moveInput
 	ldh a, [hJoy5]
 	bit B_PAD_A, a
@@ -351,6 +358,7 @@ StatusScreen:
 	jp .inputLoop
 .moveToggle
 	farcall SummaryToggleMoveDetail
+	jp nc, .inputLoop
 	jp .pageLoop
 .moveBack
 	ld a, [wStatusMoveDetail]
@@ -362,7 +370,7 @@ StatusScreen:
 	ld hl, wStatusScreenPage
 	ld a, [hl]
 	inc a
-	cp 5
+	cp SUMMARY_NUM_PAGES
 	jr c, .savePage
 	xor a
 	jr .savePage
@@ -373,7 +381,7 @@ StatusScreen:
 	dec a
 	cp -1
 	jr nz, .savePage
-	ld a, 4
+	ld a, SUMMARY_NUM_PAGES - 1
 
 .savePage
 	ld [hl], a
@@ -394,13 +402,10 @@ StatusScreen:
 	ld [wStatusMoveCursor], a
 	ld [wStatusMoveDetail], a
 	ld [wCheckFor180DegreeTurn], a
-	call .LoadSummaryPortrait
-	; Keep wStatusScreenPage unchanged.
-	jp .pageLoop
+	; Keep wStatusScreenPage unchanged but update the entire identity.
+	jp .redrawMon
 
 .exitStatus
-	xor a
-	ld [wCheckFor180DegreeTurn], a
 	pop af
 	ldh [hTileAnimations], a
 	pop af ; original Pokemon selected by the caller
@@ -414,12 +419,25 @@ StatusScreen:
 .restoreMenuItem
 	pop af
 	ld [wCurrentMenuItem], a
+	pop af
+	ld [wCheckFor180DegreeTurn], a
+	pop af ; original no-text-delay flag
+	ld hl, wStatusFlags5
+	bit BIT_NO_TEXT_DELAY, a
+	jr z, .restoreTextDelay
+	set BIT_NO_TEXT_DELAY, [hl]
+	jr .textDelayRestored
+.restoreTextDelay
+	res BIT_NO_TEXT_DELAY, [hl]
+.textDelayRestored
 	ld hl, wStatusFlags2
 	res BIT_NO_AUDIO_FADE_OUT, [hl]
 	ld a, $77
 	ldh [rAUDVOL], a
 	call GBPalWhiteOut
 	call ClearScreen
+	pop af ; caller's automatic BG transfer state
+	ldh [hAutoBGTransferEnabled], a
 	ret
 
 .LoadSummaryPortrait
@@ -428,9 +446,8 @@ StatusScreen:
 	farcall LoadSummaryStatBarGraphics
 	ret
 
-; Page title, optional nickname, species and compact metadata.
-; The nickname row is not reserved when the names are identical.
-.DrawSummaryHeader
+; Only the page title changes when paging through a single Pokemon.
+.DrawSummaryPageTitle
 	ld a, [wStatusScreenPage]
 	add a
 	ld c, a
@@ -441,8 +458,11 @@ StatusScreen:
 	ld e, a
 	ld d, [hl]
 	hlcoord 8, 0
-	call PlaceString
+	jp PlaceString
 
+; Optional nickname, species and compact metadata.
+; The nickname row is not reserved when the names are identical.
+.DrawSummaryMonHeader
 	ld a, [wLoadedMonSpecies]
 	ld [wNamedObjectIndex], a
 	call GetMonName
@@ -565,6 +585,7 @@ StatusScreen:
 
 .PageTitles
 	dw .ProfileTitle, .StatsTitle, .MovesTitle, .TrainingTitle, .TrainerTitle
+	ASSERT @ - .PageTitles == SUMMARY_NUM_PAGES * 2
 .ProfileTitle: db "PROFILE 1/5@"
 .StatsTitle: db "STATS 2/5@"
 .MovesTitle: db "MOVES 3/5@"
@@ -672,46 +693,6 @@ PrintStatsBox:
 	next "SPEED"
 	next "SPECIAL@"
 
-CalcExpToLevelUp:
-	ld a, [wLoadedMonLevel]
-	cp MAX_LEVEL
-	jr z, .atMaxLevel
-	inc a
-	ld d, a
-	callfar CalcExperience
-	ld hl, wLoadedMonExp + 2
-	ldh a, [hExperience + 2]
-	sub [hl]
-	ld [hld], a
-	ldh a, [hExperience + 1]
-	sbc [hl]
-	ld [hld], a
-	ldh a, [hExperience]
-	sbc [hl]
-	ld [hld], a
-	ret
-
-.atMaxLevel
-	ld hl, wLoadedMonExp
-	xor a
-	ld [hli], a
-	ld [hli], a
-	ld [hl], a
-	ret
-
-StatusScreen_ClearName:
-	ld bc, NAME_LENGTH - 1
-	ld a, ' '
-	jp FillMemory
-
-StatusScreen_PrintPP:
-	ld [hli], a
-	ld [hld], a
-	add hl, de
-	dec c
-	jr nz, StatusScreen_PrintPP
-	ret
-
 DrawVerticalDivider:
 	hlcoord 9, 8
 	ld de, SCREEN_WIDTH
@@ -748,12 +729,6 @@ PrintGenderStatusScreen:
 	ld [hl], a
 	ret
 
-IDNoText:
-	db "ID№/@"
-
-OTText:
-	db "OT/@"
-
 OTPointers:
 	dw wPartyMonOT
 	dw wEnemyMonOT
@@ -766,18 +741,10 @@ NamePointers2:
 	dw wBoxMonNicks
 	dw wDayCareMonName
 
-TypesText:
-	db   "TYPE1/"
-	next "TYPE2/@"
-
 StatusText:
 	db "STATUS/@"
 
 OKText:
 	db "OK@"
-
-StatusScreenExpText:
-	db   "EXP POINTS"
-	next "LEVEL UP@"
 
 PTile: INCBIN "gfx/font/P.1bpp"

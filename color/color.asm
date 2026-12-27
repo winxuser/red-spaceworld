@@ -345,9 +345,8 @@ SetPal_TownMap:
 
 ; Status screen
 SetPal_StatusScreen:
-	; Capture the page before mapping palette WRAM bank 2.
-	ld a, [wStatusScreenPage]
-	push af
+	; The summary calls this once per Pokemon. Page-specific colours
+	; are installed by ApplySummaryPagePalettes in the summary UI bank.
 	ld a, [wCurPartySpecies]
 	cp NUM_POKEMON_INDEXES + 1
 	jr c, .pokemon
@@ -357,38 +356,10 @@ SetPal_StatusScreen:
 	ld [wPokedexNum], a
 	predef IndexToPokedex
 	ld a, [wPokedexNum]
-	ld b, a
-	ld a, 2
-	ldh [rWBK], a
-
-	push bc
-
-	; Neutral menu text palette, independent of the HP bar color.
-IF DEF(_BLUE)
-	ld d, PAL_BLUEMON
-ELSE
-	ld d, PAL_REDMON
-ENDC
-	ld e, 2
-	farcall LoadSGBPalette
-
-	; Load Lifebar palette
-	ld a, [wStatusScreenHPBarColor]
-	add PAL_GREENBAR
-	ld d, a
-	ld e, 1
-	farcall LoadSGBPalette
-
-IF GEN_2_GRAPHICS
-	ld d, PAL_EXP
-	ld e, 4
-	farcall LoadSGBPalette
-ENDC
-
-	; Load Pokemon palette.
-	pop af
 	ld d, a
 	ld e, 0
+	ld a, 2
+	ldh [rWBK], a
 
 	; Preserve the normal palette ID.
 	push de
@@ -418,15 +389,9 @@ ENDC
 
 	; Default to the neutral menu palette
 	ld hl, W2_TilesetPaletteMap
-	ld bc, 18 * 20
-	ld d, 2
-.fillLoop
-	ld [hl], d
-	inc hl
-	dec bc
-	ld a, b
-	or c
-	jr nz, .fillLoop
+	ld bc, SCREEN_AREA
+	ld a, 2
+	call FillMemory
 
 	; Set upper-left to pokemon's palette
 	ld hl, W2_TilesetPaletteMap
@@ -442,34 +407,6 @@ ENDC
 	add hl, de
 	dec b
 	jr nz, .drawRow
-
-	; Only the profile health bar receives the HP palette.
-	pop af
-	ld c, a
-	and a
-	jr nz, .notProfile
-	ld hl, W2_TilesetPaletteMap + 9 * SCREEN_WIDTH
-	ld b, 9
-	ld a, 1
-.hpLoop
-	ld [hli], a
-	dec b
-	jr nz, .hpLoop
-.notProfile
-IF GEN_2_GRAPHICS
-	ld a, c
-	cp 4
-	jr nz, .notTrainer
-	; Trainer page experience bar.
-	ld hl, W2_TilesetPaletteMap + 9 + 16 * SCREEN_WIDTH
-	ld b, 10
-	ld a, 4
-.expLoop
-	ld [hli], a
-	dec b
-	jr nz, .expLoop
-.notTrainer
-ENDC
 
 	xor a
 	ldh [rWBK], a

@@ -104,27 +104,27 @@ DrawSummaryMeterTiles:
 	jr nz, .cell
 	ret
 
-; Base palette command installs the portrait, HP and EXP palettes.
-; Replace only the UI palette and page-specific attributes here.
+; The base command installs the portrait once per Pokemon. Rebuild
+; only the lower-panel attributes and page-specific colours here.
 ApplySummaryPagePalettes::
 	ld a, [wStatusScreenPage]
 	push af
 	ld a, 2
 	ldh [rWBK], a
+	; Remove the last page's type, meter and HP attributes without
+	; altering the fixed portrait and identity header.
+	ld hl, W2_TilesetPaletteMap + 8 * SCREEN_WIDTH
+	ld bc, (SCREEN_HEIGHT - 8) * SCREEN_WIDTH
+	ld a, 2
+	call FillMemory
 	ld hl, SummaryNeutralPalette
 	ld de, W2_BgPaletteData + 2 * 8
 	ld bc, 8
 	rst _CopyData
-	; Keep the portrait, HP and EXP tile backgrounds consistent with
-	; the white summary canvas without altering their foregrounds.
+	; Keep the cached portrait background consistent with the
+	; white summary canvas. Page-specific palettes set their own white.
 	ld hl, W2_BgPaletteData
 	ld a, $ff
-	ld [hli], a
-	ld [hl], $7f
-	ld hl, W2_BgPaletteData + 8
-	ld [hli], a
-	ld [hl], $7f
-	ld hl, W2_BgPaletteData + 4 * 8
 	ld [hli], a
 	ld [hl], $7f
 	xor a
@@ -194,6 +194,8 @@ ApplySummaryPagePalettes::
 .refresh
 	ld a, 2
 	ldh [rWBK], a
+	xor a
+	ld [W2_TileBasedPalettes], a
 	ld a, 3
 	ld [W2_StaticPaletteMapChanged], a
 	ld a, 1
@@ -748,10 +750,12 @@ SummaryToggleMoveDetail::
 	ret nc
 	ld a, 1
 	ld [wStatusMoveDetail], a
+	scf
 	ret
 .close
 	xor a
 	ld [wStatusMoveDetail], a
+	scf
 	ret
 
 ApplySummaryMovePalettes:
@@ -1025,3 +1029,25 @@ SummarySubtract24:
 	dec b
 	jr nz, .loop
 	ret
+
+; Render into wTileMap with automatic BG transfers paused. The caller
+; re-enables transfers after the tilemap and CGB attributes are ready.
+ClearSummaryMonCanvas::
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	hlcoord 0, 0
+	ld bc, SCREEN_AREA
+	ld a, ' '
+	jp FillMemory
+
+ClearSummaryPageCanvas::
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	hlcoord 8, 0
+	ld bc, SCREEN_WIDTH - 8
+	ld a, ' '
+	call FillMemory
+	hlcoord 0, 8
+	ld bc, (SCREEN_HEIGHT - 8) * SCREEN_WIDTH
+	ld a, ' '
+	jp FillMemory
