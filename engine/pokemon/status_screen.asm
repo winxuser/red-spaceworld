@@ -381,10 +381,10 @@ ENDC
 	jr .inputLoop
 .moveUp
 	farcall SummaryMovePrevious
-	jp .pageLoop
+	jp .inputLoop
 .moveDown
 	farcall SummaryMoveNext
-	jp .pageLoop
+	jp .inputLoop
 .moveToggle
 	farcall SummaryToggleMoveDetail
 	jp .pageLoop

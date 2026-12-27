@@ -387,6 +387,7 @@ SummaryPrintMoveName:
 ; HL = column 0 of the slot's name row (9, 11, 13, 15).
 SummaryMoveRow:
 	ld a, [wStatusMoveSlot]
+SummaryMoveCursorAddress:
 	ld hl, wTileMap + 9 * SCREEN_WIDTH
 	ld bc, SCREEN_WIDTH * 2
 	jp AddNTimes
@@ -552,15 +553,29 @@ SummaryAccuracyPercent:
 	ret
 
 SummaryMoveNext::
-	ld a, [wStatusMoveCursor]
-	inc a
-	jr SummaryFindForward
+	ld d, 1
+	jr SummaryStepMoveCursor
 
 SummaryMovePrevious::
-	ld a, [wStatusMoveCursor]
-	dec a
 	ld d, -1
-	jr SummaryFindMove
+
+; Only edit the two arrow tiles. The normal VBlank BG transfer
+; will display the changes without reloading the page or palettes.
+SummaryStepMoveCursor:
+	ld a, [wStatusMoveCursor]
+	push af
+	add d
+	call SummaryFindMove
+	ld b, a ; new slot (or unchanged when no other move is available)
+	pop af ; old slot
+	cp b
+	ret z
+	call SummaryMoveCursorAddress
+	ld [hl], ' '
+	ld a, [wStatusMoveCursor]
+	call SummaryMoveCursorAddress
+	ld [hl], '▶'
+	ret
 
 SummaryFindForward:
 	ld d, 1
