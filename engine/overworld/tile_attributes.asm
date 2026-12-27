@@ -608,6 +608,9 @@ SaveOverworldAttributeSnapshot::
 
     xor a
     ld [W2_OverworldAttributesValid], a
+    ; Discard the palette third prepared for the previous screen.
+    ld [W2_UpdatedWindowPortion], a
+    ldh [hAutoBGTransferPortion], a
 
     ; Save the original screen tile IDs.
     ld hl, wTileMap

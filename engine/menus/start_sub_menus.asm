@@ -1,10 +1,6 @@
 StartMenu_Pokedex::
 	predef ShowPokedexMenu
-	call LoadScreenTilesFromBuffer2
-	call Delay3
-	call LoadGBPal
-	call UpdateSprites
-	jp RedisplayStartMenu
+	jp RestoreStartMenuOverworld
 
 StartMenu_Pokemon::
 	ld a, [wPartyCount]
@@ -26,9 +22,7 @@ StartMenu_Pokemon::
 .exitMenu
 	call GBPalWhiteOutWithDelay3
 	call RestoreScreenTilesAndReloadTilePatterns
-	call LoadGBPal
-	call ReloadMapData
-	jp RedisplayStartMenu
+	jp RestoreStartMenuOverworld
 .chosePokemon
 	call SaveScreenTilesToBuffer1
 	ld a, FIELD_MOVE_MON_MENU
@@ -375,11 +369,7 @@ StartMenu_Item::
 	jr nc, .choseItem
 
 .exitMenu
-	call LoadScreenTilesFromBuffer2
-	call LoadTextBoxTilePatterns
-	call UpdateSprites
-	call ReloadMapData
-	jp RedisplayStartMenu
+	jp RestoreStartMenuOverworld
 .choseItem
 	; Preserve the selected pocket and stack.
 	farcall SavePackSelection
@@ -539,35 +529,13 @@ StartMenu_TownMap::
 	xor a
 	ldh [hTileAnimations], a
 	farcall ItemUseTownMap
-	call GBPalWhiteOut
-	call LoadFontTilePatterns
-	call LoadScreenTilesFromBuffer2
-	call RunDefaultPaletteCommand
-	call ReloadMapData
-	call LoadGBPal
 	pop af
 	ldh [hTileAnimations], a
-	; RedisplayStartMenu draws the menu with a bank-safe farcall.
-	jp RedisplayStartMenu
+	jp RestoreStartMenuOverworld
 
 StartMenu_TrainerInfo::
-    ; Open our Spaceworld 1997 trainer card.
     farcall SpaceworldTrainerCard_MainPage
-
-    ; Fade out before returning to the Start Menu.
-    call GBPalWhiteOut
-
-    ; Restore the normal font and screen graphics.
-    call LoadFontTilePatterns
-    call LoadScreenTilesFromBuffer2
-
-    ; Restore normal overworld palettes and map data.
-    call RunDefaultPaletteCommand
-    call ReloadMapData
-    call LoadGBPal
-
-    ; Return directly to the Start Menu.
-    jp RedisplayStartMenu
+    jp RestoreStartMenuOverworld
 
 DrawTrainerInfo:
 	ld de, RedPicFront
@@ -740,9 +708,35 @@ StartMenu_Option::
 	call ClearScreen
 	call UpdateSprites
 	callfar DisplayOptionMenu
-	call LoadScreenTilesFromBuffer2
-	call LoadTextBoxTilePatterns
-	call UpdateSprites
+	jp RestoreStartMenuOverworld
+
+; Full-screen menus can overwrite both the saved tile buffer and the
+; palette renderer's pending window data. Rebuild from the live map.
+RestoreStartMenuOverworld:
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	call GBPalWhiteOutWithDelay3
+	ld a, $90
+	ldh [hWY], a
+	call ReloadMapData
+	call LoadFontTilePatterns
+	call RunDefaultPaletteCommand
+
+	; Restore the window destination and take a fresh tile/attribute snapshot
+	; before drawing any menu text over the current map.
+	xor a
+	ldh [hAutoBGTransferDest], a
+	ld a, HIGH(vBGMap1)
+	ldh [hAutoBGTransferDest + 1], a
+	farcall SaveOverworldAttributeSnapshot
+	farcall DrawStartMenu
+	farcall PrintSafariZoneSteps
+	ld a, 1
+	ldh [hAutoBGTransferEnabled], a
+	call Delay3
+	call LoadGBPal
+	xor a
+	ldh [hWY], a
 	jp RedisplayStartMenu
 
 SwitchPartyMon::

@@ -1,12 +1,12 @@
-; reloads text box tile patterns, current map view, and tileset tile patterns
+; Reload map graphics and both visible background planes at the current scroll position.
 ReloadMapData::
 	mbc5_push_bank
-	ld a, [wCurMap]
-	call SwitchToMapRomBank
+	; All three loaders select their own data bank.
 	call DisableLCD
 	call LoadTextBoxTilePatterns
 	call LoadCurrentMapView
 	call LoadTilesetTilePatternData
+	call _LoadMapVramAndColors
 	call EnableLCD
 	mbc5_pop_bank
 	ret

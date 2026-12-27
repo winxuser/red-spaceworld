@@ -1,100 +1,90 @@
 ; Most of the functions here are called during vblank, maybe they belong in vblank.asm...
 
-; Called when a map is loaded.
-; Loads tile IDs and their corresponding attributes.
-; LCD must be disabled on entry.
-; Requires WRAM bank 1 on entry.
+; Copy the visible rectangle into the circular 32x32 background.
+; HL = source, DE = first visible BG tile. No stack access: the
+; attribute pass runs with WRAM bank 4 selected.
+MACRO copy_visible_overworld_rows
+    ld b, SCREEN_HEIGHT
+.row\@
+    ld c, SCREEN_WIDTH
+.column\@
+    ld a, [hli]
+    ld [de], a
+    inc e
+    ld a, e
+    and $1f
+    jr nz, .nextColumn\@
+    ld a, e
+    sub TILEMAP_WIDTH
+    ld e, a
+.nextColumn\@
+    dec c
+    jr nz, .column\@
 
+    ; Recover the original X and advance one row, wrapping at $9c00.
+    ld a, e
+    and $e0
+    ld c, a
+    ld a, e
+    sub SCREEN_WIDTH
+    and $1f
+    or c
+    add TILEMAP_WIDTH
+    ld e, a
+    jr nc, .nextRow\@
+    inc d
+    ld a, d
+    and $03
+    or HIGH(vBGMap0)
+    ld d, a
+.nextRow\@
+    dec b
+    jr nz, .row\@
+ENDM
+
+; Called with the LCD disabled and normal WRAM selected.
+; Restore both VRAM planes at the current scrolling map origin.
 LoadMapVramAndColors::
-    ; Preserve the interrupt enable mask.
     ldh a, [rIE]
     push af
-
     xor a
     ldh [rIE], a
 
-    ; Discard any pending scrolling attribute data
-    ; when loading a complete map.
+    ; A complete redraw supersedes any queued scrolling update.
+    ldh [hRedrawRowOrColumnMode], a
     ld a, 2
     ldh [rWBK], a
-
     xor a
     ld [W2_RedrawAttributesValid], a
     ldh [rWBK], a
-
-    ; Select VRAM bank 0 for tile IDs.
     ldh [rVBK], a
 
-    hlcoord 0, 0
-    ld de, vBGMap0
-    ld b, SCREEN_HEIGHT
-
-.tileRowLoop
-    ld c, SCREEN_WIDTH
-
-.tileColumnLoop
-    ld a, [hli]
-    ld [de], a
-    inc de
-
-    dec c
-    jr nz, .tileColumnLoop
-
-    ; Advance to the next VRAM row.
-    ld a, TILEMAP_WIDTH - SCREEN_WIDTH
-    add e
+    ; Read the origin in normal WRAM, before selecting attribute RAM.
+    ld a, [wMapViewVRAMPointer]
     ld e, a
-    jr nc, .nextTileRow
-    inc d
+    ld a, [wMapViewVRAMPointer + 1]
+    ld d, a
+    push de
+    hlcoord 0, 0
+    copy_visible_overworld_rows
+    pop de
 
-.nextTileRow
-    dec b
-    jr nz, .tileRowLoop
-
-    ; Select WRAM bank 4 for attribute data.
     ld a, 4
     ldh [rWBK], a
-
-    ; Select VRAM bank 1 for tile attributes.
     ld a, 1
     ldh [rVBK], a
-
     ld hl, wOverworldAttributes
-    ld de, vBGMap0
-    ld b, SCREEN_HEIGHT
+    copy_visible_overworld_rows
 
-.attributeRowLoop
-    ld c, SCREEN_WIDTH
-
-.attributeColumnLoop
-    ld a, [hli]
-    ld [de], a
-    inc de
-
-    dec c
-    jr nz, .attributeColumnLoop
-
-    ; Advance to the next VRAM row.
-    ld a, TILEMAP_WIDTH - SCREEN_WIDTH
-    add e
-    ld e, a
-    jr nc, .nextAttributeRow
-    inc d
-
-.nextAttributeRow
-    dec b
-    jr nz, .attributeRowLoop
-
-    ; Restore normal VRAM and WRAM banks.
+    ; Restore both banks before touching the normal stack.
     xor a
     ldh [rVBK], a
     ldh [rWBK], a
-
-    ; Restore interrupts after restoring WRAM.
     pop af
     ldh [rIE], a
-
     ret
+
+PURGE copy_visible_overworld_rows
 
 ; Refresh 1/3 of the window each frame. Called during vblank.
 RefreshWindow::
