@@ -125,51 +125,25 @@ StatusScreen:
 	ldh [hTileAnimations], a
 
 	xor a
-	ld [wCurrentMenuItem], a ; Page 0 = Status, Page 1 = Stats, Page 2 = Moves
+	ld [wStatusScreenPage], a
+	ld [wCurrentMenuItem], a
+
+	; Load the picture once. Changing pages only rebuilds the tilemap.
+	hlcoord 0, 0
+	call LoadFlippedFrontSpriteByMonIndex
 
 .pageLoop
 	call ClearScreen
-
+	xor a
+	ldh [hStartTileID], a
+	inc a
+	ld [wSpriteFlipped], a
 	hlcoord 0, 0
-	call LoadFlippedFrontSpriteByMonIndex ; Draw Pokémon picture
+	predef CopyUncompressedPicToTilemap
+	xor a
+	ld [wSpriteFlipped], a
 
-	hlcoord 9, 0
-	ld [hl], '<DOT>'
-	dec hl
-	ld [hl], '№'
-
-	ld a, [wMonHIndex]
-	ld [wPokedexNum], a
-	ld [wCurSpecies], a
-	predef IndexToPokedex
-	hlcoord 10, 0
-	ld de, wPokedexNum
-	lb bc, LEADING_ZEROES | 1, 3
-	call PrintNumber ; Pokémon no.
-
-	ld hl, NamePointers2
-	call .GetStringPointer
-	ld d, h
-	ld e, l
-	hlcoord 9, 2
-	call PlaceString ; Pokémon name
-
-	ld a, [wLoadedMonSpecies]
-	ld [wGenderTemp], a
-	call PrintGenderStatusScreen
-
-	; Check the selected Pokemon's actual DVs.
-	ld de, wLoadedMonDVs
-	callfar CheckShininess
-	jr nc, .notShiny
-
-	hlcoord 19, 0
-	ld a, '[SHINY]'
-	ld [hl], a
-
-.notShiny
-	hlcoord 14, 0
-	call PrintLevel
+	call .DrawSummaryHeader
 
 	hlcoord 0, 7
 	ld c, SCREEN_WIDTH
@@ -179,102 +153,78 @@ StatusScreen:
 	dec c
 	jr nz, .drawRow7LineLoop
 
-	ld a, [wCurrentMenuItem]
+	ld a, [wStatusScreenPage]
 	and a
-	jr z, .drawPage1
+	jr z, .drawProfile
 	dec a
-	jp z, .drawPage2
-	jp .drawPage3
+	jp z, .drawStats
+	dec a
+	jp z, .drawMoves
+	dec a
+	jp z, .drawTraining
+	jp .drawTrainer
 
-.drawPage1
+.drawProfile
 	hlcoord 0, 9
 	predef DrawHP
-
 	ld hl, wStatusScreenHPBarColor
 	call GetHealthBarColor
-	ld b, SET_PAL_STATUS_SCREEN
-	call RunPaletteCommand
 
+	hlcoord 10, 9
+	ld de, .TypeLabel
+	call PlaceString
+	hlcoord 10, 11
+	predef PrintMonType
 	call DrawVerticalDivider
 
-	decoord 18, 16
-	ld a, [wBattleMonLevel]
-	push af
-	ld a, [wLoadedMonLevel]
-	ld [wBattleMonLevel], a
-	farcall PrintEXPBar
-	pop af
-	ld [wBattleMonLevel], a
-
-	hlcoord 0, 14
-	ld de, TypesText
-	call PlaceString
-	hlcoord 1, 15
-	predef PrintMonType
-
-	hlcoord 0, 12
+	hlcoord 1, 13
 	ld de, StatusText
 	call PlaceString
-
-	hlcoord 7, 13
+	hlcoord 1, 15
 	ld de, wLoadedMonStatus
 	call PrintStatusCondition
-	jr nz, .expDisplay
-	hlcoord 4, 13
+	jp nz, .waitForInput
+	hlcoord 1, 15
 	ld de, OKText
 	call PlaceString
-
-.expDisplay
-	hlcoord 10, 10
-	ld de, StatusScreenExpText
-	call PlaceString
-
-	ld de, wLoadedMonExp
-	hlcoord 13, 13
-	lb bc, 3, 7
-	call PrintNumber
-
-	ld a, [wLoadedMonExp]
-	push af
-	ld a, [wLoadedMonExp + 1]
-	push af
-	ld a, [wLoadedMonExp + 2]
-	push af
-
-	call CalcExpToLevelUp
-	ld de, wLoadedMonExp
-	hlcoord 13, 11
-	lb bc, 3, 7
-	call PrintNumber
-
-	pop af
-	ld [wLoadedMonExp + 2], a
-	pop af
-	ld [wLoadedMonExp + 1], a
-	pop af
-	ld [wLoadedMonExp], a
-
-	ld a, [wLoadedMonLevel]
-	push af
-	cp MAX_LEVEL
-	jr z, .atMaxLevelGoal
-	inc a
-	ld [wLoadedMonLevel], a
-
-.atMaxLevelGoal
-	hlcoord 14, 15
-	ld [hl], '<to>'
-	inc hl
-	call PrintLevel
-	pop af
-	ld [wLoadedMonLevel], a
 	jp .waitForInput
 
-.drawPage2
-	hlcoord 0, 8
-	lb bc, 10, 20
-	call ClearScreenArea
+.drawStats
+	call .DrawStatLabels
+	hlcoord 14, 8
+	ld de, .ValueLabel
+	call PlaceString
+	FOR row, NUM_STATS
+		hlcoord 16, 9 + row
+		ld de, wLoadedMonStats + row * 2
+		lb bc, 2, 3
+		call PrintNumber
+	ENDR
+	jp .waitForInput
 
+.drawTraining
+	call .DrawStatLabels
+	hlcoord 9, 8
+	ld de, .DVLabel
+	call PlaceString
+	hlcoord 13, 8
+	ld de, .EXLabel
+	call PlaceString
+	call .DecodeDVs
+	FOR row, NUM_STATS
+		hlcoord 9, 9 + row
+		ld de, wStatusScreenDVs + row
+		lb bc, 1, 2
+		call PrintNumber
+		hlcoord 14, 9 + row
+		ld de, wLoadedMonHPExp + row * 2
+		lb bc, 2, 5
+		call PrintNumber
+	ENDR
+	jp .waitForInput
+
+.drawMoves
+	xor a
 	ld bc, NUM_MOVES + 1
 	ld hl, wMoves
 	call FillMemory
@@ -350,33 +300,89 @@ StatusScreen:
 	jr nz, .printMovePPLoop
 
 .ppPrintingDone
-	jr .waitForInput
+	jp .waitForInput
 
-.drawPage3
+.drawTrainer
 	call DrawVerticalDivider
-	hlcoord 1, 10
-	ld de, IDNoText
-	call PlaceString
-	hlcoord 2, 11
-	ld de, wLoadedMonOTID
-	lb bc, LEADING_ZEROES | 2, 5
-	call PrintNumber
-
-	hlcoord 1, 13
+	hlcoord 1, 8
 	ld de, OTText
 	call PlaceString
 	ld hl, OTPointers
 	call .GetStringPointer
 	ld d, h
 	ld e, l
-	hlcoord 2, 14
+	hlcoord 1, 9
+	call PlaceString
+	hlcoord 1, 11
+	ld de, IDNoText
+	call PlaceString
+	hlcoord 1, 12
+	ld de, wLoadedMonOTID
+	lb bc, LEADING_ZEROES | 2, 5
+	call PrintNumber
+
+	hlcoord 10, 8
+	ld de, .TotalEXPLabel
+	call PlaceString
+	hlcoord 13, 9
+	ld de, wLoadedMonExp
+	lb bc, 3, 7
+	call PrintNumber
+	hlcoord 10, 11
+	ld de, .NextEXPLabel
 	call PlaceString
 
-	ld d, STATUS_SCREEN_STATS_BOX
-	call PrintStatsBox
-	; fall through to .waitForInput
+	; CalcExpToLevelUp uses the loaded copy; restore all three bytes.
+	ld a, [wLoadedMonExp]
+	push af
+	ld a, [wLoadedMonExp + 1]
+	push af
+	ld a, [wLoadedMonExp + 2]
+	push af
+	call CalcExpToLevelUp
+	hlcoord 13, 12
+	ld de, wLoadedMonExp
+	lb bc, 3, 7
+	call PrintNumber
+	pop af
+	ld [wLoadedMonExp + 2], a
+	pop af
+	ld [wLoadedMonExp + 1], a
+	pop af
+	ld [wLoadedMonExp], a
+
+	ld a, [wLoadedMonLevel]
+	push af
+	cp MAX_LEVEL
+	jr z, .atMaxLevel
+	inc a
+	ld [wLoadedMonLevel], a
+.atMaxLevel
+	hlcoord 14, 14
+	ld [hl], '<to>'
+	inc hl
+	call PrintLevelFull
+	pop af
+	ld [wLoadedMonLevel], a
+
+IF GEN_2_GRAPHICS
+	decoord 18, 16
+	ld a, [wBattleMonLevel]
+	push af
+	ld a, [wLoadedMonLevel]
+	ld [wBattleMonLevel], a
+	farcall PrintEXPBar
+	pop af
+	ld [wBattleMonLevel], a
+ENDC
+
 
 .waitForInput
+	hlcoord 0, 17
+	ld de, .FooterText
+	call PlaceString
+	ld b, SET_PAL_STATUS_SCREEN
+	call RunPaletteCommand
 	call Delay3
 	call GBPalNormal
 	ld a, [wCheckFor180DegreeTurn]
@@ -388,6 +394,7 @@ StatusScreen:
 	ld [wCheckFor180DegreeTurn], a
 
 .skipCry
+.inputLoop
 	call JoypadLowSensitivity
 	ldh a, [hJoy5]
 	bit B_PAD_A, a
@@ -398,24 +405,24 @@ StatusScreen:
 	jr nz, .pressedRight
 	bit B_PAD_LEFT, a
 	jr nz, .pressedLeft
-	jr .waitForInput
+	jr .inputLoop
 
 .pressedRight
-	ld hl, wCurrentMenuItem
+	ld hl, wStatusScreenPage
 	ld a, [hl]
 	inc a
-	cp 3
+	cp 5
 	jr c, .savePage
 	xor a
 	jr .savePage
 
 .pressedLeft
-	ld hl, wCurrentMenuItem
+	ld hl, wStatusScreenPage
 	ld a, [hl]
 	dec a
 	cp -1
 	jr nz, .savePage
-	ld a, 2
+	ld a, 4
 
 .savePage
 	ld [hl], a
@@ -433,6 +440,161 @@ StatusScreen:
 	call GBPalWhiteOut
 	call ClearScreen
 	ret
+
+; Page title, optional nickname, species and compact metadata.
+; The nickname row is not reserved when the names are identical.
+.DrawSummaryHeader
+	ld a, [wStatusScreenPage]
+	add a
+	ld c, a
+	ld b, 0
+	ld hl, .PageTitles
+	add hl, bc
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+	hlcoord 8, 0
+	call PlaceString
+
+	ld a, [wLoadedMonSpecies]
+	ld [wNamedObjectIndex], a
+	call GetMonName
+	ld hl, NamePointers2
+	call .GetStringPointer
+	push hl
+	ld a, [hl]
+	cp '@'
+	jr z, .sameName
+	ld de, wNameBuffer
+	ld b, NAME_LENGTH
+.compareName
+	ld a, [de]
+	cp [hl]
+	jr nz, .differentName
+	cp '@'
+	jr z, .sameName
+	inc hl
+	inc de
+	dec b
+	jr nz, .compareName
+.sameName
+	pop hl
+	hlcoord 9, 1
+	ld de, wNameBuffer
+	call PlaceString
+	hlcoord 9, 2
+	jr .metadata
+.differentName
+	pop de
+	hlcoord 9, 1
+	call PlaceString
+	hlcoord 9, 2
+	ld de, wNameBuffer
+	call PlaceString
+	hlcoord 9, 3
+.metadata
+	push hl
+	ld a, [wMonHIndex]
+	ld [wPokedexNum], a
+	ld [wCurSpecies], a
+	predef IndexToPokedex
+	pop hl
+	push hl
+	ld a, '№'
+	ld [hli], a
+	ld a, '<DOT>'
+	ld [hli], a
+	ld de, wPokedexNum
+	lb bc, LEADING_ZEROES | 1, 3
+	call PrintNumber
+	pop hl
+	ld de, SCREEN_WIDTH
+	add hl, de
+	push hl
+	call PrintLevelFull
+	pop hl
+	ld de, 9
+	add hl, de
+	push hl
+	ld a, [wLoadedMonSpecies]
+	ld [wGenderTemp], a
+	call PrintGenderStatusScreen
+	pop hl
+	inc hl
+	push hl
+	ld de, wLoadedMonDVs
+	callfar CheckShininess
+	pop hl
+	ret nc
+	ld [hl], '[SHINY]'
+	ret
+
+.DrawStatLabels
+	hlcoord 1, 9
+	ld de, .HPText
+	call PlaceString
+	hlcoord 1, 10
+	ld de, .AttackText
+	call PlaceString
+	hlcoord 1, 11
+	ld de, .DefenseText
+	call PlaceString
+	hlcoord 1, 12
+	ld de, .SpeedText
+	call PlaceString
+	hlcoord 1, 13
+	ld de, .SpecialText
+	jp PlaceString
+
+; Gen 1 stores four DVs; HP is assembled from their low bits.
+.DecodeDVs
+	ld a, [wLoadedMonDVs]
+	swap a
+	and $f
+	ld [wStatusScreenDVs + 1], a
+	ld a, [wLoadedMonDVs]
+	and $f
+	ld [wStatusScreenDVs + 2], a
+	ld a, [wLoadedMonDVs + 1]
+	swap a
+	and $f
+	ld [wStatusScreenDVs + 3], a
+	ld a, [wLoadedMonDVs + 1]
+	and $f
+	ld [wStatusScreenDVs + 4], a
+	ld hl, wStatusScreenDVs + 1
+	ld b, 4
+	xor a
+.hpDVLoop
+	add a
+	ld c, a
+	ld a, [hli]
+	and 1
+	or c
+	dec b
+	jr nz, .hpDVLoop
+	ld [wStatusScreenDVs], a
+	ret
+
+.PageTitles
+	dw .ProfileTitle, .StatsTitle, .MovesTitle, .TrainingTitle, .TrainerTitle
+.ProfileTitle: db "PROFILE 1/5@"
+.StatsTitle: db "STATS 2/5@"
+.MovesTitle: db "MOVES 3/5@"
+.TrainingTitle: db "TRAINING 4/5@"
+.TrainerTitle: db "TRAINER 5/5@"
+.TypeLabel: db "TYPE@"
+.ValueLabel: db "VALUE@"
+.DVLabel: db "DV@"
+.EXLabel: db "STATEXP@"
+.TotalEXPLabel: db "EXP POINTS@"
+.NextEXPLabel: db "NEXT LEVEL@"
+.HPText: db "HP@"
+.AttackText: db "ATTACK@"
+.DefenseText: db "DEFENSE@"
+.SpeedText: db "SPEED@"
+.SpecialText: db "SPECIAL@"
+.FooterText: db "L/R PAGE    A/B BACK@"
 
 .GetStringPointer
 	ld a, [wMonDataLocation]
@@ -560,7 +722,7 @@ StatusScreen_PrintPP:
 DrawVerticalDivider:
 	hlcoord 9, 8
 	ld de, SCREEN_WIDTH
-	ld b, 10
+	ld b, 9
 
 .loop
 	ld [hl], $7C
@@ -570,6 +732,7 @@ DrawVerticalDivider:
 	ret
 
 PrintGenderStatusScreen:
+	push hl
 	ld de, wLoadedMonDVs
 	callfar GetMonGender
 	ld a, [wGenderTemp]
@@ -588,7 +751,7 @@ PrintGenderStatusScreen:
 	ld a, ' '
 
 .printSymbol
-	hlcoord 18, 0
+	pop hl
 	ld [hl], a
 	ret
 

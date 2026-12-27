@@ -345,6 +345,9 @@ SetPal_TownMap:
 
 ; Status screen
 SetPal_StatusScreen:
+	; Capture the page before mapping palette WRAM bank 2.
+	ld a, [wStatusScreenPage]
+	push af
 	ld a, [wCurPartySpecies]
 	cp NUM_POKEMON_INDEXES + 1
 	jr c, .pokemon
@@ -359,6 +362,15 @@ SetPal_StatusScreen:
 	ldh [rWBK], a
 
 	push bc
+
+	; Neutral menu text palette, independent of the HP bar color.
+IF DEF(_BLUE)
+	ld d, PAL_BLUEMON
+ELSE
+	ld d, PAL_REDMON
+ENDC
+	ld e, 2
+	farcall LoadSGBPalette
 
 	; Load Lifebar palette
 	ld a, [wStatusScreenHPBarColor]
@@ -404,10 +416,10 @@ ENDC
 	ld a, 3
 	ld [W2_StaticPaletteMapChanged], a
 
-	; Set everything to the lifebar palette
+	; Default to the neutral menu palette
 	ld hl, W2_TilesetPaletteMap
 	ld bc, 18 * 20
-	ld d, 1
+	ld d, 2
 .fillLoop
 	ld [hl], d
 	inc hl
@@ -431,8 +443,24 @@ ENDC
 	dec b
 	jr nz, .drawRow
 
+	; Only the profile health bar receives the HP palette.
+	pop af
+	ld c, a
+	and a
+	jr nz, .notProfile
+	ld hl, W2_TilesetPaletteMap + 9 * SCREEN_WIDTH
+	ld b, 9
+	ld a, 1
+.hpLoop
+	ld [hli], a
+	dec b
+	jr nz, .hpLoop
+.notProfile
 IF GEN_2_GRAPHICS
-	; Player exp bar
+	ld a, c
+	cp 4
+	jr nz, .notTrainer
+	; Trainer page experience bar.
 	ld hl, W2_TilesetPaletteMap + 9 + 16 * SCREEN_WIDTH
 	ld b, 10
 	ld a, 4
@@ -440,6 +468,7 @@ IF GEN_2_GRAPHICS
 	ld [hli], a
 	dec b
 	jr nz, .expLoop
+.notTrainer
 ENDC
 
 	xor a

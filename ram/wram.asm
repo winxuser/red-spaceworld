@@ -1566,7 +1566,9 @@ wSlideMonUpBottomRowLeftTile::
 wDisableVBlankWYUpdate:: db ; if non-zero, don't update WY during V-blank
 
 ; Former picture decompression state. Reusable without shifting WRAM.
-wFreePictureState1:: ds 9
+wStatusScreenPage:: db
+wStatusScreenDVs:: ds NUM_STATS
+wFreePictureState1:: ds 9 - 1 - NUM_STATS
 wSpriteFlipped:: db
 wFreePictureState2:: ds 10
 
