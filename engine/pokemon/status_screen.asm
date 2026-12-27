@@ -93,6 +93,11 @@ DrawLineBox:
 	ret
 
 StatusScreen:
+	; Browsing is read-only: preserve the caller's menu and selected mon.
+	ld a, [wCurrentMenuItem]
+	push af
+	ld a, [wWhichPokemon]
+	push af
 	call LoadMonData
 	ld a, [wMonDataLocation]
 	cp BOX_DATA
@@ -130,10 +135,8 @@ StatusScreen:
 	ld [wStatusMoveDetail], a
 	ld [wCurrentMenuItem], a
 
-	; Load the picture once. Changing pages only rebuilds the tilemap.
-	hlcoord 0, 0
-	call LoadFlippedFrontSpriteByMonIndex
-	farcall LoadSummaryStatBarGraphics
+	; Load the picture once per Pokemon, not once per page.
+	call .LoadSummaryPortrait
 
 .pageLoop
 	call ClearScreen
@@ -147,6 +150,7 @@ StatusScreen:
 	ld [wSpriteFlipped], a
 
 	call .DrawSummaryHeader
+	farcall DrawSummaryPartyBrowseHint
 
 	hlcoord 0, 7
 	ld c, SCREEN_WIDTH
@@ -345,6 +349,11 @@ ENDC
 .skipCry
 .inputLoop
 	call JoypadLowSensitivity
+	ldh a, [hJoyPressed]
+	bit B_PAD_SELECT, a
+	jp nz, .browsePrevious
+	bit B_PAD_START, a
+	jp nz, .browseNext
 	ld a, [wStatusScreenPage]
 	cp 2
 	jr z, .moveInput
@@ -417,17 +426,51 @@ ENDC
 	ld [wStatusMoveDetail], a
 	jp .pageLoop
 
+.browsePrevious
+	farcall SummaryPartyPrevious
+	jr .browseResult
+.browseNext
+	farcall SummaryPartyNext
+.browseResult
+	jp nc, .inputLoop
+	call GBPalWhiteOutWithDelay3
+	call LoadMonData
+	xor a
+	ld [wStatusMoveCursor], a
+	ld [wStatusMoveDetail], a
+	ld [wCheckFor180DegreeTurn], a
+	call .LoadSummaryPortrait
+	; Keep wStatusScreenPage unchanged.
+	jp .pageLoop
+
 .exitStatus
 	xor a
 	ld [wCheckFor180DegreeTurn], a
 	pop af
 	ldh [hTileAnimations], a
+	pop af ; original Pokemon selected by the caller
+	ld b, a
+	ld a, [wWhichPokemon]
+	cp b
+	jr z, .restoreMenuItem
+	ld a, b
+	ld [wWhichPokemon], a
+	call LoadMonData ; restore original cached stats and species for the PC
+.restoreMenuItem
+	pop af
+	ld [wCurrentMenuItem], a
 	ld hl, wStatusFlags2
 	res BIT_NO_AUDIO_FADE_OUT, [hl]
 	ld a, $77
 	ldh [rAUDVOL], a
 	call GBPalWhiteOut
 	call ClearScreen
+	ret
+
+.LoadSummaryPortrait
+	hlcoord 0, 0
+	call LoadFlippedFrontSpriteByMonIndex
+	farcall LoadSummaryStatBarGraphics
 	ret
 
 ; Page title, optional nickname, species and compact metadata.

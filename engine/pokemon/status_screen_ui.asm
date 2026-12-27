@@ -634,3 +634,62 @@ ApplySummaryMovePalettes:
 	ld b, 3
 	ld hl, W2_TilesetPaletteMap + 9 * SCREEN_WIDTH + 1
 	jp SummaryColorType
+
+; The summary may also be opened by the PC or for a daycare mon.
+; Only the player's current party supports this read-only browsing.
+; Return carry and A = party count when there are 2..6 members.
+SummaryPartyBrowseCount:
+	ld a, [wMonDataLocation]
+	cp PLAYER_PARTY_DATA
+	jr nz, .disabled
+	ld a, [wPartyCount]
+	cp 2
+	jr c, .disabled
+	cp PARTY_LENGTH + 1
+	ret
+.disabled
+	and a
+	ret
+
+DrawSummaryPartyBrowseHint::
+	call SummaryPartyBrowseCount
+	ret nc
+	hlcoord 9, 6
+	ld de, .hint
+	jp PlaceString
+
+.hint: db "SEL/ST MON@"
+
+SummaryPartyPrevious::
+	ld d, -1
+	jr SummaryPartyStep
+
+SummaryPartyNext::
+	ld d, 1
+
+; Carry means a different valid party slot has been selected.
+; Wrap at the ends, never select the party menu's CANCEL entry.
+SummaryPartyStep:
+	call SummaryPartyBrowseCount
+	ret nc
+	ld b, a
+	ld a, [wWhichPokemon]
+	cp b
+	jr nc, .disabled
+	add d
+	cp b
+	jr c, .store
+	cp $ff
+	jr nz, .first
+	ld a, b
+	dec a
+	jr .store
+.first
+	xor a
+.store
+	ld [wWhichPokemon], a
+	scf
+	ret
+.disabled
+	and a
+	ret
