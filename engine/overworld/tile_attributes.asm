@@ -535,6 +535,8 @@ MarkRedrawAttributesValid::
 ; Requires LCD disabled and WRAM bank 1 selected.
 
 LoadTilesetBank1Graphics::
+    ; Bank 0 has just been loaded. Cache its water tile before selecting bank 1.
+    farcall PrepareWaterAnimation
     ld a, [wCurMapTileset]
     cp NUM_TILESETS
     ret nc

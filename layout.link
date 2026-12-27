@@ -256,6 +256,7 @@ ROMX $4A
 ROMX $4B
 	"Extended WRAM Initialization"
 ROMX $4C
+	"Water Animation Preparation"
 ROMX $4D
 ROMX $4E
 ROMX $4F

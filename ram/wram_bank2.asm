@@ -7,6 +7,14 @@ wColorRAMStart::
     ds W2_OverworldSnapshotEnd - @
 wColorRAMUsedEnd::
 
+; Animated water frames rebuilt from each tileset's own tile $14.
+; Keep this in the lower colour bank for the VBlank renderer.
+wWaterAnimationFrames:: ds 4 * TILE_SIZE
+wWaterAnimationFramesEnd::
+wWaterAnimationPhase:: db
+wWaterAnimationValid:: db
+ASSERT wWaterAnimationFramesEnd - wWaterAnimationFrames == 4 * TILE_SIZE
+
 ; Allocate additional colour-engine state here, after existing W2_* data.
 wWRAMBank2UsedEnd::
 
