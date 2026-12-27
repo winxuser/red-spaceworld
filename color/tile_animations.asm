@@ -27,18 +27,22 @@ UpdateMovingBgTiles::
 	inc a
 	ldh [hMovingBGTilesCounter1], a
 
-	; Three evenly spaced water updates per 21-tick flower period.
-	cp 7
+	; Water advances every 14 ticks, flowers every 21 ticks.
+	; Offset water by one tick to avoid two VRAM writes in one VBlank.
+	cp 13
 	jr z, .water
-	cp 14
+	cp 27
 	jr z, .water
-	cp 20
+	cp 41
 	jr z, .water
 	cp 21
+	jr z, .flower
+	cp 42
 	ret c
 
 	xor a
 	ldh [hMovingBGTilesCounter1], a
+.flower
 	ldh a, [hTileAnimations]
 	cp TILEANIM_WATER_FLOWER
 	ret nz
