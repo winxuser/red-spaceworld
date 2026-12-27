@@ -1,5 +1,6 @@
-SECTION "Extended WRAM Bank 3", WRAMX[$d000], BANK[3]
+SECTION "Extended WRAM Bank 3", WRAMX[EXT_WRAM_START], BANK[3]
 
+wWRAMBank3Start::
 wExtendedRAMStart::
 
 ; Permanent PACK inventory data.
@@ -46,16 +47,25 @@ wPCInventoryBackupEnd::
 ; Temporary PACK transaction snapshot, not included in SRAM data.
 wPackTransferBackup:: ds PACK_DATA_SIZE
 
+; PACK initialization must not clear unrelated future bank-3 allocations.
+wPackRAMEnd::
+
+; Allocate additional bank-3 game state here, outside the PACK reset range.
+wWRAMBank3UsedEnd::
 wExtendedRAMUsedEnd::
 
-; Reserve remaining space for future expansion.
-	ds $df00 - @
+ASSERT wPackDataStart == wWRAMBank3Start
+ASSERT wPackRAMEnd <= wWRAMBank3UsedEnd
 
+; Reserve remaining space for future expansion.
+	ds EXT_WRAM_END - @
+
+wWRAMBank3End::
 wExtendedRAMEnd::
 
-ASSERT wExtendedRAMEnd <= $df00
+ASSERT wExtendedRAMEnd <= EXT_WRAM_END
 
 ; Reserve the stack's corresponding address range in this bank.
-    ds $100
-ASSERT wExtendedRAMEnd == $df00
-ASSERT @ == $e000
+    ds EXT_WRAM_STACK_GUARD_SIZE
+ASSERT wExtendedRAMEnd == EXT_WRAM_END
+ASSERT @ == EXT_WRAM_END + EXT_WRAM_STACK_GUARD_SIZE

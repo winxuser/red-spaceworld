@@ -1,15 +1,15 @@
-SECTION "Extended WRAM Bank 6", WRAMX[$d000], BANK[6]
+SECTION "Extended WRAM Bank 6", WRAMX[EXT_WRAM_START], BANK[6]
 
 wWRAMBank6Start::
 
-; Available for future engine state and scratch buffers.
+; Leave empty while the lower banks have suitable space.
 ; Add named allocations here, before UsedEnd.
 wWRAMBank6UsedEnd::
-    ds $df00 - @
+    ds EXT_WRAM_END - @
 wWRAMBank6End::
 
 ; Keep the stack's corresponding address range unallocated.
-    ds $100
+    ds EXT_WRAM_STACK_GUARD_SIZE
 
-ASSERT wWRAMBank6End == $df00
-ASSERT @ == $e000
+ASSERT wWRAMBank6End == EXT_WRAM_END
+ASSERT @ == EXT_WRAM_END + EXT_WRAM_STACK_GUARD_SIZE

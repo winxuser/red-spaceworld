@@ -1,18 +1,23 @@
-SECTION "Color WRAM Bank 2", WRAMX[$d000], BANK[2]
+SECTION "Color WRAM Bank 2", WRAMX[EXT_WRAM_START], BANK[2]
 
 ; Keep the existing fixed-address W2_* colour engine definitions in
 ; color/wram.asm. Reserve their entire working range in the linker.
+wWRAMBank2Start::
 wColorRAMStart::
     ds W2_OverworldSnapshotEnd - @
 wColorRAMUsedEnd::
 
-    ds $df00 - @
+; Allocate additional colour-engine state here, after existing W2_* data.
+wWRAMBank2UsedEnd::
+
+    ds EXT_WRAM_END - @
+wWRAMBank2End::
 wColorRAMEnd::
 
 ; The normal stack lives in bank 1 at these same addresses.
 ; Do not allocate data here in an alternate bank.
-    ds $100
+    ds EXT_WRAM_STACK_GUARD_SIZE
 ASSERT wColorRAMStart == W2_BgPaletteData
 ASSERT wColorRAMUsedEnd == W2_OverworldSnapshotEnd
-ASSERT wColorRAMEnd == $df00
-ASSERT @ == $e000
+ASSERT wColorRAMEnd == EXT_WRAM_END
+ASSERT @ == EXT_WRAM_END + EXT_WRAM_STACK_GUARD_SIZE

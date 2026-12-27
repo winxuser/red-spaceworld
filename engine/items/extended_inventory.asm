@@ -16,7 +16,7 @@ InitializePackData::
 
 	; Clear pocket storage and menu state.
 	ld hl, wPackDataStart
-	ld bc, wExtendedRAMUsedEnd - wPackDataStart
+	ld bc, wPackRAMEnd - wPackDataStart
 
 .clearLoop
 	ld [hl], 0

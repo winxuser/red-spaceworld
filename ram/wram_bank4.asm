@@ -1,5 +1,6 @@
-SECTION "Extended WRAM Bank 4", WRAMX[$d000], BANK[4]
+SECTION "Extended WRAM Bank 4", WRAMX[EXT_WRAM_START], BANK[4]
 
+wWRAMBank4Start::
 wAttributeRAMStart::
 
 ; Attributes for the surrounding 6x5 metatile area.
@@ -21,17 +22,20 @@ wRedrawRowOrColumnSrcAttributesEnd::
 wTilesetAttributeBank:: dw ; nine-bit ROM bank (little-endian)
 wTilesetAttributePointer:: dw
 
+; Allocate additional overworld engine state here.
+wWRAMBank4UsedEnd::
 wAttributeRAMUsedEnd::
 
 ; Reserved for future expansion.
-    ds $df00 - @
+    ds EXT_WRAM_END - @
 
+wWRAMBank4End::
 wAttributeRAMEnd::
 
-ASSERT wAttributeRAMEnd <= $df00
+ASSERT wAttributeRAMEnd <= EXT_WRAM_END
 ASSERT wOverworldAttributesEnd - wOverworldAttributes == SCREEN_AREA
 
 ; Reserve the stack's corresponding address range in this bank.
-    ds $100
-ASSERT wAttributeRAMEnd == $df00
-ASSERT @ == $e000
+    ds EXT_WRAM_STACK_GUARD_SIZE
+ASSERT wAttributeRAMEnd == EXT_WRAM_END
+ASSERT @ == EXT_WRAM_END + EXT_WRAM_STACK_GUARD_SIZE

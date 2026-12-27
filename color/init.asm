@@ -16,12 +16,12 @@ ClearGbcMemory::
     xor a
     ldh [rIE], a
 
-    ld d, 7
+    ld d, EXT_WRAM_LAST_BANK
 .clearBank
     ld a, d
     ldh [rWBK], a
-    ld hl, $d000
-    ld b, $0f ; 15 pages: $d000-$deff, leave $df00-$dfff alone
+    ld hl, EXT_WRAM_START
+    ld b, (EXT_WRAM_END - EXT_WRAM_START) / $100
     ld c, 0
     xor a
 .clearPage
@@ -33,7 +33,7 @@ ClearGbcMemory::
 
     dec d
     ld a, d
-    cp 1
+    cp EXT_WRAM_FIRST_BANK - 1
     jr nz, .clearBank
 
     ; No calls or stack operations were made while another bank was

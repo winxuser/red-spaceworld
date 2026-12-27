@@ -1,3 +1,12 @@
+; Banked CGB work RAM: reserve the top page in each alternate bank for
+; the corresponding bank-1 stack address range.
+DEF EXT_WRAM_FIRST_BANK EQU 2
+DEF EXT_WRAM_LAST_BANK EQU 7
+DEF EXT_WRAM_START EQU $d000
+DEF EXT_WRAM_END EQU $df00
+DEF EXT_WRAM_STACK_GUARD_SIZE EQU $100
+ASSERT EXT_WRAM_END + EXT_WRAM_STACK_GUARD_SIZE == $e000
+
 ; wSlotMachineFlags
 	const_def 6
 	const BIT_SLOTS_CAN_WIN               ; 6

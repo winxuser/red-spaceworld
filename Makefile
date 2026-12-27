@@ -56,6 +56,7 @@ RGBGFXFLAGS  ?= -Weverything
 	blue \
 	blue_debug \
 	mbc5-check \
+	wram-check \
 	red_vc \
 	blue_vc \
 	clean \
@@ -71,6 +72,10 @@ blue_debug: pokeblue_debug.gbc
 # Validate ordinary builds, including linked far-pointer tables.
 mbc5-check: $(roms)
 	python3 tools/check_mbc5.py $(roms)
+
+# Report real allocations beneath the reserved WRAM expansion padding.
+wram-check: $(roms)
+	python3 tools/check_wram.py --require-empty-upper $(roms)
 
 red_vc:     pokered.patch
 blue_vc:    pokeblue.patch
