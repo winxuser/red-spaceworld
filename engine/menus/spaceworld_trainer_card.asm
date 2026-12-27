@@ -10,10 +10,8 @@ SpaceworldTrainerCard_LoadPlayerPic::
     ld de, GreenPicFront
     ld bc, BANK(GreenPicFront)
 .load
-    call LoadPreparedPictureFromDE9
-    ; Upload 49 prepared tiles to $9300.
     ld hl, vChars2 tile $30
-    jp UploadPreparedPicture
+    jp CopyPreparedPicture9
 
 SpaceworldTrainerCard_LoadMainGFX::
     ld hl, SpaceworldTrainerCardGFX

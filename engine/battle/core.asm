@@ -6580,10 +6580,13 @@ LoadPlayerBackPic:
 	ld bc, BANK(RedPicBack)
 .next
 IF GEN_2_GRAPHICS
-	call LoadPreparedPictureFromDE9
-	call LoadMonBackSpriteHook
+	; Preserve the source across OAM setup for the second upload.
+	push bc
+	push de
+	ld hl, vBackPic
+	call CopyPreparedPicture9
 ELSE
-	call UncompressSpriteFromDE9
+	call LoadClassicBackPicture9
 	predef ScaleSpriteByTwo
 ENDC
 
@@ -6619,14 +6622,13 @@ ENDC
 	dec b
 	jr nz, .loop
 IF GEN_2_GRAPHICS
-	REPT 6
-	nop
-	ENDR
+	pop de
+	pop bc
+	ld hl, vSprites
+	call CopyPreparedPicture9
 ELSE
-	; unchanged
 	ld de, vBackPic
 	call InterlaceMergeSpriteBuffers
-ENDC
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
 	xor a
@@ -6639,6 +6641,7 @@ ENDC
 	call CopyVideoData
 	xor a
 	ld [rRAMG], a
+ENDC
 	ld a, $31
 	ldh [hStartTileID], a
 	hlcoord 1, 5
@@ -7185,9 +7188,8 @@ _LoadTrainerPic:
 	ld c, a
 	ld a, [wTrainerPicBank + 1]
 	ld b, a
-	call LoadPreparedPictureFromDE9
 	ld hl, vFrontPic
-	jp UploadPreparedPicture
+	jp CopyPreparedPicture9
 
 ; unreferenced
 ResetCryModifiers:
@@ -7300,29 +7302,30 @@ LoadMonBackPic:
 	ld c, 8
 	call ClearScreenArea
 	ld hl, wMonHBackSprite - wMonHeader
-	call UncompressMonSprite
+	call GetMonSpriteSource
+IF GEN_2_GRAPHICS
+	; The same ROM record feeds both VRAM destinations.
+	push bc
+	push de
+	ld hl, vBackPic
+	call CopyPreparedPicture9
+	pop de
+	pop bc
+	ld hl, vSprites
+	jp CopyPreparedPicture9
+ELSE
+	call LoadClassicBackPicture9
 	predef_id ScaleSpriteByTwo
-
-	IF GEN_2_GRAPHICS
-		call LoadMonBackSpriteHook
-		nop
-		nop
-		nop
-		nop
-		nop
-		nop
-	ELSE
-		rst _Predef ; ScaleSpriteByTwo
-		ld de, vBackPic
-		call InterlaceMergeSpriteBuffers ; combine the two buffers to a single 2bpp sprite
-	ENDC
-
+	rst _Predef
+	ld de, vBackPic
+	call InterlaceMergeSpriteBuffers
 	ld hl, vSprites
 	ld de, vBackPic
-	ld c, (2 * SPRITEBUFFERSIZE) / TILE_SIZE ; count of 16-byte chunks to be copied
+	ld c, PIC_SIZE
 	ldh a, [hLoadedROMBank]
 	ld b, a
 	jp CopyVideoData
+ENDC
 
 INCLUDE "engine/battle/effects.asm"
 
@@ -7330,10 +7333,6 @@ INCLUDE "engine/battle/effects.asm"
 ; cause data shifting.
 
 IF GEN_2_GRAPHICS
-
-LoadMonBackSpriteHook:
-	ld hl, vBackPic
-	jp UploadPreparedPicture
 
 PrintEXPBarAt1711:
 	coord de, 17, 11

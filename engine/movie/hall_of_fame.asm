@@ -204,9 +204,8 @@ HoFLoadPlayerPics:
 	ld de, GreenPicFront
 	ld bc, BANK(GreenPicFront)
 .Routine ; resume original routine
-	call LoadPreparedPictureFromDE9
 	ld hl, vFrontPic
-	call UploadPreparedPicture
+	call CopyPreparedPicture9
 	ld a, [wPlayerGender] ; new gender check
 	and a      ; new gender check
 	jr nz, .GirlStuff2
@@ -218,11 +217,10 @@ HoFLoadPlayerPics:
 	ld bc, BANK(GreenPicBack)
 .routine2
 IF GEN_2_GRAPHICS
-	call LoadPreparedPictureFromDE9
 	ld hl, vBackPic
-	call UploadPreparedPicture
+	call CopyPreparedPicture9
 ELSE
-	call UncompressSpriteFromDE9
+	call LoadClassicBackPicture9
 	predef ScaleSpriteByTwo
 	ld de, vBackPic
 	call InterlaceMergeSpriteBuffers

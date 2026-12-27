@@ -269,9 +269,8 @@ IntroDisplayPicCenteredOrUpperRight:
 	and 1
 	ld c, b
 	ld b, a
-	call LoadPreparedPictureFromDE9
 	ld hl, vFrontPic
-	call UploadPreparedPicture
+	call CopyPreparedPicture9
 	pop bc
 	ld a, c
 	and $7f ; ignore bank bit 8 when choosing placement

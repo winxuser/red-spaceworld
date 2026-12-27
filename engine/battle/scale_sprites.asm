@@ -1,3 +1,8 @@
+IF GEN_2_GRAPHICS
+; Keep the predef table index stable; this path is unused in color mode.
+ScaleSpriteByTwo:
+	ret
+ELSE
 ; scales both uncompressed sprite chunks by two in every dimension (creating 2x2 output pixels per input pixel)
 ; assumes that input sprite chunks are 4x4 tiles, and the rightmost and bottommost 4 pixels will be ignored
 ; resulting in a 7*7 tile output sprite chunk
@@ -82,3 +87,5 @@ DuplicateBitsTable:
 FOR n, 16
 	db (n & 1) * 3 + (n & 2) * 6 + (n & 4) * 12 + (n & 8) * 24
 ENDR
+
+ENDC

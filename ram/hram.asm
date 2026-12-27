@@ -41,10 +41,12 @@ hSlidingRegionSize:: db
 hSlideDirection:: db
 
 NEXTU
-hSpriteInterlaceCounter::
-hSpriteWidth::  db ; in tiles
-hSpriteHeight:: db ; in tiles
-hSpriteOffset:: db
+IF !GEN_2_GRAPHICS
+hSpriteInterlaceCounter:: db
+	ds 2
+ELSE
+	ds 3 ; shared scratch union; keep the existing size
+ENDC
 
 NEXTU
 ; counters for blinking down arrow

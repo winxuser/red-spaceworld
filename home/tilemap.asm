@@ -12,30 +12,6 @@ FillMemory::
 	pop de
 	ret
 
-UncompressSpriteFromDE::
-; Load compact planar pic at a:de.
-	ld hl, wSpriteInputPtr
-	ld [hl], e
-	inc hl
-	ld [hl], d
-	jp UncompressSpriteData
-
-; BC = nine-bit source bank, DE = compact planar source address.
-UncompressSpriteFromDE9::
-	ld hl, wSpriteInputPtr
-	ld [hl], e
-	inc hl
-	ld [hl], d
-	jp UncompressSpriteData9
-
-; BC = nine-bit source bank, DE = prepared 2bpp record address.
-LoadPreparedPictureFromDE9::
-	ld hl, wSpriteInputPtr
-	ld [hl], e
-	inc hl
-	ld [hl], d
-	jp LoadPreparedPicture
-
 SaveScreenTilesToBuffer2::
 	hlcoord 0, 0
 	ld de, wTileMapBackup2

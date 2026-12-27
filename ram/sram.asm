@@ -1,12 +1,21 @@
 SECTION "Sprite Buffers", SRAM
 
+sPictureScratchStart::
+IF GEN_2_GRAPHICS
+; Available for future use; keep exactly the old allocation so all
+; existing Hall of Fame and other SRAM offsets remain unchanged.
+sFreePictureScratch:: ds 3 * SPRITEBUFFERSIZE
+ELSE
 sSpriteBuffer0:: ds SPRITEBUFFERSIZE
 sSpriteBuffer1:: ds SPRITEBUFFERSIZE
 sSpriteBuffer2:: ds SPRITEBUFFERSIZE
+ENDC
+sPictureScratchEnd::
 
 	ds $100
 
 sHallOfFame:: ds HOF_TEAM * HOF_TEAM_CAPACITY
+ASSERT sHallOfFame - sPictureScratchStart == $598
 
 
 SECTION "Save Data", SRAM

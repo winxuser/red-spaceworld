@@ -2,16 +2,14 @@ LoadGenderPreviewGraphics::
 	; Load male portrait into tiles $00-$30.
 	ld de, RedPicFront
 	ld bc, BANK(RedPicFront)
-	call LoadPreparedPictureFromDE9
 	ld hl, vFrontPic
-	call UploadPreparedPicture
+	call CopyPreparedPicture9
 
 	; Load female portrait into tiles $31-$61.
 	ld de, GreenPicFront
 	ld bc, BANK(GreenPicFront)
-	call LoadPreparedPictureFromDE9
 	ld hl, vBackPic
-	jp UploadPreparedPicture
+	jp CopyPreparedPicture9
 
 
 LoadGenderPreviewPalettes::

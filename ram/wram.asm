@@ -1565,38 +1565,10 @@ wSlideMonUpBottomRowLeftTile::
 
 wDisableVBlankWYUpdate:: db ; if non-zero, don't update WY during V-blank
 
-wSpriteCurPosX:: db
-wSpriteCurPosY:: db
-wSpriteWidth:: db
-wSpriteHeight:: db
-; current input byte
-wSpriteInputCurByte:: db
-; bit offset of last read input bit
-wSpriteInputBitCounter:: db
-
-; determines where in the output byte the two bits are placed. Each byte contains four columns (2bpp data)
-; 3 -> XX000000   1st column
-; 2 -> 00XX0000   2nd column
-; 1 -> 0000XX00   3rd column
-; 0 -> 000000XX   4th column
-wSpriteOutputBitOffset:: db
-
-; bit 0 determines used buffer (0 -> sSpriteBuffer1, 1 -> sSpriteBuffer2)
-; bit 1 loading last sprite chunk? (there are at most 2 chunks per load operation)
-wSpriteLoadFlags:: db
-wSpriteUnpackMode:: db
+; Former picture decompression state. Reusable without shifting WRAM.
+wFreePictureState1:: ds 9
 wSpriteFlipped:: db
-
-; pointer to next input byte
-wSpriteInputPtr:: dw
-; pointer to current output byte
-wSpriteOutputPtr:: dw
-; used to revert pointer for different bit offsets
-wSpriteOutputPtrCached:: dw
-; pointer to differential decoding table (assuming initial value 0)
-wSpriteDecodeTable0Ptr:: dw
-; pointer to differential decoding table (assuming initial value 1)
-wSpriteDecodeTable1Ptr:: dw
+wFreePictureState2:: ds 10
 
 ; input for GetMonHeader
 wCurSpecies::
