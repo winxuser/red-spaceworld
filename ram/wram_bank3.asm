@@ -54,3 +54,8 @@ wExtendedRAMUsedEnd::
 wExtendedRAMEnd::
 
 ASSERT wExtendedRAMEnd <= $df00
+
+; Reserve the stack's corresponding address range in this bank.
+    ds $100
+ASSERT wExtendedRAMEnd == $df00
+ASSERT @ == $e000

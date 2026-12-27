@@ -30,3 +30,8 @@ wAttributeRAMEnd::
 
 ASSERT wAttributeRAMEnd <= $df00
 ASSERT wOverworldAttributesEnd - wOverworldAttributes == SCREEN_AREA
+
+; Reserve the stack's corresponding address range in this bank.
+    ds $100
+ASSERT wAttributeRAMEnd == $df00
+ASSERT @ == $e000

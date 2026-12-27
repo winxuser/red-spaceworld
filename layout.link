@@ -254,6 +254,7 @@ ROMX $49
 ROMX $4A
 	"Trainer Action Dispatch"
 ROMX $4B
+	"Extended WRAM Initialization"
 ROMX $4C
 ROMX $4D
 ROMX $4E
@@ -769,10 +770,18 @@ WRAMX $1
     "Current Box Data"
     org $df01
     "Stack"
+WRAMX $2
+    "Color WRAM Bank 2"
 WRAMX $3
     "Extended WRAM Bank 3"
 WRAMX $4
     "Extended WRAM Bank 4"
+WRAMX $5
+    "Extended WRAM Bank 5"
+WRAMX $6
+    "Extended WRAM Bank 6"
+WRAMX $7
+    "Extended WRAM Bank 7"
 VRAM $0
 	"VRAM"
 SRAM $0
