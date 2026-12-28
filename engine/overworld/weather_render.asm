@@ -2,13 +2,25 @@
 ; palette, no extra OAM DMA, and no modification to NPC OAM entries.
 ASSERT vChars0 + (WEATHER_RAIN_TILE + 1) * TILE_SIZE <= vFont
 ASSERT WEATHER_FOG_TILE + 1 == WEATHER_RAIN_TILE
+ASSERT WEATHER_SNOW_TILE == WEATHER_RAIN_TILE
+ASSERT WEATHER_DUST_TILE == WEATHER_FOG_TILE
+ASSERT WEATHER_SNOW_LIGHT_COUNT <= WEATHER_RAIN_LIGHT_COUNT
+ASSERT WEATHER_SNOW_HEAVY_COUNT <= WEATHER_RAIN_HEAVY_COUNT
+ASSERT WEATHER_DUST_COUNT <= WEATHER_RAIN_HEAVY_COUNT
 ASSERT WEATHER_OAM_LIMIT == (OAM_COUNT - 4) * OBJ_SIZE
 ASSERT LOW(wShadowOAM) == 0
 
-; A = current weather. Called after the outdoor palette has been rebuilt,
+; D = current weather. Called after the outdoor palette has been rebuilt,
 ; including when returning from menus that may have overwritten VRAM bank 1.
 ; Never call from DelayFrameHook. Preserve VBK and the interrupt mask.
 WeatherPrepareEffectGraphics:
+	ld a, d
+	cp WEATHER_SANDSTORM
+	jr z, .dust
+	cp WEATHER_SNOW
+	jr z, .snow
+	cp WEATHER_HEAVY_SNOW
+	jr z, .snow
 	cp WEATHER_FOG
 	jr z, .fog
 	cp WEATHER_LIGHT_RAIN
@@ -21,6 +33,14 @@ WeatherPrepareEffectGraphics:
 .fog
 	ld hl, vChars0 tile WEATHER_FOG_TILE
 	ld de, WeatherFogTile
+	jr .prepare
+.snow
+	ld hl, vChars0 tile WEATHER_SNOW_TILE
+	ld de, WeatherSnowTile
+	jr .prepare
+.dust
+	ld hl, vChars0 tile WEATHER_DUST_TILE
+	ld de, WeatherDustTile
 .prepare
 	push af
 	ldh a, [rIE]
@@ -133,7 +153,7 @@ WeatherAppendParticles:
 	ld a, e
 	cp WEATHER_LIGHT_RAIN
 	jp c, WeatherCancelLightning
-	cp WEATHER_FOG + 1
+	cp NUM_WEATHER_TYPES
 	jp nc, WeatherCancelLightning
 	ld a, [wUpdateSpritesEnabled]
 	cp 1
@@ -177,10 +197,22 @@ WeatherAppendParticles:
 	ld a, e
 	cp WEATHER_FOG
 	jp z, WeatherAppendFog
+	cp WEATHER_SANDSTORM
+	jp z, WeatherAppendDust
+	cp WEATHER_SNOW
+	jr z, .lightSnow
+	cp WEATHER_HEAVY_SNOW
+	jr z, .heavySnow
 	cp WEATHER_LIGHT_RAIN
 	ld a, WEATHER_RAIN_LIGHT_COUNT
 	jr z, .limitCount
 	ld a, WEATHER_RAIN_HEAVY_COUNT
+	jr .limitCount
+.lightSnow
+	ld a, WEATHER_SNOW_LIGHT_COUNT
+	jr .limitCount
+.heavySnow
+	ld a, WEATHER_SNOW_HEAVY_COUNT
 .limitCount
 	cp d
 	jr c, .countReady
@@ -188,6 +220,12 @@ WeatherAppendParticles:
 .countReady
 	ld d, a
 	ld a, e
+	cp WEATHER_SNOW
+	ld c, 1
+	jr z, .speedReady
+	cp WEATHER_HEAVY_SNOW
+	ld c, 2
+	jr z, .speedReady
 	cp WEATHER_LIGHT_RAIN
 	ld c, 4
 	jr z, .speedReady
@@ -208,12 +246,33 @@ WeatherAppendParticles:
 	ld a, 1
 	ld [wWeatherParticlesActive], a
 	end_extended_wram
+	ld a, e
+	push af
 	ld b, d
 	ldh a, [hOAMBufferOffset]
 	ld e, a
 	ld d, HIGH(wShadowOAM)
 	ld hl, WeatherRainPositions
+	pop af
+	cp WEATHER_SNOW
+	jr nc, .snowParticle
 .particle
+	call WeatherFallingParticleXY
+	ld a, WEATHER_RAIN_TILE
+	call WeatherWriteParticleTile
+	dec b
+	jr nz, .particle
+	ret
+.snowParticle
+	call WeatherFallingParticleXY
+	ld a, WEATHER_SNOW_TILE
+	call WeatherWriteParticleTile
+	dec b
+	jr nz, .snowParticle
+	ret
+
+; HL = seed pair, DE = OAM cursor, C = falling phase.
+WeatherFallingParticleXY:
 	; Evenly staggered screen Y offsets (at least 9 px apart) keep the
 	; extra sprite load at no more than one full drop per scanline.
 	ld a, [hli]
@@ -238,14 +297,15 @@ WeatherAppendParticles:
 	add OAM_X_OFS
 	ld [de], a
 	inc e
-	ld a, WEATHER_RAIN_TILE
+	ret
+
+; Shared attribute for all original particle tiles (neutral existing OBJ palette).
+WeatherWriteParticleTile:
 	ld [de], a
 	inc e
 	ld a, WEATHER_RAIN_OAM_ATTR
 	ld [de], a
 	inc e
-	dec b
-	jr nz, .particle
 	ret
 
 ; Eight evenly spaced light-rain drops followed by eight interleaved drops.
@@ -318,6 +378,48 @@ WeatherAppendFog:
 	ld d, HIGH(wShadowOAM)
 	ld hl, WeatherFogPositions
 .particle
+	call WeatherHorizontalParticleXY
+	ld a, WEATHER_FOG_TILE
+	call WeatherWriteParticleTile
+	dec b
+	jr nz, .particle
+	ret
+
+; Dust shares the horizontal phase and OAM budget with fog. Faster motion,
+; staggered Y coordinates and narrow particles convey strong wind.
+WeatherAppendDust:
+	ld a, WEATHER_DUST_COUNT
+	cp d
+	jr c, .countReady
+	ld a, d
+.countReady
+	ld d, a
+	begin_extended_wram 2
+	ld a, [wWeatherFogPhase]
+	add WEATHER_DUST_SPEED
+	cp SCREEN_WIDTH_PX
+	jr c, .phaseReady
+	sub SCREEN_WIDTH_PX
+.phaseReady
+	ld [wWeatherFogPhase], a
+	ld c, a
+	ld a, 1
+	ld [wWeatherParticlesActive], a
+	end_extended_wram
+	ld b, d
+	ldh a, [hOAMBufferOffset]
+	ld e, a
+	ld d, HIGH(wShadowOAM)
+	ld hl, WeatherRainPositions
+.particle
+	call WeatherHorizontalParticleXY
+	ld a, WEATHER_DUST_TILE
+	call WeatherWriteParticleTile
+	dec b
+	jr nz, .particle
+	ret
+
+WeatherHorizontalParticleXY:
 	ld a, [hli]
 	add OAM_Y_OFS
 	ld [de], a
@@ -333,14 +435,6 @@ WeatherAppendFog:
 	add OAM_X_OFS
 	ld [de], a
 	inc e
-	ld a, WEATHER_FOG_TILE
-	ld [de], a
-	inc e
-	ld a, WEATHER_RAIN_OAM_ATTR
-	ld [de], a
-	inc e
-	dec b
-	jr nz, .particle
 	ret
 
 WeatherFogPositions:
@@ -365,6 +459,30 @@ WeatherFogTile:
 	db $00, $00
 	db $00, $00
 ASSERT @ - WeatherFogTile == TILE_SIZE
+
+; Small original two-tone flake; the white core remains visible at night.
+WeatherSnowTile:
+	db $00, $00
+	db $10, $00
+	db $00, $10
+	db $28, $10
+	db $00, $10
+	db $10, $00
+	db $00, $00
+	db $00, $00
+ASSERT @ - WeatherSnowTile == TILE_SIZE
+
+; Thin original dust streak, using the existing neutral OBJ palette.
+WeatherDustTile:
+	db $00, $00
+	db $00, $00
+	db $30, $08
+	db $00, $60
+	db $04, $18
+	db $00, $00
+	db $00, $00
+	db $00, $00
+ASSERT @ - WeatherDustTile == TILE_SIZE
 
 ; E = current effect. Preserve E for the particle renderer.
 ; Only changes the transient flash flag and requests a normal BG upload.

@@ -470,4 +470,6 @@ INCLUDE "engine/pokemon/status_screen_ui.asm"
 SECTION "Regional Weather Engine", ROMX, BANK[$44]
 
 INCLUDE "engine/overworld/weather.asm"
+SECTION "Weather Rendering Engine", ROMX
+
 INCLUDE "engine/overworld/weather_render.asm"

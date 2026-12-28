@@ -16,7 +16,7 @@ SECTION = re.compile(
 SHARED = (
     "HP and EXP Graphics Loader", "Item Effect Dispatch",
     "Trainer Action Dispatch", "Extended WRAM Initialization",
-    "Water Animation Preparation", "Summary Screen UI", "Regional Weather Engine",
+    "Water Animation Preparation", "Summary Screen UI", "Regional Weather Engine", "Weather Rendering Engine",
     "Spaceworld Trainer Card Graphics", "Custom Party Icons 1",
 )
 RELEASED = (0x47, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x7c, 0x7f)

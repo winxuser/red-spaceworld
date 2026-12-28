@@ -62,12 +62,77 @@ UpdateRegionalWeather::
 	ld a, [wWeatherApplied]
 	ld e, a
 	end_extended_wram
-	ret
+	jp ResolveLocalWeather
 .readApplied
 	begin_extended_wram 3
 	ld a, [wWeatherApplied]
 	ld e, a
 	end_extended_wram
+	ret
+
+; Translate the regional front according to the current map's climate.
+; D = regional weather, E = previously applied local weather.
+; The clock/PRNG/countdown are unchanged by crossing a climate boundary.
+ResolveLocalWeather:
+IF DEF(_DEBUG)
+	bit WEATHER_DEBUG_FORCED_BIT, d
+	jr z, .natural
+	res WEATHER_DEBUG_FORCED_BIT, d
+	ret
+.natural
+ENDC
+	ld a, d
+	cp NUM_WEATHER_TYPES
+	jr c, .valid
+	ld d, WEATHER_CLEAR
+	ret
+.valid
+	push de
+	call GetWeatherClimate
+	add a
+	ld c, a
+	ld b, 0
+	ld hl, WeatherClimatePointers
+	add hl, bc
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	pop de
+	ld c, d
+	ld b, 0
+	add hl, bc
+	ld d, [hl]
+	ret
+
+; Group-aware sparse map overrides, with a default for each region.
+GetWeatherClimate:
+	ld a, [wCurMapGroup]
+	ld c, a
+	ld a, [wCurMap]
+	ld b, a
+	ld hl, WeatherClimateOverrides
+.search
+	ld a, [hli]
+	cp $ff
+	jr z, .fallback
+	cp c
+	jr nz, .skip
+	ld a, [hl]
+	cp b
+	jr nz, .skip
+	inc hl
+	ld a, [hl]
+	ret
+.skip
+	inc hl
+	inc hl
+	jr .search
+.fallback
+	ld a, c
+	cp MAPGROUP_REGION_2
+	ld a, WEATHER_CLIMATE_TEMPERATE
+	ret nz
+	ld a, WEATHER_CLIMATE_TROPICAL
 	ret
 
 ; Return a 1-based quarter-hour of the day. Read hour/minute atomically.
@@ -234,7 +299,8 @@ ENDC
 	jr nz, .colorLoop
 .effectGraphics
 	pop af
-	jp WeatherPrepareEffectGraphics
+	ld d, a
+	farjp WeatherPrepareEffectGraphics
 
 ; HL = 3 x 32 packed RGB555 contributions, DE = original color.
 ; Returns DE = tinted color. Tables scale each channel separately.
@@ -305,6 +371,7 @@ WeatherTintColor:
 	ret
 
 INCLUDE "data/weather/regional_climates.asm"
+INCLUDE "data/weather/climate_zones.asm"
 INCLUDE "data/weather/palette_tints.asm"
 
 IF DEF(_DEBUG)
@@ -322,11 +389,13 @@ DebugCycleRegionalWeather::
 .cycle
 	begin_extended_wram 3
 	ld a, [hl]
+	res WEATHER_DEBUG_FORCED_BIT, a
 	inc a
-	cp WEATHER_FOG + 1
+	cp NUM_WEATHER_TYPES
 	jr c, .valid
 	xor a
 .valid
+	set WEATHER_DEBUG_FORCED_BIT, a
 	ld [hli], a
 	ld [hl], 9
 	end_extended_wram

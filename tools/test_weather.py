@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = (ROOT / "engine/overworld/weather.asm").read_text()
 CLIMATES = (ROOT / "data/weather/regional_climates.asm").read_text()
 TINTS = (ROOT / "data/weather/palette_tints.asm").read_text()
+ZONES = (ROOT / "data/weather/climate_zones.asm").read_text()
 RENDER = (ROOT / "engine/overworld/weather_render.asm").read_text()
 VBLANK = (ROOT / "color/vblank.asm").read_text()
 
@@ -94,29 +95,68 @@ class WeatherTests(unittest.TestCase):
         self.assertGreaterEqual(len(observed_n), 4)
         self.assertGreaterEqual(len(observed_r), 4)
 
+    def test_local_climate_fronts(self):
+        data = tables(ZONES, "db")
+        pointers = tables(ZONES, "dw")["WeatherClimatePointers"]
+        self.assertEqual(len(pointers), 4)
+        temperate, tropical, cold, arid = (data[name] for name in pointers)
+        for climate in (temperate, tropical, cold, arid):
+            self.assertEqual(len(climate), 9)
+            self.assertTrue(set(climate) <= set(temperate))
+        self.assertEqual(cold[2:5], ["WEATHER_SNOW", "WEATHER_HEAVY_SNOW",
+                                       "WEATHER_HEAVY_SNOW"])
+        self.assertEqual(arid[2:6], ["WEATHER_CLEAR", "WEATHER_SANDSTORM",
+                                       "WEATHER_SANDSTORM", "WEATHER_SANDSTORM"])
+        self.assertNotIn("WEATHER_SNOW", tropical)
+        self.assertNotIn("WEATHER_SANDSTORM", tropical)
+        overrides = data["WeatherClimateOverrides"]
+        self.assertEqual(overrides[-1], "$ff")
+        self.assertEqual((len(overrides)-1) % 3, 0)
+        self.assertEqual(len(set(zip(overrides[:-1:3], overrides[1:-1:3]))),
+                         (len(overrides)-1)//3)
+        for pool in tables(CLIMATES, "db").values():
+            for climate in (cold, arid):
+                local = [climate[temperate.index(event)] for event in pool]
+                self.assertIn("WEATHER_CLEAR", local)
+                self.assertGreater(len(set(local)), 1)
+        self.assertIn("res WEATHER_DEBUG_FORCED_BIT, d", SOURCE)
+        self.assertIn("set WEATHER_DEBUG_FORCED_BIT, a", SOURCE)
+        self.assertIn("cp NUM_WEATHER_TYPES", SOURCE.split("DebugCycleRegionalWeather::")[1])
+
     def test_palette_contributions(self):
         data = tables(TINTS, "dw")
         pointers = data.pop("WeatherTintPointers")
         self.assertEqual(len(pointers), 8)
         self.assertEqual(set(pointers), set(data))
         for name, table in data.items():
-            fog = name == 'WeatherTintFog'
+            blends = {
+                "WeatherTintFog": ((31, 31, 31), (3, 3, 3)),
+                "WeatherTintSnow": ((31, 31, 31), (2, 3, 4)),
+                "WeatherTintHeavySnow": ((31, 31, 31), (3, 4, 5)),
+                "WeatherTintSandstorm": ((27, 21, 12), (3, 3, 3)),
+            }
+            blend = blends.get(name)
             words = [int(word[1:], 16) for word in table]
             self.assertEqual(len(words), 96)
             for channel in range(3):
                 values = words[channel*32:(channel+1)*32]
-                self.assertEqual(values[0], (12 << (channel*5)) if fog else 0)
+                if not blend:
+                    self.assertEqual(values[0], 0)
                 self.assertEqual(values, sorted(values))
                 for i, value in enumerate(values):
                     self.assertEqual(value & ~(31 << (channel*5)), 0)
-                    if fog:
-                        self.assertEqual(value >> (channel*5), i + ((31-i)*3+4)//8)
+                    if blend:
+                        target, weight = blend[0][channel], blend[1][channel]
+                        self.assertEqual(value >> (channel*5),
+                                         (i*(8-weight)+target*weight+4)//8)
                     else:
                         self.assertLessEqual(value >> (channel*5), i)
             for color in range(0x8000):
                 red, green, blue = color & 31, (color >> 5) & 31, color >> 10
                 packed = words[red] | words[32 + green] | words[64 + blue]
-                if fog:
+                if name == 'WeatherTintSandstorm':
+                    self.assertLessEqual(packed, 0x7fff)
+                elif blend:
                     self.assertGreaterEqual(packed, color)
                 else:
                     self.assertLessEqual(packed, color)
@@ -175,6 +215,34 @@ class WeatherTests(unittest.TestCase):
         self.assertGreater(sum(int(v[1:], 16).bit_count() for v in tile), 8)
         for low, high in zip(tile[::2], tile[1::2]):
             self.assertEqual(int(low[1:], 16) & int(high[1:], 16), 0)
+
+    def test_snow_and_dust_particles(self):
+        data = tables(RENDER, "db")
+        for name in ("WeatherSnowTile", "WeatherDustTile"):
+            tile = [int(v[1:], 16) for v in data[name]]
+            self.assertEqual(len(tile), 16)
+            for low, high in zip(tile[::2], tile[1::2]):
+                self.assertEqual(low & high, 0)
+            self.assertGreater(sum(v.bit_count() for v in tile), 5)
+        seeds = list(zip(map(int, data["WeatherRainPositions"][::2]),
+                         map(int, data["WeatherRainPositions"][1::2])))
+        for phase in range(160):
+            spans = [0] * 144
+            for y, x in seeds[:12]:
+                self.assertTrue(8 <= (x + phase) % 160 + 8 <= 167)
+                for row in range(y, min(144, y+8)):
+                    spans[row] += 1
+            self.assertLessEqual(max(spans), 1)
+        for offset in range(0, 161, 4):
+            for desired in (8, 12, 16):
+                count = min(desired, max(0, (144-offset)//4))
+                self.assertLessEqual(offset+count*4, max(offset, 144))
+        erase = RENDER.split("WeatherEraseLastParticles:")[1].split("WeatherAppendParticles:")[0]
+        self.assertIn("cp WEATHER_RAIN_TILE", erase)
+        self.assertIn("cp WEATHER_FOG_TILE", erase)
+        self.assertIn("ASSERT WEATHER_SNOW_TILE == WEATHER_RAIN_TILE", RENDER)
+        self.assertIn("ASSERT WEATHER_DUST_TILE == WEATHER_FOG_TILE", RENDER)
+        self.assertIn("cp NUM_WEATHER_TYPES", RENDER)
 
     def test_lightning_cooldown_model(self):
         # Check the exact 16-bit add used in the renderer for every RNG byte.

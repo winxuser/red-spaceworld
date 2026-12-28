@@ -234,6 +234,7 @@ ROMX $44
 ROMX $45
 	"Map Header Pointers"
 	"Map Header Banks"
+	"Weather Rendering Engine"
 ROMX $46
 	"Overworld Time Palettes"
 ROMX $47

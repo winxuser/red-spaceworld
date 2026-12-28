@@ -1,5 +1,5 @@
 ; Regional baseline climate weights. Repeat IDs to weight their probability.
-; Snow and sandstorms are reserved for future biome-level climate rules.
+; Local climate rules translate these regional fronts into snow or dust.
 WeatherNihonDay:
 	db WEATHER_CLEAR, WEATHER_CLEAR, WEATHER_CLEAR, WEATHER_CLEAR
 	db WEATHER_CLEAR, WEATHER_CLEAR, WEATHER_CLEAR, WEATHER_OVERCAST
