@@ -5485,7 +5485,7 @@ AdjustDamageForMoveType:
 	inc hl
 	jp .loop
 .done
-	ret
+	farjp ApplyBattleWeatherDamage
 
 ; AI Type Effectiveness, dual-type support
 ;

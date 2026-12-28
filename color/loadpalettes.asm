@@ -361,6 +361,16 @@ IsTimedOutdoorTileset:
 	cp SOUTH_CITY_TS
 	ret
 
+	; Gameplay queries share this exact outdoor tileset policy.
+GetTimedOutdoorWeather::
+	ld a, [wCurMapTileset]
+	call IsTimedOutdoorTileset
+	jr z, .outdoor
+	ld d, WEATHER_CLEAR
+	ret
+.outdoor
+	farjp UpdateRegionalWeather
+
 ; A = visual time stage. HL = pointer to RGB555 map palette table.
 GetTimeMapPaletteTable:
 	add a

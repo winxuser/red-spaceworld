@@ -6,6 +6,16 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = (ROOT / "engine/overworld/weather.asm").read_text()
+PALETTE = (ROOT / "engine/overworld/weather_palette.asm").read_text()
+PERSIST = (ROOT / "engine/overworld/weather_save.asm").read_text()
+GAMEPLAY = (ROOT / "engine/overworld/weather_gameplay.asm").read_text()
+RTC = (ROOT / "home/rtc_clock.asm").read_text()
+SAVE_MENU = (ROOT / "engine/menus/save.asm").read_text()
+SRAM = (ROOT / "ram/sram.asm").read_text()
+WILD = (ROOT / "engine/battle/wild_encounters.asm").read_text()
+PROBABILITIES = (ROOT / "data/wild/probabilities.asm").read_text()
+BATTLE = (ROOT / "engine/battle/core.asm").read_text()
+INIT_BATTLE = (ROOT / "engine/battle/init_battle_variables.asm").read_text()
 CLIMATES = (ROOT / "data/weather/regional_climates.asm").read_text()
 TINTS = (ROOT / "data/weather/palette_tints.asm").read_text()
 ZONES = (ROOT / "data/weather/climate_zones.asm").read_text()
@@ -29,6 +39,14 @@ def tables(text, directive):
     return result
 
 
+def regional_pools():
+    return {name: pool for name, pool in tables(CLIMATES, 'db').items() if pool}
+
+
+def front_types():
+    return tables(ZONES, 'db')['WeatherClimateTemperate']
+
+
 def slot(hour, minute):
     return (hour if hour < 24 else 0) * 4 + (minute if minute < 60 else 0) // 15 + 1
 
@@ -43,11 +61,10 @@ def advance(state, elapsed, pool):
         return weather, remaining - elapsed, seed
     seed = next_random(seed)
     candidate = pool[seed & 15]
-    front_types = ['WEATHER_CLEAR', 'WEATHER_OVERCAST', 'WEATHER_LIGHT_RAIN',
-                   'WEATHER_HEAVY_RAIN', 'WEATHER_THUNDERSTORM', 'WEATHER_FOG']
-    if weather in front_types:
+    types = front_types()
+    if weather in types:
         matrix = tables(FRONTS, 'db')['WeatherFrontProgression']
-        candidate = matrix[front_types.index(weather)*6 + front_types.index(candidate)]
+        candidate = matrix[types.index(weather)*len(types) + types.index(candidate)]
     weather = candidate
     seed = next_random(seed)
     return weather, 2 + (seed & 7), seed
@@ -62,17 +79,33 @@ class WeatherTests(unittest.TestCase):
         self.assertEqual(slot(8, 15), slot(8, 0) + 1)
 
     def test_climate_tables(self):
-        pools = tables(CLIMATES, "db")
-        self.assertEqual(len(pools), 4)
+        pools = regional_pools()
+        self.assertEqual(len(pools), 16)
+        pointers = tables(CLIMATES, "dw")["WeatherSeasonPoolPointers"]
+        self.assertEqual(len(pointers), 8)
         for pool in pools.values():
             self.assertEqual(len(pool), 16)
             self.assertIn("WEATHER_CLEAR", pool)
-            self.assertIn("WEATHER_LIGHT_RAIN", pool)
-            self.assertIn("WEATHER_THUNDERSTORM", pool)
             self.assertNotIn("WEATHER_SANDSTORM", pool)
-        self.assertNotEqual(pools["WeatherNihonDay"], pools["WeatherRyukaDay"])
-        self.assertGreater(pools["WeatherNihonNight"].count("WEATHER_FOG"),
-                           pools["WeatherNihonDay"].count("WEATHER_FOG"))
+            self.assertTrue(set(pool) <= set(front_types()))
+        self.assertNotEqual(pools["WeatherSpringNihonDay"], pools["WeatherSpringRyukaDay"])
+        self.assertGreater(pools["WeatherSpringNihonNight"].count("WEATHER_FOG"),
+                           pools["WeatherSpringNihonDay"].count("WEATHER_FOG"))
+        self.assertGreater(pools["WeatherSummerNihonDay"].count("WEATHER_HEATWAVE"), 0)
+        self.assertGreater(pools["WeatherWinterNihonDay"].count("WEATHER_SNOW"), 0)
+        self.assertNotIn("WEATHER_SNOW", pools["WeatherWinterRyukaDay"])
+        self.assertGreater(pools["WeatherSummerRyukaDay"].count("WEATHER_LIGHT_RAIN"),
+                           pools["WeatherWinterRyukaDay"].count("WEATHER_LIGHT_RAIN"))
+
+    def test_season_calendar_and_pool_index(self):
+        for day in range(256):
+            for hour in range(24):
+                index = ((day & 0x30) >> 4)*2 + int(hour < 6 or hour >= 20)
+                self.assertTrue(0 <= index < 8)
+        self.assertEqual([((d & 0x30) >> 4) for d in (0, 15, 16, 32, 48, 63, 64)],
+                         [0, 0, 1, 2, 3, 3, 0])
+        self.assertIn("inc [hl] ; wRTCDays", RTC)
+        self.assertIn("and WEATHER_SEASON_MASK", SOURCE)
 
     def test_independent_lfsr(self):
         seed = 1
@@ -85,14 +118,14 @@ class WeatherTests(unittest.TestCase):
         self.assertEqual(seed, 1)
 
     def test_regional_countdowns_and_catchup(self):
-        pools = tables(CLIMATES, "db")
+        pools = regional_pools()
         n, r = ("", 0, 17), ("", 0, 89)
         observed_n, observed_r = set(), set()
         independent = False
         for elapsed in [0] + [1] * 2000 + [50]:
             n0, r0 = n, r
-            n = advance(n, elapsed, pools["WeatherNihonDay"])
-            r = advance(r, elapsed, pools["WeatherRyukaDay"])
+            n = advance(n, elapsed, pools["WeatherSpringNihonDay"])
+            r = advance(r, elapsed, pools["WeatherSpringRyukaDay"])
             for before, after in ((n0, n), (r0, r)):
                 self.assertTrue(1 <= after[1] <= 9)
                 if before[1] > elapsed:
@@ -105,24 +138,26 @@ class WeatherTests(unittest.TestCase):
         self.assertGreaterEqual(len(observed_r), 4)
 
     def test_natural_weather_progression(self):
-        base = ["WEATHER_CLEAR", "WEATHER_OVERCAST", "WEATHER_LIGHT_RAIN",
-                "WEATHER_HEAVY_RAIN", "WEATHER_THUNDERSTORM", "WEATHER_FOG"]
+        base = front_types()
         matrix = tables(FRONTS, "db")["WeatherFrontProgression"]
-        self.assertEqual(len(matrix), 36)
+        size = len(base)
+        self.assertEqual(size, 11)
+        self.assertEqual(len(matrix), size*size)
         self.assertTrue(set(matrix) <= set(base))
         for previous in range(5):
             for candidate in range(6):
-                actual = base.index(matrix[previous*6 + candidate])
+                actual = base.index(matrix[previous*size + candidate])
                 if actual < 5:
                     self.assertLessEqual(abs(previous-actual), 1)
-        # A full storm front can develop, then clear one stage at a time.
         current = 0
         for expected in (1, 2, 3, 4):
-            current = base.index(matrix[current*6+4])
+            current = base.index(matrix[current*size+4])
             self.assertEqual(current, expected)
         for expected in (3, 2, 1, 0):
-            current = base.index(matrix[current*6])
+            current = base.index(matrix[current*size])
             self.assertEqual(current, expected)
+        self.assertEqual(matrix[7*size], "WEATHER_SNOW")
+        self.assertEqual(matrix[9*size+4], "WEATHER_OVERCAST")
         self.assertIn("WeatherFrontProgression", SOURCE)
         self.assertIn("cp WEATHER_FRONT_TYPES", SOURCE)
 
@@ -161,10 +196,10 @@ class WeatherTests(unittest.TestCase):
         self.assertIn("farcall WeatherTickVisualTransition", LOADER)
 
     def test_particle_crossfade_and_density_budget(self):
-        counts = (0, 0, 8, 16, 16, 8, 8, 16, 12)
-        families = (0, 0, 1, 1, 1, 2, 3, 3, 4)
-        for old in range(9):
-            for target in range(9):
+        counts = (0, 0, 8, 16, 16, 8, 8, 16, 12, 4, 8)
+        families = (0, 0, 1, 1, 1, 2, 3, 3, 4, 5, 6)
+        for old in range(len(counts)):
+            for target in range(len(counts)):
                 kind, density = old, counts[old]
                 for _ in range(16):
                     previous_kind, previous_density = kind, density
@@ -203,7 +238,7 @@ class WeatherTests(unittest.TestCase):
         self.assertEqual(len(pointers), 4)
         temperate, tropical, cold, arid = (data[name] for name in pointers)
         for climate in (temperate, tropical, cold, arid):
-            self.assertEqual(len(climate), 9)
+            self.assertEqual(len(climate), 11)
             self.assertTrue(set(climate) <= set(temperate))
         self.assertEqual(cold[2:5], ["WEATHER_SNOW", "WEATHER_HEAVY_SNOW",
                                        "WEATHER_HEAVY_SNOW"])
@@ -216,7 +251,7 @@ class WeatherTests(unittest.TestCase):
         self.assertEqual((len(overrides)-1) % 3, 0)
         self.assertEqual(len(set(zip(overrides[:-1:3], overrides[1:-1:3]))),
                          (len(overrides)-1)//3)
-        for pool in tables(CLIMATES, "db").values():
+        for pool in regional_pools().values():
             for climate in (cold, arid):
                 local = [climate[temperate.index(event)] for event in pool]
                 self.assertIn("WEATHER_CLEAR", local)
@@ -228,7 +263,7 @@ class WeatherTests(unittest.TestCase):
     def test_palette_contributions(self):
         data = tables(TINTS, "dw")
         pointers = data.pop("WeatherTintPointers")
-        self.assertEqual(len(pointers), 8)
+        self.assertEqual(len(pointers), 10)
         self.assertEqual(set(pointers), set(data))
         for name, table in data.items():
             blends = {
@@ -236,6 +271,8 @@ class WeatherTests(unittest.TestCase):
                 "WeatherTintSnow": ((31, 31, 31), (2, 3, 4)),
                 "WeatherTintHeavySnow": ((31, 31, 31), (3, 4, 5)),
                 "WeatherTintSandstorm": ((27, 21, 12), (3, 3, 3)),
+                "WeatherTintHeatwave": ((31, 27, 12), (2, 1, 1)),
+                "WeatherTintWind": ((28, 30, 31), (1, 1, 1)),
             }
             blend = blends.get(name)
             words = [int(word[1:], 16) for word in table]
@@ -256,13 +293,82 @@ class WeatherTests(unittest.TestCase):
             for color in range(0x8000):
                 red, green, blue = color & 31, (color >> 5) & 31, color >> 10
                 packed = words[red] | words[32 + green] | words[64 + blue]
-                if name == 'WeatherTintSandstorm':
+                if name in ('WeatherTintSandstorm', 'WeatherTintHeatwave', 'WeatherTintWind'):
                     self.assertLessEqual(packed, 0x7fff)
                 elif blend:
                     self.assertGreaterEqual(packed, color)
                 else:
                     self.assertLessEqual(packed, color)
-        self.assertIn("ld c, 7 * 4", SOURCE)  # leave textbox palette alone
+        self.assertIn("ld c, 7 * 4", PALETTE)  # leave textbox palette alone
+
+    def test_optional_weather_save_roundtrip(self):
+        def encode(player, records):
+            payload = bytes([1, *player, *records])
+            return b"WX" + payload + bytes([(~sum(payload)) & 255])
+        def decode(raw, player):
+            if len(raw) != 12 or raw[:3] != b"WX\x01" or tuple(raw[3:5]) != player:
+                return None
+            if raw[-1] != (~sum(raw[2:-1])) & 255:
+                return None
+            for offset in (5, 8):
+                if (raw[offset] & 127) >= 11 or not 1 <= raw[offset+1] <= 9 or raw[offset+2] == 0:
+                    return None
+            return tuple(raw[5:11])
+        player = (0x12, 0x34)
+        regions = (4, 7, 95, 0x80 | 10, 2, 123)
+        raw = encode(player, regions)
+        self.assertEqual(decode(raw, player), regions)
+        self.assertIsNone(decode(bytes([255])*12, player))
+        self.assertIsNone(decode(raw, (0, 0)))
+        for index in range(len(raw)):
+            damaged = bytearray(raw)
+            damaged[index] ^= 1
+            self.assertIsNone(decode(damaged, player))
+        self.assertIsNone(decode(encode(player, (12, 7, 95, 0, 2, 123)), player))
+        self.assertIsNone(decode(encode(player, (0, 0, 95, 0, 2, 123)), player))
+        self.assertIsNone(decode(encode(player, (0, 7, 0, 0, 2, 123)), player))
+        self.assertIn("sWeatherSaveStart::", SRAM)
+        self.assertLess(SRAM.index("sPackSaveEnd::"), SRAM.index("sWeatherSaveStart::"))
+        self.assertIn("farcall SaveWeatherData", SAVE_MENU)
+        self.assertIn("farcall LoadWeatherData", SAVE_MENU)
+        self.assertIn("ld [wWeatherLastSlot], a", PERSIST)
+        self.assertIn("commit marker is deliberately last", PERSIST)
+
+    def test_weather_encounter_probabilities(self):
+        rows = tables(GAMEPLAY, "db")
+        modifiers = list(map(int, rows["WeatherEncounterRateModifiers"]))
+        self.assertEqual(len(modifiers), 22)
+        for rate in range(256):
+            for modifier in modifiers:
+                delta = rate // (4 if modifier < 3 else 8) if modifier else 0
+                adjusted = min(255, rate + delta) if modifier & 1 else rate-delta
+                self.assertTrue(0 <= adjusted <= 255)
+                self.assertEqual(adjusted == 0, rate == 0)
+        for name in ("WeatherDiverseEncounterSlotChances", "WeatherCommonEncounterSlotChances"):
+            entries = [int(x[1:], 16) if x.startswith("$") else int(x)
+                       for x in rows[name]]
+            thresholds, offsets = entries[::2], entries[1::2]
+            self.assertEqual(offsets, list(range(0, 24, 2)))
+            self.assertEqual(thresholds[-1], 255)
+            self.assertTrue(all(a < b for a, b in zip(thresholds, thresholds[1:])))
+            self.assertEqual(len([next(i for i, end in enumerate(thresholds) if roll <= end)
+                                  for roll in range(256)]), 256)
+        self.assertIn("farcall AdjustWeatherEncounterRate", WILD)
+        self.assertIn("farcall SelectWeatherEncounterSlot", WILD)
+        self.assertIn("WildMonEncounterSlotChances:", PROBABILITIES)
+
+    def test_battle_weather_damage(self):
+        for damage in range(65536):
+            boosted = min(65535, damage + damage//2)
+            halved = max(1, damage//2) if damage else 0
+            self.assertTrue(damage <= boosted <= 65535)
+            self.assertTrue(0 <= halved <= damage)
+            self.assertEqual(halved == 0, damage == 0)
+        self.assertIn("farjp ApplyBattleWeatherDamage", BATTLE)
+        self.assertIn("farcall InitBattleWeather", INIT_BATTLE)
+        self.assertIn("cp LINK_STATE_BATTLING", GAMEPLAY)
+        self.assertIn("cp OHKO_EFFECT", GAMEPLAY)
+        self.assertIn("ld [wBattleWeather], a", GAMEPLAY)
 
     def test_rain_particle_layout(self):
         rows = tables(RENDER, "db")["WeatherRainPositions"]
@@ -320,7 +426,7 @@ class WeatherTests(unittest.TestCase):
 
     def test_snow_and_dust_particles(self):
         data = tables(RENDER, "db")
-        for name in ("WeatherSnowTile", "WeatherDustTile"):
+        for name in ("WeatherSnowTile", "WeatherDustTile", "WeatherHeatTile", "WeatherWindTile"):
             tile = [int(v[1:], 16) for v in data[name]]
             self.assertEqual(len(tile), 16)
             for low, high in zip(tile[::2], tile[1::2]):
@@ -396,7 +502,7 @@ class WeatherTests(unittest.TestCase):
             self.assertNotRegex(block, r"(?m)^\s*(?:push|pop|call|farcall|ret|ei)\b")
 
     def test_transition_bank_windows(self):
-        for source in (TRANSITIONS, SOURCE, RENDER):
+        for source in (TRANSITIONS, SOURCE, RENDER, PALETTE, PERSIST, GAMEPLAY):
             for block in re.findall(r'begin_extended_wram [23](.*?)end_extended_wram', source, re.S):
                 self.assertNotRegex(block, r'(?m)^\s*(?:push|pop|call|farcall|ret|ei)\b')
                 # The actual WRAM macros reserve B for the saved rIE mask.

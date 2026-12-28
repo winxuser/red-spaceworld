@@ -321,6 +321,7 @@ StartNewGame:
 	res BIT_DEBUG_MODE, [hl]
 
 StartNewGameDebug:
+	farcall ResetRegionalWeatherState
 	call OakSpeech
 	ld c, 20
 	rst _DelayFrames

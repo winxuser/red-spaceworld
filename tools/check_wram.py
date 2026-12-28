@@ -192,7 +192,9 @@ def report(rom, require_empty_upper):
             and symbols.get("wWeatherVisualPalette") == (2, transition[0] + 8)
             and symbols.get("wWeatherVisualPaletteEnd") == (2, transition[0] + 64)
             and symbols.get("wWeatherTargetPalette") == (2, transition[0] + 64)
-            and symbols.get("wWeatherTargetPaletteEnd") == (2, transition[1])):
+            and symbols.get("wWeatherTargetPaletteEnd") == (2, transition[1])
+            and symbols.get("wBattleWeather") == (2, transition[1])
+            and transition[1] + 1 <= symbols["wWRAMBank2UsedEnd"][1]):
         raise ValueError("WRAM2: invalid weather transition allocation")
     attr = span(symbols, 4, "wAttributeRAMStart", "wAttributeRAMUsedEnd")
     if attr != (BANK_START, symbols["wWRAMBank4UsedEnd"][1]):

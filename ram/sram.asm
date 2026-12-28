@@ -47,6 +47,18 @@ sPackSaveEnd::
 
 ASSERT sPackSaveEnd <= $c000
 
+; Optional weather extension, after PACK and outside all existing checksums.
+sWeatherSaveStart::
+sWeatherSignature:: ds 2
+sWeatherSaveVersion:: db
+sWeatherPlayerID:: ds 2
+sWeatherRegionData:: ds WEATHER_SAVE_PAYLOAD_SIZE
+sWeatherChecksum:: db
+sWeatherSaveEnd::
+ASSERT WEATHER_SAVE_PAYLOAD_SIZE == NUM_MAP_GROUPS * WEATHER_REGION_SIZE
+ASSERT sWeatherSaveEnd - sWeatherSaveStart == 6 + WEATHER_SAVE_PAYLOAD_SIZE
+ASSERT sWeatherSaveEnd <= $c000
+
 ; The PC boxes will not fit into one SRAM bank,
 ; so they use multiple SECTIONs
 DEF box_n = 0

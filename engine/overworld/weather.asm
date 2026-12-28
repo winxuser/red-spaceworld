@@ -24,16 +24,31 @@ UpdateRegionalWeather::
 .initialize
 	xor a
 .elapsed
-	; Select climate weights by the current hour. Adjacent tables hold Nihon
-	; then Ryuka. Each region has its own PRNG, condition and countdown.
+	; Select season and day/night pool. Each pointer selects two adjacent
+	; tables, Nihon then Ryuka, with independent regional PRNG/countdowns.
 	ld c, a
+	ld a, [wRTCDays]
+	and WEATHER_SEASON_MASK
+	swap a
+	add a
+	add a ; four bytes per season (day pointer, night pointer)
+	ld b, a
 	ld a, [wRTCHours]
-	ld de, WeatherNihonNight
 	cp 6
-	jr c, .advance
+	jr c, .night
 	cp 20
-	jr nc, .advance
-	ld de, WeatherNihonDay
+	jr c, .pool
+.night
+	inc b
+	inc b
+.pool
+	ld l, b
+	ld h, 0
+	ld de, WeatherSeasonPoolPointers
+	add hl, de
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
 .advance
 	ld a, c
 	push af
@@ -224,7 +239,9 @@ WeatherAdvanceRegion:
 	add a
 	ld l, a
 	add a
-	add l ; previous front * 6
+	add a
+	add l
+	add b ; previous front * 11
 	add d
 	ld l, a
 	ld h, 0
@@ -256,147 +273,30 @@ WeatherNextRandom:
 	xor $b8
 	ret
 
-; Called after a fresh time/terrain/roof palette load. Never tint text slot 7.
-; Normal bank on entry; no ROM0 growth and no changes to VRAM/attributes/OAM.
-ApplyRegionalWeatherPalette::
-	call UpdateRegionalWeather
-	begin_extended_wram 3
-	ld a, d
-	ld [wWeatherApplied], a
-	end_extended_wram
-	ld a, d
-	cp NUM_WEATHER_TYPES
-	ret nc
-	push af ; retain target weather for the visual transition after tinting
-	and a
-	jp z, .effectGraphics
-IF DEF(_DEBUG)
-	; The palette picker should display the exact selected preset.
-	begin_extended_wram 2
-	ld a, [W2_DebugPaletteActive]
-	ld c, a
-	end_extended_wram
-	ld a, c
-	and a
-	jp nz, .effectGraphics
-	ld a, d
-ENDC
-	dec a
-	add a
-	ld c, a
-	ld b, 0
-	ld hl, WeatherTintPointers
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld de, W2_BgPaletteData
-	ld c, 7 * 4
-.colorLoop
-	push bc
-	push hl ; tint table
-	push de ; palette address
-	begin_extended_wram 2
-	ld a, [de]
-	ld c, a
-	inc de
-	ld a, [de]
-	ld d, a
-	ld e, c
-	end_extended_wram
-	call WeatherTintColor
-	pop hl ; palette address
-	begin_extended_wram 2
-	ld [hl], e
-	inc hl
-	ld [hl], d
-	inc hl
-	end_extended_wram
-	ld d, h
-	ld e, l
-	pop hl
-	pop bc
-	dec c
-	jr nz, .colorLoop
-.effectGraphics
-	pop af
-	ld d, a
-	farjp WeatherFinalizeVisuals
-
-; HL = 3 x 32 packed RGB555 contributions, DE = original color.
-; Returns DE = tinted color. Tables scale each channel separately.
-WeatherTintColor:
-	push hl
-	ld a, e
-	and $1f
-	add a
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld a, [hli]
-	ld c, a
-	ld b, [hl]
-	pop hl
-	push bc ; packed red
-
-	ld a, e
-	rlca
-	rlca
-	rlca
-	and 7
-	ld c, a
-	ld a, d
-	and 3
-	add a
-	add a
-	add a
-	or c
-	add a
-	add 64
-	ld c, a
-	ld b, 0
-	push hl
-	add hl, bc
-	ld a, [hli]
-	ld c, a
-	ld b, [hl]
-	pop hl
-	push bc ; packed green
-
-	ld a, d
-	srl a
-	srl a
-	and $1f
-	add a
-	add 128
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld a, [hli]
-	ld e, a
-	ld d, [hl]
-	pop bc
-	ld a, e
-	or c
-	ld e, a
-	ld a, d
-	or b
-	ld d, a
-	pop bc
-	ld a, e
-	or c
-	ld e, a
-	ld a, d
-	or b
-	ld d, a
-	ret
-
 INCLUDE "data/weather/regional_climates.asm"
 INCLUDE "data/weather/front_progression.asm"
 INCLUDE "data/weather/climate_zones.asm"
-INCLUDE "data/weather/palette_tints.asm"
+INCLUDE "engine/overworld/weather_save.asm"
 
 IF DEF(_DEBUG)
+; Debug season advance rerolls only the current region. The other region
+; retains its countdown and will use the new season on its next event.
+DebugRerollRegionalWeather::
+	ld a, [wCurMapGroup]
+	ld hl, wWeatherNihonRemaining
+	cp MAPGROUP_NIHON
+	jr z, .reset
+	ld hl, wWeatherRyukaRemaining
+	cp MAPGROUP_REGION_2
+	ret nz
+.reset
+	begin_extended_wram 3
+	xor a
+	ld [hl], a
+	ld [wWeatherLastSlot], a
+	end_extended_wram
+	jp UpdateRegionalWeather
+
 ; Cycle only the current region's weather for play-testing. The clock and
 ; other region keep their own state; the new condition expires normally.
 DebugCycleRegionalWeather::

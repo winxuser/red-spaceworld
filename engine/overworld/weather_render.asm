@@ -4,6 +4,8 @@ ASSERT vChars0 + (WEATHER_RAIN_TILE + 1) * TILE_SIZE <= vFont
 ASSERT WEATHER_FOG_TILE + 1 == WEATHER_RAIN_TILE
 ASSERT WEATHER_SNOW_TILE == WEATHER_RAIN_TILE
 ASSERT WEATHER_DUST_TILE == WEATHER_FOG_TILE
+ASSERT WEATHER_HEAT_TILE == WEATHER_FOG_TILE
+ASSERT WEATHER_WIND_TILE == WEATHER_FOG_TILE
 ASSERT WEATHER_SNOW_LIGHT_COUNT <= WEATHER_RAIN_LIGHT_COUNT
 ASSERT WEATHER_SNOW_HEAVY_COUNT <= WEATHER_RAIN_HEAVY_COUNT
 ASSERT WEATHER_DUST_COUNT <= WEATHER_RAIN_HEAVY_COUNT
@@ -15,6 +17,10 @@ ASSERT LOW(wShadowOAM) == 0
 ; Never call from DelayFrameHook. Preserve VBK and the interrupt mask.
 WeatherPrepareEffectGraphics:
 	ld a, d
+	cp WEATHER_HEATWAVE
+	jr z, .heat
+	cp WEATHER_WIND
+	jr z, .wind
 	cp WEATHER_SANDSTORM
 	jr z, .dust
 	cp WEATHER_SNOW
@@ -24,7 +30,7 @@ WeatherPrepareEffectGraphics:
 	cp WEATHER_FOG
 	jr z, .fog
 	cp WEATHER_LIGHT_RAIN
-	jr c, .disable
+	jp c, .disable
 	cp WEATHER_THUNDERSTORM + 1
 	ret nc
 	ld hl, vChars0 tile WEATHER_RAIN_TILE
@@ -41,6 +47,14 @@ WeatherPrepareEffectGraphics:
 .dust
 	ld hl, vChars0 tile WEATHER_DUST_TILE
 	ld de, WeatherDustTile
+	jr .prepare
+.heat
+	ld hl, vChars0 tile WEATHER_HEAT_TILE
+	ld de, WeatherHeatTile
+	jr .prepare
+.wind
+	ld hl, vChars0 tile WEATHER_WIND_TILE
+	ld de, WeatherWindTile
 .prepare
 	push af
 	ldh a, [rIE]
@@ -213,7 +227,11 @@ WeatherAppendParticles:
 	ld a, e
 	cp WEATHER_FOG
 	jp z, WeatherAppendFog
+	cp WEATHER_HEATWAVE
+	jp z, WeatherAppendFog
 	cp WEATHER_SANDSTORM
+	jp z, WeatherAppendDust
+	cp WEATHER_WIND
 	jp z, WeatherAppendDust
 	ld a, e
 	cp WEATHER_SNOW
@@ -390,9 +408,15 @@ WeatherAppendDust:
 	ld a, d
 .countReady
 	ld d, a
+	ld c, WEATHER_DUST_SPEED
+	ld a, e
+	cp WEATHER_WIND
+	jr nz, .speedReady
+	ld c, WEATHER_WIND_SPEED
+.speedReady
 	begin_extended_wram 2
 	ld a, [wWeatherFogPhase]
-	add WEATHER_DUST_SPEED
+	add c
 	cp SCREEN_WIDTH_PX
 	jr c, .phaseReady
 	sub SCREEN_WIDTH_PX
@@ -479,6 +503,31 @@ WeatherDustTile:
 	db $00, $00
 	db $00, $00
 ASSERT @ - WeatherDustTile == TILE_SIZE
+
+; Original sparse horizontal heat shimmer. No LCD register effects.
+WeatherHeatTile:
+	db $00, $00
+	db $00, $00
+	db $24, $00
+	db $00, $18
+	db $00, $00
+	db $42, $00
+	db $00, $00
+	db $00, $00
+ASSERT @ - WeatherHeatTile == TILE_SIZE
+
+; Original small windblown leaf/debris silhouette. Uses the neutral OBJ
+; palette and existing horizontal tile slot; no new sprite palettes.
+WeatherWindTile:
+	db $00, $00
+	db $08, $00
+	db $10, $08
+	db $20, $18
+	db $40, $20
+	db $20, $00
+	db $00, $00
+	db $00, $00
+ASSERT @ - WeatherWindTile == TILE_SIZE
 
 ; E = current effect. Preserve E for the particle renderer.
 ; Only changes the transient flash flag and requests a normal BG upload.

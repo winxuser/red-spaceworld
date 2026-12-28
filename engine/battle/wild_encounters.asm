@@ -50,24 +50,19 @@ TryDoWildEncounter:
 
 .CanEncounterRate
 ; compare encounter chance with a random number
-	ld b, a
+	ld d, a
+	farcall AdjustWeatherEncounterRate
+	ld b, d
 	call Random
 	cp b
 	jr nc, .CantEncounter
 
 	call Random
-	ld b, a
-	ld hl, WildMonEncounterSlotChances
-.determineEncounterSlot
-	ld a, [hli]
-	cp b
-	jr nc, .gotEncounterSlot
-	inc hl
-	jr .determineEncounterSlot
+	ld d, a
+	farcall SelectWeatherEncounterSlot
 
-.gotEncounterSlot
 ; determine which wild pokemon (grass or water) can appear
-	ld c, [hl]
+	ld c, d
 	ld hl, wGrassMons
 	lda_coord 8, 9
 	cp $14 ; is the bottom left tile (8,9) a water tile?
@@ -104,4 +99,3 @@ TryDoWildEncounter:
 	call DisplayTextID
 	jp .CantEncounter
 
-INCLUDE "data/wild/probabilities.asm"

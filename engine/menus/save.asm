@@ -80,6 +80,7 @@ LoadMainData:
 
 	farcall LoadPackSave
 	jp c, CheckSumFailed
+	farcall LoadWeatherData ; optional: invalid/old records never reject the main save
 
 	and a
 	jp GoodCheckSum
@@ -233,6 +234,7 @@ SaveMainData:
 	ld [sMainDataCheckSum], a
 
 	farcall SavePackData
+	farcall SaveWeatherData
 
 	xor a
 	ld [rRAMG], a

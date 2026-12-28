@@ -1,39 +1,40 @@
 UpdateSoftwareRTC::
+	; The adjacent counters allow the existing ROM0 routine to shrink while
+	; counting full days. The saved day byte wraps naturally at 256.
 	push af
-
-	ld a, [wRTCSubFrames]
-	inc a
-	ld [wRTCSubFrames], a
-	cp 60                  ; 60 VBlanks = 1 real second
-	jr nz, .done
-	xor a
-	ld [wRTCSubFrames], a
-
-	ld a, [wRTCFrames]     ; Reusing wRTCFrames as our 5-second counter
-	inc a
-	ld [wRTCFrames], a
-	cp 5                   ; 5 real seconds passed!
-	jr nz, .done
-	xor a
-	ld [wRTCFrames], a
-
-	ld a, [wRTCMinutes]
-	inc a
-	ld [wRTCMinutes], a
+	push hl
+	ld hl, wRTCSubFrames
+	inc [hl]
+	ld a, [hl]
 	cp 60
 	jr nz, .done
 	xor a
-	ld [wRTCMinutes], a
+	ld [hli], a
+	inc [hl] ; wRTCFrames: five real seconds per software minute
+	ld a, [hl]
+	cp 5
+	jr nz, .done
+	ld [hl], 0
 
-	ld a, [wRTCHours]
-	inc a
+	ld hl, wRTCMinutes
+	inc [hl]
+	ld a, [hl]
+	cp 60
+	jr nz, .done
+	xor a
+	ld [hli], a
+	inc [hl] ; wRTCHours
+	ld a, [hl]
 	cp 24
-	jr c, .hour_set
-	xor a                  ; Rollover 24 -> 0
-
-.hour_set
-	ld [wRTCHours], a
-
+	jr c, .done
+	xor a
+	ld [hli], a
+	inc [hl] ; wRTCDays
 .done
+	pop hl
 	pop af
 	ret
+
+ASSERT wRTCFrames == wRTCSubFrames + 1
+ASSERT wRTCHours == wRTCMinutes + 1
+ASSERT wRTCDays == wRTCHours + 1

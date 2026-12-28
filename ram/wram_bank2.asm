@@ -46,6 +46,9 @@ wWeatherTargetPaletteEnd::
 wWeatherTransitionEnd::
 ASSERT wWeatherTransitionEnd - wWeatherTransitionStart == 8 + 2 * WEATHER_TRANSITION_PALETTE_BYTES
 
+; Snapshot for ordinary local battles; never part of link battle state.
+wBattleWeather:: db
+
 ; Allocate additional colour-engine state here, after existing W2_* data.
 wWRAMBank2UsedEnd::
 

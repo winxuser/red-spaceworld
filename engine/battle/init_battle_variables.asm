@@ -36,4 +36,5 @@ InitBattleVariables:
 	ld a, BATTLE_TYPE_SAFARI
 	ld [wBattleType], a
 .notSafariBattle
+	farcall InitBattleWeather
 	jpfar PlayBattleMusic

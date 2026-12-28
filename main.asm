@@ -474,3 +474,5 @@ SECTION "Weather Rendering Engine", ROMX
 
 INCLUDE "engine/overworld/weather_render.asm"
 INCLUDE "engine/overworld/weather_transition.asm"
+INCLUDE "engine/overworld/weather_palette.asm"
+INCLUDE "engine/overworld/weather_gameplay.asm"

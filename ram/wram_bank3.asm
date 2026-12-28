@@ -53,7 +53,7 @@ wPackRAMEnd::
 ; Weather is transient and independent of PACK reset/save operations.
 wWeatherStateStart::
 wWeatherLastSlot:: db ; 1-96, zero until initialized
-wWeatherApplied:: db  ; weather used by the currently loaded outdoor palette
+wWeatherApplied:: db  ; target weather selected for the current outdoor palette
 wWeatherNihon::
 wWeatherNihonType:: db
 wWeatherNihonRemaining:: db
