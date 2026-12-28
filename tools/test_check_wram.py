@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Regression tests using representative RGBDS map/symbol files."""
+
+import contextlib
+import io
+from pathlib import Path
+import tempfile
+import unittest
+
+from check_wram import free_ranges, report
+
+
+class TestWRAMAudit(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.rom = Path(self.temp.name) / "test.gbc"
+        self.map_lines = [
+            'WRAM0 bank #0:',
+            '  SECTION: $c000-$c0ff ($0100 bytes) ["Fixed"]',
+            'WRAMX bank #1:',
+            '  SECTION: $d000-$deef ($0ef0 bytes) ["Data"]',
+            '  SECTION: $df01-$dfff ($00ff bytes) ["Stack"]',
+        ]
+        self.symbols = {"wStack": (1, 0xdfff)}
+        for bank, used_end in [(2, 0xdd13), (3, 0xd400), (4, 0xd374),
+                               (5, 0xd000), (6, 0xd000), (7, 0xd000)]:
+            self.map_lines.extend([
+                f'WRAMX bank #{bank}:',
+                '  SECTION: $d000-$dfff ($1000 bytes) ["Reserved"]',
+            ])
+            for suffix, address in [("Start", 0xd000), ("UsedEnd", used_end),
+                                    ("End", 0xdf00)]:
+                self.symbols[f"wWRAMBank{bank}{suffix}"] = (bank, address)
+        self.symbols.update({
+            "wColorRAMStart": (2, 0xd000),
+            "wColorRAMUsedEnd": (2, 0xdcd1),
+            "wWaterAnimationFrames": (2, 0xdcd1),
+            "wWaterAnimationFramesEnd": (2, 0xdd11),
+            "wWaterAnimationPhase": (2, 0xdd11),
+            "wWaterAnimationValid": (2, 0xdd12),
+            "wPackDataStart": (3, 0xd000),
+            "wPackDataEnd": (3, 0xd100),
+            "wPackRAMEnd": (3, 0xd400),
+            "wAttributeRAMStart": (4, 0xd000),
+            "wAttributeRAMUsedEnd": (4, 0xd374),
+            "wSurroundingAttributes": (4, 0xd000),
+            "wSurroundingAttributesEnd": (4, 0xd1e0),
+            "wOverworldAttributes": (4, 0xd1e0),
+            "wOverworldAttributesEnd": (4, 0xd348),
+            "wRedrawRowOrColumnSrcAttributes": (4, 0xd348),
+            "wRedrawRowOrColumnSrcAttributesEnd": (4, 0xd370),
+            "wTilesetAttributeBank": (4, 0xd370),
+            "wTilesetAttributePointer": (4, 0xd372),
+        })
+
+    def run_report(self, require_empty_upper=True):
+        self.rom.with_suffix(".map").write_text("\n".join(self.map_lines))
+        self.rom.with_suffix(".sym").write_text("\n".join(
+            f"{bank:02x}:{addr:04x} {name}" for name, (bank, addr) in self.symbols.items()))
+        with contextlib.redirect_stdout(io.StringIO()) as captured:
+            report(self.rom, require_empty_upper)
+        return captured.getvalue()
+
+    def test_free_ranges(self):
+        self.assertEqual(free_ranges([(0xc100, 0x100, "A"),
+                                     (0xc400, 0x100, "B")], 0xc000, 0xc600),
+                         [(0xc000, 0xc100), (0xc200, 0xc400), (0xc500, 0xc600)])
+
+    def test_valid(self):
+        output = self.run_report()
+        self.assertIn("WRAM1: $DEF0-$DEFF; largest block 16 B", output)
+        self.assertIn("WRAM2: $DD13-$DEFF; largest block 493 B", output)
+        self.assertIn("Upper expansion banks 5-7: 11520 B available", output)
+        self.assertIn("PASS", output)
+
+    def test_guard_collision(self):
+        self.map_lines.insert(5, '  SECTION: $df00 ($0001 byte) ["Bad"]')
+        with self.assertRaisesRegex(ValueError, "overlaps stack guard"):
+            self.run_report()
+
+    def test_upper_policy(self):
+        self.symbols["wWRAMBank5UsedEnd"] = (5, 0xd001)
+        with self.assertRaisesRegex(ValueError, "upper bank"):
+            self.run_report()
+        self.assertIn("11519 B available", self.run_report(False))
+
+    def test_bad_pack_boundary(self):
+        self.symbols["wPackRAMEnd"] = (3, 0xd401)
+        with self.assertRaisesRegex(ValueError, "PACK"):
+            self.run_report()
+
+    def test_bad_water_boundary(self):
+        self.symbols["wWaterAnimationFramesEnd"] = (2, 0xde00)
+        with self.assertRaisesRegex(ValueError, "colour/water"):
+            self.run_report()
+
+    def test_bad_attribute_buffer(self):
+        self.symbols["wOverworldAttributesEnd"] = (4, 0xd347)
+        with self.assertRaisesRegex(ValueError, "attribute buffer"):
+            self.run_report()
+
+    def test_bad_stack(self):
+        self.symbols["wStack"] = (1, 0xdffe)
+        with self.assertRaisesRegex(ValueError, "stack top"):
+            self.run_report()
+
+
+if __name__ == "__main__":
+    unittest.main()

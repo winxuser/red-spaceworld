@@ -2380,10 +2380,14 @@ wEXPBarCurEXP::       ds 3
 wEXPBarNeededEXP::    ds 3
 wEXPBarKeepFullFlag:: ds 1
 ENDC
+wWRAMBank1DataEnd::
+ASSERT wWRAMBank1DataEnd <= EXT_WRAM_END
+
 SECTION "Stack", WRAMX, BANK[1]
 
 ; the stack grows downward
 	ds $100 - 2
 wStack:: db
+ASSERT wStack == $dfff
 
 ENDSECTION

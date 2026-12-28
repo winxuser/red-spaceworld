@@ -80,6 +80,7 @@ picture-check: $(roms)
 
 # Report real allocations beneath the reserved WRAM expansion padding.
 wram-check: $(roms)
+	python3 tools/test_check_wram.py
 	python3 tools/check_wram.py --require-empty-upper $(roms)
 
 red_vc:     pokered.patch

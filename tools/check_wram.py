@@ -70,6 +70,30 @@ def validate_sections(bank, sections):
     return used
 
 
+def free_ranges(sections, start, end):
+    """Return unallocated half-open intervals within the requested data range."""
+    cursor = start
+    gaps = []
+    for address, size, _ in sorted(sections):
+        if not size or address >= end or address + size <= start:
+            continue
+        if cursor < address:
+            gaps.append((cursor, address))
+        cursor = max(cursor, min(address + size, end))
+    if cursor < end:
+        gaps.append((cursor, end))
+    return gaps
+
+
+def span(symbols, bank, start, end):
+    first = symbols.get(start)
+    last = symbols.get(end)
+    if not (first and last and first[0] == last[0] == bank
+            and BANK_START <= first[1] <= last[1] <= DATA_END):
+        raise ValueError(f"WRAM{bank}: invalid {start}/{end} bounds")
+    return first[1], last[1]
+
+
 def report(rom, require_empty_upper):
     banks = read_wram_sections(rom.with_suffix(".map"))
     symbols = read_symbols(rom.with_suffix(".sym"))
@@ -80,12 +104,25 @@ def report(rom, require_empty_upper):
     print("  Bank   Allocated   Available   Stack guard")
     lower_free = 0
     upper_free = 0
+    available = {}
     for bank in range(8):
         linked = validate_sections(bank, banks[bank])
         if bank < 2:
-            used = linked
-            free = BANK_SIZE - used
-            guard = 0  # WRAM1's actual stack is already counted as allocated.
+            origin = 0xC000 if bank == 0 else BANK_START
+            end = origin + BANK_SIZE if bank == 0 else DATA_END
+            guard = 0 if bank == 0 else GUARD_SIZE
+            if bank == 1:
+                stack = [section for section in banks[bank] if section[2] == "Stack"]
+                if stack != [(DATA_END + 1, GUARD_SIZE - 1, "Stack")]:
+                    raise ValueError("WRAM1: misplaced stack section")
+                if symbols.get("wStack") != (1, 0xDFFF):
+                    raise ValueError("WRAM1: invalid stack top")
+                if any(start + size > DATA_END for start, size, name in banks[bank]
+                       if size and name != "Stack"):
+                    raise ValueError("WRAM1: data overlaps stack guard")
+            gaps = free_ranges(banks[bank], origin, end)
+            free = sum(stop - start for start, stop in gaps)
+            used = end - origin - free
         else:
             prefix = f"wWRAMBank{bank}"
             start = symbols.get(prefix + "Start")
@@ -99,6 +136,7 @@ def report(rom, require_empty_upper):
                 raise ValueError(f"WRAM{bank}: incomplete reservation or stack guard")
             used = used_end[1] - BANK_START
             free = DATA_SIZE - used
+            gaps = [(used_end[1], DATA_END)] if free else []
             guard = GUARD_SIZE
             if bank >= 5 and require_empty_upper and used:
                 raise ValueError(f"WRAM{bank}: upper bank is allocated before approval")
@@ -106,6 +144,7 @@ def report(rom, require_empty_upper):
                 lower_free += free
             else:
                 upper_free += free
+        available[bank] = gaps
         print(f"  WRAM{bank}  {used:>8} B  {free:>8} B  {guard:>8} B")
 
     pack_start = symbols.get("wPackDataStart")
@@ -116,6 +155,41 @@ def report(rom, require_empty_upper):
             and pack_start[0] == pack_data_end[0] == pack_end[0] == 3
             and BANK_START <= pack_start[1] < pack_data_end[1] <= pack_end[1] <= bank3_used[1]):
         raise ValueError("WRAM3: PACK reset and save boundaries do not fit")
+    color = span(symbols, 2, "wColorRAMStart", "wColorRAMUsedEnd")
+    water = span(symbols, 2, "wWaterAnimationFrames", "wWaterAnimationFramesEnd")
+    if not (color[0] == BANK_START and color[1] == water[0]
+            and water[1] - water[0] == 64
+            and water[1] + 2 <= symbols["wWRAMBank2UsedEnd"][1]
+            and symbols.get("wWaterAnimationPhase") == (2, water[1])
+            and symbols.get("wWaterAnimationValid") == (2, water[1] + 1)):
+        raise ValueError("WRAM2: invalid colour/water allocation")
+    attr = span(symbols, 4, "wAttributeRAMStart", "wAttributeRAMUsedEnd")
+    if attr != (BANK_START, symbols["wWRAMBank4UsedEnd"][1]):
+        raise ValueError("WRAM4: invalid attribute allocation bounds")
+    buffers = [
+        (*span(symbols, 4, "wSurroundingAttributes", "wSurroundingAttributesEnd"), 480),
+        (*span(symbols, 4, "wOverworldAttributes", "wOverworldAttributesEnd"), 360),
+        (*span(symbols, 4, "wRedrawRowOrColumnSrcAttributes",
+               "wRedrawRowOrColumnSrcAttributesEnd"), 40),
+    ]
+    cursor = attr[0]
+    for start, end, expected in buffers:
+        if start != cursor or end - start != expected:
+            raise ValueError("WRAM4: invalid attribute buffer layout")
+        cursor = end
+    if (symbols.get("wTilesetAttributeBank") != (4, cursor)
+            or symbols.get("wTilesetAttributePointer") != (4, cursor + 2)
+            or cursor + 4 > attr[1]):
+        raise ValueError("WRAM4: invalid tileset attribute pointer layout")
+    print("  Available data ranges (inclusive addresses):")
+    for bank, gaps in available.items():
+        largest = max((end - start for start, end in gaps), default=0)
+        ranges = ", ".join(f"${start:04X}-${end - 1:04X}" for start, end in gaps)
+        print(f"    WRAM{bank}: {ranges or 'none'}; largest block {largest} B")
+    print(f"  PACK persistent data: {pack_data_end[1] - pack_start[1]} B; "
+          f"PACK scratch: {pack_end[1] - pack_data_end[1]} B")
+    print(f"  Colour snapshot: {color[1] - color[0]} B; water animation: 66 B; "
+          f"attribute buffers and pointer: {cursor + 4 - attr[0]} B")
     print(f"  Lower expansion banks 2-4: {lower_free} B available")
     print(f"  Upper expansion banks 5-7: {upper_free} B available")
     print("  WRAM2's fixed-address internal padding is conservatively counted as allocated.")

@@ -57,28 +57,12 @@ GetTilesetAttributePointer::
 ReadAttributeRAMByte::
     push bc
 
-    ; Preserve the interrupt enable mask.
-    ldh a, [rIE]
-    ld b, a
-
-    ; Temporarily mask interrupts.
-    xor a
-    ldh [rIE], a
-
-    ; Select attribute WRAM.
-    ld a, 4
-    ldh [rWBK], a
+    begin_extended_wram 4
 
     ; Read attribute.
     ld c, [hl]
 
-    ; Restore normal WRAM.
-    xor a
-    ldh [rWBK], a
-
-    ; Restore interrupts.
-    ld a, b
-    ldh [rIE], a
+    end_extended_wram
 
     ld a, c
     pop bc
@@ -100,28 +84,12 @@ WriteAttributeRAMByte::
 
     ld c, a
 
-    ; Preserve the interrupt enable mask.
-    ldh a, [rIE]
-    ld b, a
-
-    ; Temporarily mask interrupts.
-    xor a
-    ldh [rIE], a
-
-    ; Select attribute WRAM.
-    ld a, 4
-    ldh [rWBK], a
+    begin_extended_wram 4
 
     ; Write attribute.
     ld [hl], c
 
-    ; Restore normal WRAM.
-    xor a
-    ldh [rWBK], a
-
-    ; Restore interrupts.
-    ld a, b
-    ldh [rIE], a
+    end_extended_wram
 
     pop bc
     pop af

@@ -26,3 +26,24 @@ MACRO dict
 	ENDC
 	jp z, \2
 ENDM
+
+; Short, non-nesting WRAM access window. Enter with bank 1 selected.
+; B must be saved by the caller and holds the original IE mask.
+; Clobbers A/flags; no stack accesses, CALL, RET, or EI inside the window.
+; Restore bank 1 before enabling interrupts or touching the stack.
+MACRO begin_extended_wram
+    ASSERT \1 >= EXT_WRAM_FIRST_BANK && \1 <= EXT_WRAM_LAST_BANK
+    ldh a, [rIE]
+    ld b, a
+    xor a
+    ldh [rIE], a
+    ld a, \1
+    ldh [rWBK], a
+ENDM
+
+MACRO end_extended_wram
+    xor a
+    ldh [rWBK], a
+    ld a, b
+    ldh [rIE], a
+ENDM
