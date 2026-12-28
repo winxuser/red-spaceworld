@@ -91,4 +91,4 @@ DebugStartMenuClockInput::
 	db "SEL PALS@"
 
 .weatherHint:
-	db "SEL+R WX@"
+	db "SEL R WX@"
