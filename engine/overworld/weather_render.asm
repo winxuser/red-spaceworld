@@ -1,17 +1,27 @@
-; Rain graphics and OAM overlay. No separate tilemap, no reserved OBJ
-; palette, no extra VBlank work, and no modification to NPC OAM entries.
+; Weather graphics and OAM overlay. No separate tilemap, no reserved OBJ
+; palette, no extra OAM DMA, and no modification to NPC OAM entries.
 ASSERT vChars0 + (WEATHER_RAIN_TILE + 1) * TILE_SIZE <= vFont
+ASSERT WEATHER_FOG_TILE + 1 == WEATHER_RAIN_TILE
 ASSERT WEATHER_OAM_LIMIT == (OAM_COUNT - 4) * OBJ_SIZE
 ASSERT LOW(wShadowOAM) == 0
 
 ; A = current weather. Called after the outdoor palette has been rebuilt,
 ; including when returning from menus that may have overwritten VRAM bank 1.
 ; Never call from DelayFrameHook. Preserve VBK and the interrupt mask.
-WeatherPrepareRainGraphics:
+WeatherPrepareEffectGraphics:
+	cp WEATHER_FOG
+	jr z, .fog
 	cp WEATHER_LIGHT_RAIN
 	ret c
 	cp WEATHER_THUNDERSTORM + 1
 	ret nc
+	ld hl, vChars0 tile WEATHER_RAIN_TILE
+	ld de, WeatherRainTile
+	jr .prepare
+.fog
+	ld hl, vChars0 tile WEATHER_FOG_TILE
+	ld de, WeatherFogTile
+.prepare
 	push af
 	ldh a, [rIE]
 	push af
@@ -21,8 +31,6 @@ WeatherPrepareRainGraphics:
 	push af
 	ld a, 1
 	ldh [rVBK], a
-	ld hl, vChars0 tile WEATHER_RAIN_TILE
-	ld de, WeatherRainTile
 	ld b, TILE_SIZE
 .copy
 	; LCD-off mode is also safe. Mode 0/1 gives enough time for one write
@@ -52,22 +60,26 @@ WeatherPrepareRainGraphics:
 PrepareWeatherOAMData::
 	ld a, [wUpdateSpritesEnabled]
 	cp 1
-	call nz, WeatherEraseLastRain
+	call nz, WeatherEraseLastParticles
 	farcall PrepareOAMData
-	ret nz
-	call WeatherAppendRain
+	jr nz, .notPrepared
+	call WeatherAppendParticles
 	xor a
+	ret
+.notPrepared
+	call WeatherCancelLightning
+	or 1 ; retain the original NZ contract
 	ret
 
 ; Remove weather-only entries before a special animation uses existing
 ; overworld OAM (e.g. an emotion bubble shifts the entire OAM buffer).
 ; Full-screen palette modes own all their sprites; never edit their OAM.
-WeatherEraseLastRain:
+WeatherEraseLastParticles:
 	begin_extended_wram 2
-	ld a, [wWeatherRainActive]
+	ld a, [wWeatherParticlesActive]
 	ld c, a
 	xor a
-	ld [wWeatherRainActive], a
+	ld [wWeatherParticlesActive], a
 	ld a, [W2_TileBasedPalettes]
 	ld d, a
 	end_extended_wram
@@ -84,7 +96,10 @@ WeatherEraseLastRain:
 	inc l
 	ld a, [hli]
 	cp WEATHER_RAIN_TILE
+	jr z, .checkAttr
+	cp WEATHER_FOG_TILE
 	jr nz, .next
+.checkAttr
 	ld a, [hl]
 	cp WEATHER_RAIN_OAM_ATTR
 	jr nz, .next
@@ -101,12 +116,12 @@ WeatherEraseLastRain:
 	jr nz, .loop
 	ret
 
-WeatherAppendRain:
+WeatherAppendParticles:
 	; The original OAM pass cleared all unoccupied entries. Never overwrite
 	; a player/NPC, a fishing/ledge sprite, or a menu-controlled sprite.
 	begin_extended_wram 2
 	xor a
-	ld [wWeatherRainActive], a
+	ld [wWeatherParticlesActive], a
 	ld a, [W2_TileBasedPalettes]
 	ld d, a
 	ld a, [wWeatherRenderType]
@@ -114,36 +129,39 @@ WeatherAppendRain:
 	end_extended_wram
 	ld a, d
 	cp 1
-	ret nz
+	jp nz, WeatherCancelLightning
 	ld a, e
 	cp WEATHER_LIGHT_RAIN
-	ret c
-	cp WEATHER_THUNDERSTORM + 1
-	ret nc
+	jp c, WeatherCancelLightning
+	cp WEATHER_FOG + 1
+	jp nc, WeatherCancelLightning
 	ld a, [wUpdateSpritesEnabled]
 	cp 1
-	ret nz
+	jp nz, WeatherCancelLightning
 	ld a, [wIsInBattle]
 	and a
-	ret nz
+	jp nz, WeatherCancelLightning
 	ld a, [wDefaultPaletteCommand]
 	cp SET_PAL_OVERWORLD
-	ret nz
+	jp nz, WeatherCancelLightning
 	ldh a, [hAutoBGTransferEnabled]
 	and a
-	ret nz
+	jp nz, WeatherCancelLightning
 	ldh a, [hWY]
 	cp SCREEN_HEIGHT_PX
-	ret c
+	jp c, WeatherCancelLightning
 	ldh a, [hSkipOAMUpdates]
 	bit 0, a
-	ret nz
+	jp nz, WeatherCancelLightning
 	ldh a, [rLCDC]
 	bit B_LCDC_OBJ_SIZE, a
-	ret nz
+	jp nz, WeatherCancelLightning
 	ld a, [wMovementFlags]
 	bit BIT_LEDGE_OR_FISHING, a
-	ret nz
+	jp nz, WeatherCancelLightning
+
+	; Lightning does not depend on how many OAM entries are available.
+	call WeatherUpdateLightning
 
 	ldh a, [hOAMBufferOffset]
 	cp WEATHER_OAM_LIMIT
@@ -157,6 +175,8 @@ WeatherAppendRain:
 	srl a
 	ld d, a ; usable unused OAM entries
 	ld a, e
+	cp WEATHER_FOG
+	jp z, WeatherAppendFog
 	cp WEATHER_LIGHT_RAIN
 	ld a, WEATHER_RAIN_LIGHT_COUNT
 	jr z, .limitCount
@@ -186,7 +206,7 @@ WeatherAppendRain:
 	ld [wWeatherRainPhase], a
 	ld c, a
 	ld a, 1
-	ld [wWeatherRainActive], a
+	ld [wWeatherParticlesActive], a
 	end_extended_wram
 	ld b, d
 	ldh a, [hOAMBufferOffset]
@@ -259,3 +279,155 @@ WeatherRainTile:
 	db $00, $08
 	db $08, $00
 ASSERT @ - WeatherRainTile == TILE_SIZE
+
+; D = available OAM entries. Four pairs of wisps, moving horizontally;
+; at most two weather sprites overlap any single scanline.
+WeatherAppendFog:
+	ld a, WEATHER_FOG_COUNT
+	cp d
+	jr c, .countReady
+	ld a, d
+.countReady
+	ld d, a
+	begin_extended_wram 2
+	ld a, [wWeatherFogSubframe]
+	inc a
+	cp WEATHER_FOG_FRAME_DIV
+	jr c, .saveSubframe
+	xor a
+	ld [wWeatherFogSubframe], a
+	ld a, [wWeatherFogPhase]
+	inc a
+	cp SCREEN_WIDTH_PX
+	jr c, .savePhase
+	xor a
+.savePhase
+	ld [wWeatherFogPhase], a
+	jr .ready
+.saveSubframe
+	ld [wWeatherFogSubframe], a
+.ready
+	ld a, [wWeatherFogPhase]
+	ld c, a
+	ld a, 1
+	ld [wWeatherParticlesActive], a
+	end_extended_wram
+	ld b, d
+	ldh a, [hOAMBufferOffset]
+	ld e, a
+	ld d, HIGH(wShadowOAM)
+	ld hl, WeatherFogPositions
+.particle
+	ld a, [hli]
+	add OAM_Y_OFS
+	ld [de], a
+	inc e
+	ld a, [hli]
+	add c
+	jr c, .wrapX
+	cp SCREEN_WIDTH_PX
+	jr c, .xReady
+.wrapX
+	sub SCREEN_WIDTH_PX
+.xReady
+	add OAM_X_OFS
+	ld [de], a
+	inc e
+	ld a, WEATHER_FOG_TILE
+	ld [de], a
+	inc e
+	ld a, WEATHER_RAIN_OAM_ATTR
+	ld [de], a
+	inc e
+	dec b
+	jr nz, .particle
+	ret
+
+WeatherFogPositions:
+	db 20, 13
+	db 20, 21
+	db 52, 101
+	db 52, 109
+	db 84, 48
+	db 84, 56
+	db 116, 140
+	db 116, 148
+ASSERT @ - WeatherFogPositions == WEATHER_FOG_COUNT * 2
+
+; A sparse, two-colour wisp. Transparent pixels preserve the scenery.
+WeatherFogTile:
+	db $00, $00
+	db $18, $00
+	db $24, $18
+	db $42, $3c
+	db $18, $24
+	db $00, $18
+	db $00, $00
+	db $00, $00
+ASSERT @ - WeatherFogTile == TILE_SIZE
+
+; E = current effect. Preserve E for the particle renderer.
+; Only changes the transient flash flag and requests a normal BG upload.
+; The LCD preparation routine applies the pulse to its output buffer,
+; never to the source palette or sprite palettes.
+WeatherUpdateLightning:
+	ld a, e
+	cp WEATHER_THUNDERSTORM
+	jr nz, WeatherCancelLightning
+	begin_extended_wram 2
+	ld a, [wWeatherLightningFlash]
+	and a
+	jr z, .countdown
+	dec a
+	ld [wWeatherLightningFlash], a
+	jr nz, .done
+	ld a, 1
+	ld [W2_ForceBGPUpdate], a
+	jr .done
+.countdown
+	ld a, [wWeatherLightningTimer]
+	ld l, a
+	ld a, [wWeatherLightningTimer + 1]
+	ld h, a
+	or l
+	jr z, .schedule
+	dec hl
+	ld a, l
+	ld [wWeatherLightningTimer], a
+	ld a, h
+	ld [wWeatherLightningTimer + 1], a
+	or l
+	jr nz, .done
+	ld a, WEATHER_LIGHTNING_FRAMES
+	ld [wWeatherLightningFlash], a
+	ld a, 1
+	ld [W2_ForceBGPUpdate], a
+.schedule
+	; Sample the existing RNG without altering its state. The cooldown is
+	; always 384-639 frames, even when a storm begins or a menu closes.
+	ldh a, [hRandomAdd]
+	add LOW(WEATHER_LIGHTNING_MIN_WAIT)
+	ld [wWeatherLightningTimer], a
+	ld a, HIGH(WEATHER_LIGHTNING_MIN_WAIT)
+	adc 0
+	ld [wWeatherLightningTimer + 1], a
+.done
+	end_extended_wram
+	ret
+
+WeatherCancelLightning:
+	begin_extended_wram 2
+	ld a, [wWeatherLightningFlash]
+	ld c, a
+	xor a
+	ld [wWeatherLightningFlash], a
+	ld [wWeatherLightningTimer], a
+	ld [wWeatherLightningTimer + 1], a
+	ld a, c
+	and a
+	jr z, .done
+	ld a, 1
+	ld [W2_ForceBGPUpdate], a
+.done
+	end_extended_wram
+	ret

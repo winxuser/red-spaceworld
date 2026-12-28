@@ -17,11 +17,16 @@ ASSERT wWaterAnimationFramesEnd - wWaterAnimationFrames == 4 * TILE_SIZE
 
 ; Renderer state, separate from the regional weather controller in WRAM3.
 wWeatherRenderStart::
-wWeatherRenderType:: db ; clear unless the current outdoor palette loaded rain
+wWeatherRenderType:: db ; clear unless an outdoor weather effect is loaded
 wWeatherRainPhase:: db
-wWeatherRainActive:: db ; previous OAM frame contained weather entries
+wWeatherParticlesActive::
+wWeatherRainActive:: db ; legacy alias: previous OAM frame contained particles
+wWeatherFogPhase:: db
+wWeatherFogSubframe:: db
+wWeatherLightningTimer:: dw
+wWeatherLightningFlash:: db
 wWeatherRenderEnd::
-ASSERT wWeatherRenderEnd - wWeatherRenderStart == 3
+ASSERT wWeatherRenderEnd - wWeatherRenderStart == 8
 
 ; Allocate additional colour-engine state here, after existing W2_* data.
 wWRAMBank2UsedEnd::

@@ -175,10 +175,15 @@ def report(rom, require_empty_upper):
         raise ValueError("WRAM2: invalid colour/water allocation")
     rain = span(symbols, 2, "wWeatherRenderStart", "wWeatherRenderEnd")
     if not (water[1] + 2 <= rain[0] and rain[1] <= symbols["wWRAMBank2UsedEnd"][1]
-            and rain[1] - rain[0] == 3
+            and rain[1] - rain[0] == 8
             and symbols.get("wWeatherRenderType") == (2, rain[0])
             and symbols.get("wWeatherRainPhase") == (2, rain[0] + 1)
-            and symbols.get("wWeatherRainActive") == (2, rain[0] + 2)):
+            and symbols.get("wWeatherRainActive") == (2, rain[0] + 2)
+            and symbols.get("wWeatherParticlesActive") == (2, rain[0] + 2)
+            and symbols.get("wWeatherFogPhase") == (2, rain[0] + 3)
+            and symbols.get("wWeatherFogSubframe") == (2, rain[0] + 4)
+            and symbols.get("wWeatherLightningTimer") == (2, rain[0] + 5)
+            and symbols.get("wWeatherLightningFlash") == (2, rain[0] + 7)):
         raise ValueError("WRAM2: invalid weather renderer allocation")
     attr = span(symbols, 4, "wAttributeRAMStart", "wAttributeRAMUsedEnd")
     if attr != (BANK_START, symbols["wWRAMBank4UsedEnd"][1]):

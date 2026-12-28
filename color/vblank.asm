@@ -60,6 +60,30 @@ RefreshPalettesPreVBlank:
 	bit 3, b ; b >= 8?
 	jr z, .doNextBgPal
 
+	; Lightning is a temporary, gentle brightening of the outgoing BG
+	; palette buffer. Leave source palettes, textbox slot 7 and OBJ
+	; palettes intact. White/black fades already bypass this path.
+	ld a, [wWeatherLightningFlash]
+	and a
+	jr z, .checkSprPalettes
+	ld a, [wWeatherRenderType]
+	cp WEATHER_THUNDERSTORM
+	jr nz, .checkSprPalettes
+	ld a, [W2_TileBasedPalettes]
+	cp 1
+	jr nz, .checkSprPalettes
+	ld hl, W2_BgPaletteDataBuffer
+	ld b, 7 * 4
+.lightningColor
+	ld a, [hl]
+	or $08 ; set bit 3 of the red channel
+	ld [hli], a
+	ld a, [hl]
+	or $21 ; set bit 3 of green and blue
+	ld [hli], a
+	dec b
+	jr nz, .lightningColor
+
 .checkSprPalettes
 	ld a, [W2_ForceOBPUpdate]
 	or a

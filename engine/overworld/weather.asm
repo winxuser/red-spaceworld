@@ -192,7 +192,7 @@ IF DEF(_DEBUG)
 	end_extended_wram
 	ld a, c
 	and a
-	jr nz, .rainGraphics
+	jr nz, .effectGraphics
 	ld a, d
 ENDC
 	dec a
@@ -232,9 +232,9 @@ ENDC
 	pop bc
 	dec c
 	jr nz, .colorLoop
-.rainGraphics
+.effectGraphics
 	pop af
-	jp WeatherPrepareRainGraphics
+	jp WeatherPrepareEffectGraphics
 
 ; HL = 3 x 32 packed RGB555 contributions, DE = original color.
 ; Returns DE = tinted color. Tables scale each channel separately.

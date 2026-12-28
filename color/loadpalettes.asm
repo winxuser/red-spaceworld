@@ -144,6 +144,9 @@ LoadTilesetPalette::
 	ld [W2_TileBasedPalettes], a
 	xor a
 	ld [wWeatherRenderType], a ; indoor/clear palettes leave weather disabled
+	ld [wWeatherLightningFlash], a
+	ld [wWeatherLightningTimer], a
+	ld [wWeatherLightningTimer + 1], a
 
 	ld a, b ; Get wCurMapTileset
 	push af

@@ -9,6 +9,7 @@ SOURCE = (ROOT / "engine/overworld/weather.asm").read_text()
 CLIMATES = (ROOT / "data/weather/regional_climates.asm").read_text()
 TINTS = (ROOT / "data/weather/palette_tints.asm").read_text()
 RENDER = (ROOT / "engine/overworld/weather_render.asm").read_text()
+VBLANK = (ROOT / "color/vblank.asm").read_text()
 
 
 def tables(text, directive):
@@ -149,6 +150,68 @@ class WeatherTests(unittest.TestCase):
             low, high = int(low[1:], 16), int(high[1:], 16)
             self.assertEqual((low | high).bit_count(), 1)
             self.assertEqual(low & high, 0)
+
+    def test_fog_particle_layout(self):
+        values = tables(RENDER, "db")["WeatherFogPositions"]
+        seeds = list(zip(map(int, values[::2]), map(int, values[1::2])))
+        self.assertEqual(len(seeds), 8)
+        for phase in range(160):
+            spans = [0] * 144
+            for y, x in seeds:
+                self.assertTrue(0 <= y < 144 and 0 <= x < 160)
+                self.assertTrue(8 <= (x + phase) % 160 + 8 <= 167)
+                for row in range(y, min(144, y + 8)):
+                    spans[row] += 1
+            self.assertLessEqual(max(spans), 2)
+        tile = tables(RENDER, "db")["WeatherFogTile"]
+        self.assertEqual(len(tile), 16)
+        self.assertGreater(sum(int(v[1:], 16).bit_count() for v in tile), 8)
+        for low, high in zip(tile[::2], tile[1::2]):
+            self.assertEqual(int(low[1:], 16) & int(high[1:], 16), 0)
+
+    def test_lightning_cooldown_model(self):
+        # Check the exact 16-bit add used in the renderer for every RNG byte.
+        for random_byte in range(256):
+            low = (random_byte + 128) & 255
+            high = 1 + int(random_byte + 128 > 255)
+            self.assertEqual(high * 256 + low, 384 + random_byte)
+        timer, flash = 0, 0
+        starts = []
+        active_frames = []
+        for frame in range(2000):
+            if flash:
+                flash -= 1
+            elif timer:
+                timer -= 1
+                if timer == 0:
+                    flash = 3
+                    starts.append(frame)
+                    timer = 384
+            else:
+                timer = 384
+            if flash:
+                active_frames.append(frame)
+        self.assertEqual(starts[0], 384)
+        self.assertTrue(all(b - a >= 384 for a, b in zip(starts, starts[1:])))
+        for start in starts:
+            self.assertEqual([f for f in active_frames if start <= f < start + 4],
+                             list(range(start, start + 3)))
+
+    def test_lightning_only_changes_output_bg_palette(self):
+        # Setting bit 3 of each RGB555 component can only brighten by 0 or 8.
+        for rgb in range(0x8000):
+            flash = rgb | 0x2108
+            for shift in (0, 5, 10):
+                delta = (flash >> shift & 31) - (rgb >> shift & 31)
+                self.assertIn(delta, (0, 8))
+        pulse = VBLANK.split("; Lightning is a temporary", 1)[1].split("\n.checkSprPalettes",1)[0]
+        self.assertIn("ld hl, W2_BgPaletteDataBuffer", pulse)
+        self.assertIn("ld b, 7 * 4", pulse)
+        self.assertNotIn("W2_SprPaletteData", pulse)
+        self.assertIn("cp WEATHER_THUNDERSTORM", pulse)
+        self.assertIn("call WeatherUpdateLightning", RENDER)
+        self.assertLess(RENDER.index("call WeatherUpdateLightning"),
+                        RENDER.index("cp WEATHER_OAM_LIMIT"))
 
     def test_render_bank_windows(self):
         for block in re.findall(r"begin_extended_wram 2(.*?)end_extended_wram",
