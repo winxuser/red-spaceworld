@@ -204,7 +204,7 @@ DelayFrameHook:
 	ldh [hDelayFrameHookBankHigh], a
 
 	; Calling "PrepareOAMData" here instead of at vblank to prevent sprite wobbliness
-	CALL_INDIRECT PrepareOAMData
+	CALL_INDIRECT PrepareWeatherOAMData
 	jr z, .spritesDrawn
 
 	CALL_INDIRECT ColorNonOverworldSprites

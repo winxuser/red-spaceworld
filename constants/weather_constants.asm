@@ -16,3 +16,11 @@ DEF WEATHER_REGION_SIZE EQU 3
 	const WEATHER_HEAVY_SNOW
 	const WEATHER_SANDSTORM
 DEF NUM_WEATHER_TYPES EQU const_value
+
+; Weather sprites use an otherwise unused overworld tile in VRAM bank 1.
+; Reserve the last four OAM entries for fishing rods, ledge shadows, etc.
+DEF WEATHER_RAIN_TILE EQU $7f
+DEF WEATHER_RAIN_OAM_ATTR EQU OAM_BANK1 | 5 ; existing neutral/emoji OBJ palette
+DEF WEATHER_RAIN_LIGHT_COUNT EQU 8
+DEF WEATHER_RAIN_HEAVY_COUNT EQU 16
+DEF WEATHER_OAM_LIMIT EQU (OAM_COUNT - 4) * OBJ_SIZE

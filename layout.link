@@ -223,26 +223,27 @@ ROMX $44
     "Player Sprite Banking"
     "Pokedex Detail Pages"
     "Pokedex Evolution Edges"
+    ; Shared low-bank engines (keep the original sections above in place).
+    "HP and EXP Graphics Loader"
+    "Item Effect Dispatch"
+    "Trainer Action Dispatch"
+    "Extended WRAM Initialization"
+    "Water Animation Preparation"
+    "Summary Screen UI"
+    "Regional Weather Engine"
 ROMX $45
 	"Map Header Pointers"
 	"Map Header Banks"
 ROMX $46
 	"Overworld Time Palettes"
 ROMX $47
-	"HP and EXP Graphics Loader"
 ROMX $48
 ROMX $49
-	"Item Effect Dispatch"
 ROMX $4A
-	"Trainer Action Dispatch"
 ROMX $4B
-	"Extended WRAM Initialization"
 ROMX $4C
-	"Water Animation Preparation"
 ROMX $4D
-	"Summary Screen UI"
 ROMX $4E
-	"Regional Weather Engine"
 ROMX $4F
 
 ROMX $50
@@ -338,13 +339,14 @@ ROMX $7A
 	"Raw Pictures 43"
 ROMX $7B
     "Spaceworld Location Popup"
-ROMX $7C
+    "Pokemon Palette Data"
     "Spaceworld Trainer Card Graphics"
+ROMX $7C
 ROMX $7D
 ROMX $7E
     "Custom Party Icons B"
-ROMX $7F
     "Custom Party Icons 1"
+ROMX $7F
 ROMX $80
 	"Raw Pictures 44"
 ROMX $81

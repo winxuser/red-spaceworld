@@ -183,6 +183,7 @@ ApplyRegionalWeatherPalette::
 	ret z
 	cp NUM_WEATHER_TYPES
 	ret nc
+	push af ; retain current weather for the renderer after tinting
 IF DEF(_DEBUG)
 	; The palette picker should display the exact selected preset.
 	begin_extended_wram 2
@@ -191,7 +192,7 @@ IF DEF(_DEBUG)
 	end_extended_wram
 	ld a, c
 	and a
-	ret nz
+	jr nz, .rainGraphics
 	ld a, d
 ENDC
 	dec a
@@ -231,7 +232,9 @@ ENDC
 	pop bc
 	dec c
 	jr nz, .colorLoop
-	ret
+.rainGraphics
+	pop af
+	jp WeatherPrepareRainGraphics
 
 ; HL = 3 x 32 packed RGB555 contributions, DE = original color.
 ; Returns DE = tinted color. Tables scale each channel separately.
@@ -303,3 +306,29 @@ WeatherTintColor:
 
 INCLUDE "data/weather/regional_climates.asm"
 INCLUDE "data/weather/palette_tints.asm"
+
+IF DEF(_DEBUG)
+; Cycle only the current region's weather for play-testing. The clock and
+; other region keep their own state; the new condition expires normally.
+DebugCycleRegionalWeather::
+	call UpdateRegionalWeather
+	ld a, [wCurMapGroup]
+	ld hl, wWeatherNihon
+	cp MAPGROUP_NIHON
+	jr z, .cycle
+	ld hl, wWeatherRyuka
+	cp MAPGROUP_REGION_2
+	ret nz
+.cycle
+	begin_extended_wram 3
+	ld a, [hl]
+	inc a
+	cp WEATHER_FOG + 1
+	jr c, .valid
+	xor a
+.valid
+	ld [hli], a
+	ld [hl], 9
+	end_extended_wram
+	ret
+ENDC

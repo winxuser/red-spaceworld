@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = (ROOT / "engine/overworld/weather.asm").read_text()
 CLIMATES = (ROOT / "data/weather/regional_climates.asm").read_text()
 TINTS = (ROOT / "data/weather/palette_tints.asm").read_text()
+RENDER = (ROOT / "engine/overworld/weather_render.asm").read_text()
 
 
 def tables(text, directive):
@@ -112,6 +113,47 @@ class WeatherTests(unittest.TestCase):
                 packed = words[red] | words[32 + green] | words[64 + blue]
                 self.assertLessEqual(packed, color)
         self.assertIn("ld c, 7 * 4", SOURCE)  # leave textbox palette alone
+
+    def test_rain_particle_layout(self):
+        rows = tables(RENDER, "db")["WeatherRainPositions"]
+        seeds = list(zip(map(int, rows[::2]), map(int, rows[1::2])))
+        self.assertEqual(len(seeds), 16)
+        self.assertTrue(all(0 <= y < 144 and 0 <= x < 160 for y, x in seeds))
+        for phase in range(144):
+            for count in (8, 16):
+                spans = [0] * 144
+                for y, x in seeds[:count]:
+                    y = (y + phase) % 144
+                    x = (x + phase // 2) % 160
+                    self.assertTrue(8 <= x + 8 <= 167)
+                    self.assertTrue(16 <= y + 16 <= 159)
+                    for row in range(y, min(144, y + 8)):
+                        spans[row] += 1
+                self.assertLessEqual(max(spans), 1)
+
+    def test_rain_only_uses_free_oam(self):
+        for offset in range(0, 161, 4):
+            for desired in (8, 16):
+                count = min(desired, max(0, (144 - offset) // 4))
+                used = range(offset, offset + count * 4)
+                self.assertTrue(all(offset <= i < 144 for i in used))
+        self.assertIn("cp WEATHER_OAM_LIMIT", RENDER)
+        self.assertIn("bit BIT_LEDGE_OR_FISHING", RENDER)
+        self.assertIn("hAutoBGTransferEnabled", RENDER)
+        self.assertIn("wIsInBattle", RENDER)
+
+    def test_rain_tile(self):
+        tile = tables(RENDER, "db")["WeatherRainTile"]
+        self.assertEqual(len(tile), 16)
+        for low, high in zip(tile[::2], tile[1::2]):
+            low, high = int(low[1:], 16), int(high[1:], 16)
+            self.assertEqual((low | high).bit_count(), 1)
+            self.assertEqual(low & high, 0)
+
+    def test_render_bank_windows(self):
+        for block in re.findall(r"begin_extended_wram 2(.*?)end_extended_wram",
+                                RENDER, re.S):
+            self.assertNotRegex(block, r"(?m)^\s*(?:push|pop|call|farcall|ret|ei)\b")
 
     def test_bank_windows_do_not_touch_stack(self):
         # The one conditional window in WeatherAdvanceRegion has two exits.

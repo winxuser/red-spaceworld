@@ -785,7 +785,7 @@ INCLUDE "data/trainers/special_moves.asm"
 INCLUDE "data/trainers/parties.asm"
 
 PUSHS
-SECTION "Trainer Action Dispatch", ROMX, BANK[$4A]
+SECTION "Trainer Action Dispatch", ROMX
 
 TrainerAI:
 	and a

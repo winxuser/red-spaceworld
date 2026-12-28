@@ -173,6 +173,13 @@ def report(rom, require_empty_upper):
             and symbols.get("wWaterAnimationPhase") == (2, water[1])
             and symbols.get("wWaterAnimationValid") == (2, water[1] + 1)):
         raise ValueError("WRAM2: invalid colour/water allocation")
+    rain = span(symbols, 2, "wWeatherRenderStart", "wWeatherRenderEnd")
+    if not (water[1] + 2 <= rain[0] and rain[1] <= symbols["wWRAMBank2UsedEnd"][1]
+            and rain[1] - rain[0] == 3
+            and symbols.get("wWeatherRenderType") == (2, rain[0])
+            and symbols.get("wWeatherRainPhase") == (2, rain[0] + 1)
+            and symbols.get("wWeatherRainActive") == (2, rain[0] + 2)):
+        raise ValueError("WRAM2: invalid weather renderer allocation")
     attr = span(symbols, 4, "wAttributeRAMStart", "wAttributeRAMUsedEnd")
     if attr != (BANK_START, symbols["wWRAMBank4UsedEnd"][1]):
         raise ValueError("WRAM4: invalid attribute allocation bounds")
@@ -198,7 +205,8 @@ def report(rom, require_empty_upper):
         print(f"    WRAM{bank}: {ranges or 'none'}; largest block {largest} B")
     print(f"  PACK persistent data: {pack_data_end[1] - pack_start[1]} B; "
           f"PACK scratch: {pack_end[1] - pack_data_end[1]} B")
-    print(f"  Regional weather state: {weather[1] - weather[0]} B")
+    print(f"  Regional weather state: {weather[1] - weather[0]} B; "
+          f"weather renderer: {rain[1] - rain[0]} B")
     print(f"  Colour snapshot: {color[1] - color[0]} B; water animation: 66 B; "
           f"attribute buffers and pointer: {cursor + 4 - attr[0]} B")
     print(f"  Lower expansion banks 2-4: {lower_free} B available")

@@ -12,11 +12,19 @@ DebugStartMenuClockInput::
 	ld de, .palHint
 	call PlaceString
 
+	hlcoord 1, 7
+	ld de, .weatherHint
+	call PlaceString
+
 	call HandleMenuInput
 	ld d, a
 	; Ordinary menu actions take precedence over the debug shortcut.
 	and PAD_UP | PAD_DOWN | PAD_A | PAD_B | PAD_START
 	ret nz
+	ldh a, [hJoyHeld]
+	and PAD_SELECT | PAD_RIGHT
+	cp PAD_SELECT | PAD_RIGHT
+	jr z, .weather
 	ld a, d
 	cp PAD_SELECT
 	jp z, DebugOverworldPalettePicker
@@ -25,6 +33,12 @@ DebugStartMenuClockInput::
 	jr z, .previous
 	cp PAD_RIGHT
 	ret nz
+	jr .next
+
+.weather
+	farcall DebugCycleRegionalWeather
+	ld d, PAD_B
+	ret
 
 .next
 	call .getBoundary
@@ -75,3 +89,6 @@ DebugStartMenuClockInput::
 	db "L/R TIME@"
 .palHint:
 	db "SEL PALS@"
+
+.weatherHint:
+	db "SEL+R WX@"

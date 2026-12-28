@@ -15,6 +15,14 @@ wWaterAnimationPhase:: db
 wWaterAnimationValid:: db
 ASSERT wWaterAnimationFramesEnd - wWaterAnimationFrames == 4 * TILE_SIZE
 
+; Renderer state, separate from the regional weather controller in WRAM3.
+wWeatherRenderStart::
+wWeatherRenderType:: db ; clear unless the current outdoor palette loaded rain
+wWeatherRainPhase:: db
+wWeatherRainActive:: db ; previous OAM frame contained weather entries
+wWeatherRenderEnd::
+ASSERT wWeatherRenderEnd - wWeatherRenderStart == 3
+
 ; Allocate additional colour-engine state here, after existing W2_* data.
 wWRAMBank2UsedEnd::
 

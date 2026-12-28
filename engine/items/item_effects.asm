@@ -1,5 +1,5 @@
 PUSHS
-SECTION "Item Effect Dispatch", ROMX, BANK[$49]
+SECTION "Item Effect Dispatch", ROMX
 
 UseItem_::
 	ld a, 1

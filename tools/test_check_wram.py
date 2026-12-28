@@ -23,7 +23,7 @@ class TestWRAMAudit(unittest.TestCase):
             '  SECTION: $df01-$dfff ($00ff bytes) ["Stack"]',
         ]
         self.symbols = {"wStack": (1, 0xdfff)}
-        for bank, used_end in [(2, 0xdd13), (3, 0xd408), (4, 0xd374),
+        for bank, used_end in [(2, 0xdd16), (3, 0xd408), (4, 0xd374),
                                (5, 0xd000), (6, 0xd000), (7, 0xd000)]:
             self.map_lines.extend([
                 f'WRAMX bank #{bank}:',
@@ -39,6 +39,11 @@ class TestWRAMAudit(unittest.TestCase):
             "wWaterAnimationFramesEnd": (2, 0xdd11),
             "wWaterAnimationPhase": (2, 0xdd11),
             "wWaterAnimationValid": (2, 0xdd12),
+            "wWeatherRenderStart": (2, 0xdd13),
+            "wWeatherRenderType": (2, 0xdd13),
+            "wWeatherRainPhase": (2, 0xdd14),
+            "wWeatherRainActive": (2, 0xdd15),
+            "wWeatherRenderEnd": (2, 0xdd16),
             "wPackDataStart": (3, 0xd000),
             "wPackDataEnd": (3, 0xd100),
             "wPackRAMEnd": (3, 0xd400),
@@ -76,7 +81,7 @@ class TestWRAMAudit(unittest.TestCase):
     def test_valid(self):
         output = self.run_report()
         self.assertIn("WRAM1: $DEF0-$DF00; largest block 17 B", output)
-        self.assertIn("WRAM2: $DD13-$DEFF; largest block 493 B", output)
+        self.assertIn("WRAM2: $DD16-$DEFF; largest block 490 B", output)
         self.assertIn("Upper expansion banks 5-7: 11520 B available", output)
         self.assertIn("PASS", output)
 
@@ -108,6 +113,11 @@ class TestWRAMAudit(unittest.TestCase):
     def test_weather_pack_overlap(self):
         self.symbols["wPackRAMEnd"] = (3, 0xd401)
         with self.assertRaisesRegex(ValueError, "weather allocation or PACK overlap"):
+            self.run_report()
+
+    def test_bad_weather_renderer_boundary(self):
+        self.symbols['wWeatherRenderEnd'] = (2, 0xdd17)
+        with self.assertRaisesRegex(ValueError, 'weather renderer allocation'):
             self.run_report()
 
     def test_bad_water_boundary(self):

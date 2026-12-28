@@ -142,6 +142,8 @@ LoadTilesetPalette::
 
 	ld a, 1
 	ld [W2_TileBasedPalettes], a
+	xor a
+	ld [wWeatherRenderType], a ; indoor/clear palettes leave weather disabled
 
 	ld a, b ; Get wCurMapTileset
 	push af
