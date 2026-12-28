@@ -99,20 +99,27 @@ class WeatherTests(unittest.TestCase):
         pointers = data.pop("WeatherTintPointers")
         self.assertEqual(len(pointers), 8)
         self.assertEqual(set(pointers), set(data))
-        for table in data.values():
+        for name, table in data.items():
+            fog = name == 'WeatherTintFog'
             words = [int(word[1:], 16) for word in table]
             self.assertEqual(len(words), 96)
             for channel in range(3):
                 values = words[channel*32:(channel+1)*32]
-                self.assertEqual(values[0], 0)
+                self.assertEqual(values[0], (12 << (channel*5)) if fog else 0)
                 self.assertEqual(values, sorted(values))
                 for i, value in enumerate(values):
                     self.assertEqual(value & ~(31 << (channel*5)), 0)
-                    self.assertLessEqual(value >> (channel*5), i)
+                    if fog:
+                        self.assertEqual(value >> (channel*5), i + ((31-i)*3+4)//8)
+                    else:
+                        self.assertLessEqual(value >> (channel*5), i)
             for color in range(0x8000):
                 red, green, blue = color & 31, (color >> 5) & 31, color >> 10
                 packed = words[red] | words[32 + green] | words[64 + blue]
-                self.assertLessEqual(packed, color)
+                if fog:
+                    self.assertGreaterEqual(packed, color)
+                else:
+                    self.assertLessEqual(packed, color)
         self.assertIn("ld c, 7 * 4", SOURCE)  # leave textbox palette alone
 
     def test_rain_particle_layout(self):
