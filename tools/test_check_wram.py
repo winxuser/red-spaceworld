@@ -69,14 +69,23 @@ class TestWRAMAudit(unittest.TestCase):
 
     def test_valid(self):
         output = self.run_report()
-        self.assertIn("WRAM1: $DEF0-$DEFF; largest block 16 B", output)
+        self.assertIn("WRAM1: $DEF0-$DF00; largest block 17 B", output)
         self.assertIn("WRAM2: $DD13-$DEFF; largest block 493 B", output)
         self.assertIn("Upper expansion banks 5-7: 11520 B available", output)
         self.assertIn("PASS", output)
 
+    def test_bank1_filled_to_stack(self):
+        self.map_lines[3] = '  SECTION: $d000-$df00 ($0f01 bytes) ["Data"]'
+        self.assertIn("WRAM1: none; largest block 0 B", self.run_report())
+
     def test_guard_collision(self):
-        self.map_lines.insert(5, '  SECTION: $df00 ($0001 byte) ["Bad"]')
-        with self.assertRaisesRegex(ValueError, "overlaps stack guard"):
+        self.map_lines.insert(5, '  SECTION: $df01 ($0001 byte) ["Bad"]')
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            self.run_report()
+
+    def test_misplaced_stack(self):
+        self.map_lines[4] = '  SECTION: $df00-$dfff ($0100 bytes) ["Stack"]'
+        with self.assertRaisesRegex(ValueError, "misplaced stack"):
             self.run_report()
 
     def test_upper_policy(self):

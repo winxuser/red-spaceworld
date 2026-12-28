@@ -2381,7 +2381,9 @@ wEXPBarNeededEXP::    ds 3
 wEXPBarKeepFullFlag:: ds 1
 ENDC
 wWRAMBank1DataEnd::
-ASSERT wWRAMBank1DataEnd <= EXT_WRAM_END
+; Bank 1's real stack section starts at $df01; $df00 may hold data.
+; Alternate banks still reserve the entire $df00-$dfff page.
+ASSERT wWRAMBank1DataEnd <= EXT_WRAM_END + 1
 
 SECTION "Stack", WRAMX, BANK[1]
 

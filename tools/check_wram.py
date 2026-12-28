@@ -11,6 +11,8 @@ BANK_START = 0xD000
 DATA_END = 0xDF00
 DATA_SIZE = DATA_END - BANK_START
 GUARD_SIZE = BANK_SIZE - DATA_SIZE
+STACK_START = DATA_END + 1
+STACK_SIZE = GUARD_SIZE - 1
 
 HEADER = re.compile(r"^\s*WRAM([0X]) bank #(\d+):", re.I)
 ANY_HEADER = re.compile(r"^\S.* bank #\d+:")
@@ -109,15 +111,15 @@ def report(rom, require_empty_upper):
         linked = validate_sections(bank, banks[bank])
         if bank < 2:
             origin = 0xC000 if bank == 0 else BANK_START
-            end = origin + BANK_SIZE if bank == 0 else DATA_END
-            guard = 0 if bank == 0 else GUARD_SIZE
+            end = origin + BANK_SIZE if bank == 0 else STACK_START
+            guard = 0 if bank == 0 else STACK_SIZE
             if bank == 1:
                 stack = [section for section in banks[bank] if section[2] == "Stack"]
-                if stack != [(DATA_END + 1, GUARD_SIZE - 1, "Stack")]:
+                if stack != [(STACK_START, STACK_SIZE, "Stack")]:
                     raise ValueError("WRAM1: misplaced stack section")
                 if symbols.get("wStack") != (1, 0xDFFF):
                     raise ValueError("WRAM1: invalid stack top")
-                if any(start + size > DATA_END for start, size, name in banks[bank]
+                if any(start + size > STACK_START for start, size, name in banks[bank]
                        if size and name != "Stack"):
                     raise ValueError("WRAM1: data overlaps stack guard")
             gaps = free_ranges(banks[bank], origin, end)
