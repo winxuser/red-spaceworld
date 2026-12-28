@@ -317,6 +317,17 @@ ENDC
 	call IsTimedOutdoorTileset
 	call z, LoadSelectedTownRoofPalette
 
+	; Weather runs only on timed outdoor tilesets after the roof is loaded.
+	; Its bank access windows require the normal stack bank.
+	ldh a, [rWBK]
+	and 7
+	cp 2
+	jr nc, .weatherDone
+	ld a, [wCurMapTileset]
+	call IsTimedOutdoorTileset
+	jr nz, .weatherDone
+	farcall ApplyRegionalWeatherPalette
+.weatherDone
 	pop hl
 	pop de
 	pop bc
@@ -498,15 +509,19 @@ CheckOverworldTimeOfDay::
 	cp 2
 	jr nc, .done
 
+	; Advance both regions even on indoor maps. DE contains current/applied weather.
+	farcall UpdateRegionalWeather
 	call GetTimeOfDayStage
 	ld b, a
 	ld a, [wLastTimeOfDayStage]
 	cp b
-	jr z, .done
-
 	ld a, b
 	ld [wLastTimeOfDayStage], a
-
+	jr nz, .refresh
+	ld a, d
+	cp e
+	jr z, .done
+.refresh
 	; Indoors and the permanently dark forest do not change lighting.
 	ld a, [wCurMapTileset]
 	call IsTimedOutdoorTileset

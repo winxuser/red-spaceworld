@@ -242,6 +242,7 @@ ROMX $4C
 ROMX $4D
 	"Summary Screen UI"
 ROMX $4E
+	"Regional Weather Engine"
 ROMX $4F
 
 ROMX $50

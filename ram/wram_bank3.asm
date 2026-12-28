@@ -50,6 +50,23 @@ wPackTransferBackup:: ds PACK_DATA_SIZE
 ; PACK initialization must not clear unrelated future bank-3 allocations.
 wPackRAMEnd::
 
+; Weather is transient and independent of PACK reset/save operations.
+wWeatherStateStart::
+wWeatherLastSlot:: db ; 1-96, zero until initialized
+wWeatherApplied:: db  ; weather used by the currently loaded outdoor palette
+wWeatherNihon::
+wWeatherNihonType:: db
+wWeatherNihonRemaining:: db
+wWeatherNihonSeed:: db
+wWeatherRyuka::
+wWeatherRyukaType:: db
+wWeatherRyukaRemaining:: db
+wWeatherRyukaSeed:: db
+wWeatherStateEnd::
+ASSERT wWeatherRyuka - wWeatherNihon == WEATHER_REGION_SIZE
+ASSERT wWeatherStateEnd - wWeatherRyuka == WEATHER_REGION_SIZE
+ASSERT wWeatherStateEnd - wWeatherStateStart == 2 + NUM_MAP_GROUPS * WEATHER_REGION_SIZE
+
 ; Allocate additional bank-3 game state here, outside the PACK reset range.
 wWRAMBank3UsedEnd::
 wExtendedRAMUsedEnd::

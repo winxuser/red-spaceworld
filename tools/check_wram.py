@@ -157,6 +157,14 @@ def report(rom, require_empty_upper):
             and pack_start[0] == pack_data_end[0] == pack_end[0] == 3
             and BANK_START <= pack_start[1] < pack_data_end[1] <= pack_end[1] <= bank3_used[1]):
         raise ValueError("WRAM3: PACK reset and save boundaries do not fit")
+    weather = span(symbols, 3, "wWeatherStateStart", "wWeatherStateEnd")
+    if not (pack_end[1] <= weather[0] and weather[1] <= bank3_used[1]
+            and weather[1] - weather[0] == 8
+            and symbols.get("wWeatherLastSlot") == (3, weather[0])
+            and symbols.get("wWeatherApplied") == (3, weather[0] + 1)
+            and symbols.get("wWeatherNihon") == (3, weather[0] + 2)
+            and symbols.get("wWeatherRyuka") == (3, weather[0] + 5)):
+        raise ValueError("WRAM3: invalid regional weather allocation or PACK overlap")
     color = span(symbols, 2, "wColorRAMStart", "wColorRAMUsedEnd")
     water = span(symbols, 2, "wWaterAnimationFrames", "wWaterAnimationFramesEnd")
     if not (color[0] == BANK_START and color[1] == water[0]
@@ -190,6 +198,7 @@ def report(rom, require_empty_upper):
         print(f"    WRAM{bank}: {ranges or 'none'}; largest block {largest} B")
     print(f"  PACK persistent data: {pack_data_end[1] - pack_start[1]} B; "
           f"PACK scratch: {pack_end[1] - pack_data_end[1]} B")
+    print(f"  Regional weather state: {weather[1] - weather[0]} B")
     print(f"  Colour snapshot: {color[1] - color[0]} B; water animation: 66 B; "
           f"attribute buffers and pointer: {cursor + 4 - attr[0]} B")
     print(f"  Lower expansion banks 2-4: {lower_free} B available")

@@ -58,6 +58,7 @@ RGBGFXFLAGS  ?= -Weverything
 	mbc5-check \
 	picture-check \
 	wram-check \
+	weather-check \
 	red_vc \
 	blue_vc \
 	clean \
@@ -82,6 +83,9 @@ picture-check: $(roms)
 wram-check: $(roms)
 	python3 tools/test_check_wram.py
 	python3 tools/check_wram.py --require-empty-upper $(roms)
+
+weather-check:
+	python3 tools/test_weather.py
 
 red_vc:     pokered.patch
 blue_vc:    pokeblue.patch

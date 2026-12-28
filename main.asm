@@ -465,3 +465,8 @@ INCLUDE "engine/menus/pokedex_pages.asm"
 SECTION "Summary Screen UI", ROMX
 
 INCLUDE "engine/pokemon/status_screen_ui.asm"
+
+
+SECTION "Regional Weather Engine", ROMX, BANK[$4e]
+
+INCLUDE "engine/overworld/weather.asm"

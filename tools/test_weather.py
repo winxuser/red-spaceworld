@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Check weather data, the clock/countdown model and safe WRAM access windows."""
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = (ROOT / "engine/overworld/weather.asm").read_text()
+CLIMATES = (ROOT / "data/weather/regional_climates.asm").read_text()
+TINTS = (ROOT / "data/weather/palette_tints.asm").read_text()
+
+
+def tables(text, directive):
+    result = {}
+    label = None
+    for line in text.splitlines():
+        line = line.split(";")[0].strip()
+        if line.endswith(":"):
+            label = line[:-1]
+            result[label] = []
+        elif line.startswith(directive + " "):
+            result[label].extend(item.strip() for item in line[3:].split(","))
+    return result
+
+
+def slot(hour, minute):
+    return (hour if hour < 24 else 0) * 4 + (minute if minute < 60 else 0) // 15 + 1
+
+
+def next_random(seed):
+    return (seed >> 1) ^ (0xb8 if seed & 1 else 0)
+
+
+def advance(state, elapsed, pool):
+    weather, remaining, seed = state
+    if remaining > elapsed:
+        return weather, remaining - elapsed, seed
+    seed = next_random(seed)
+    weather = pool[seed & 15]
+    seed = next_random(seed)
+    return weather, 2 + (seed & 7), seed
+
+
+class WeatherTests(unittest.TestCase):
+    def test_clock_slots_and_midnight(self):
+        self.assertEqual(slot(0, 0), 1)
+        self.assertEqual(slot(23, 59), 96)
+        self.assertEqual((slot(0, 0) - slot(23, 59)) % 96, 1)
+        self.assertEqual(slot(8, 14), slot(8, 0))
+        self.assertEqual(slot(8, 15), slot(8, 0) + 1)
+
+    def test_climate_tables(self):
+        pools = tables(CLIMATES, "db")
+        self.assertEqual(len(pools), 4)
+        for pool in pools.values():
+            self.assertEqual(len(pool), 16)
+            self.assertIn("WEATHER_CLEAR", pool)
+            self.assertIn("WEATHER_LIGHT_RAIN", pool)
+            self.assertIn("WEATHER_THUNDERSTORM", pool)
+            self.assertNotIn("WEATHER_SANDSTORM", pool)
+        self.assertNotEqual(pools["WeatherNihonDay"], pools["WeatherRyukaDay"])
+        self.assertGreater(pools["WeatherNihonNight"].count("WEATHER_FOG"),
+                           pools["WeatherNihonDay"].count("WEATHER_FOG"))
+
+    def test_independent_lfsr(self):
+        seed = 1
+        seen = set()
+        for _ in range(255):
+            self.assertNotIn(seed, seen)
+            self.assertNotEqual(seed, 0)
+            seen.add(seed)
+            seed = next_random(seed)
+        self.assertEqual(seed, 1)
+
+    def test_regional_countdowns_and_catchup(self):
+        pools = tables(CLIMATES, "db")
+        n, r = ("", 0, 17), ("", 0, 89)
+        observed_n, observed_r = set(), set()
+        independent = False
+        for elapsed in [0] + [1] * 400 + [50]:
+            n0, r0 = n, r
+            n = advance(n, elapsed, pools["WeatherNihonDay"])
+            r = advance(r, elapsed, pools["WeatherRyukaDay"])
+            for before, after in ((n0, n), (r0, r)):
+                self.assertTrue(1 <= after[1] <= 9)
+                if before[1] > elapsed:
+                    self.assertEqual(after, (before[0], before[1] - elapsed, before[2]))
+            observed_n.add(n[0])
+            observed_r.add(r[0])
+            independent |= n[0] != r[0]
+        self.assertTrue(independent)
+        self.assertGreaterEqual(len(observed_n), 4)
+        self.assertGreaterEqual(len(observed_r), 4)
+
+    def test_palette_contributions(self):
+        data = tables(TINTS, "dw")
+        pointers = data.pop("WeatherTintPointers")
+        self.assertEqual(len(pointers), 8)
+        self.assertEqual(set(pointers), set(data))
+        for table in data.values():
+            words = [int(word[1:], 16) for word in table]
+            self.assertEqual(len(words), 96)
+            for channel in range(3):
+                values = words[channel*32:(channel+1)*32]
+                self.assertEqual(values[0], 0)
+                self.assertEqual(values, sorted(values))
+                for i, value in enumerate(values):
+                    self.assertEqual(value & ~(31 << (channel*5)), 0)
+                    self.assertLessEqual(value >> (channel*5), i)
+            for color in range(0x8000):
+                red, green, blue = color & 31, (color >> 5) & 31, color >> 10
+                packed = words[red] | words[32 + green] | words[64 + blue]
+                self.assertLessEqual(packed, color)
+        self.assertIn("ld c, 7 * 4", SOURCE)  # leave textbox palette alone
+
+    def test_bank_windows_do_not_touch_stack(self):
+        # The one conditional window in WeatherAdvanceRegion has two exits.
+        for block in re.findall(r"begin_extended_wram [23](.*?)end_extended_wram",
+                                SOURCE, re.S):
+            self.assertNotRegex(block, r"(?m)^\s*(?:push|pop|call|farcall|ret|ei)\b")
+        roll = SOURCE.split("\n.roll\n", 1)[1].split("end_extended_wram", 1)[0]
+        self.assertNotRegex(roll, r"(?m)^\s*(?:push|pop|call|farcall|ret|ei)\b")
+
+
+if __name__ == "__main__":
+    unittest.main()

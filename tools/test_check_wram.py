@@ -23,7 +23,7 @@ class TestWRAMAudit(unittest.TestCase):
             '  SECTION: $df01-$dfff ($00ff bytes) ["Stack"]',
         ]
         self.symbols = {"wStack": (1, 0xdfff)}
-        for bank, used_end in [(2, 0xdd13), (3, 0xd400), (4, 0xd374),
+        for bank, used_end in [(2, 0xdd13), (3, 0xd408), (4, 0xd374),
                                (5, 0xd000), (6, 0xd000), (7, 0xd000)]:
             self.map_lines.extend([
                 f'WRAMX bank #{bank}:',
@@ -42,6 +42,12 @@ class TestWRAMAudit(unittest.TestCase):
             "wPackDataStart": (3, 0xd000),
             "wPackDataEnd": (3, 0xd100),
             "wPackRAMEnd": (3, 0xd400),
+            "wWeatherStateStart": (3, 0xd400),
+            "wWeatherLastSlot": (3, 0xd400),
+            "wWeatherApplied": (3, 0xd401),
+            "wWeatherNihon": (3, 0xd402),
+            "wWeatherRyuka": (3, 0xd405),
+            "wWeatherStateEnd": (3, 0xd408),
             "wAttributeRAMStart": (4, 0xd000),
             "wAttributeRAMUsedEnd": (4, 0xd374),
             "wSurroundingAttributes": (4, 0xd000),
@@ -95,8 +101,13 @@ class TestWRAMAudit(unittest.TestCase):
         self.assertIn("11519 B available", self.run_report(False))
 
     def test_bad_pack_boundary(self):
-        self.symbols["wPackRAMEnd"] = (3, 0xd401)
+        self.symbols["wPackRAMEnd"] = (3, 0xd409)
         with self.assertRaisesRegex(ValueError, "PACK"):
+            self.run_report()
+
+    def test_weather_pack_overlap(self):
+        self.symbols["wPackRAMEnd"] = (3, 0xd401)
+        with self.assertRaisesRegex(ValueError, "weather allocation or PACK overlap"):
             self.run_report()
 
     def test_bad_water_boundary(self):
