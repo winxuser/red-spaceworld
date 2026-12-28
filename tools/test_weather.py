@@ -9,6 +9,9 @@ SOURCE = (ROOT / "engine/overworld/weather.asm").read_text()
 CLIMATES = (ROOT / "data/weather/regional_climates.asm").read_text()
 TINTS = (ROOT / "data/weather/palette_tints.asm").read_text()
 ZONES = (ROOT / "data/weather/climate_zones.asm").read_text()
+FRONTS = (ROOT / "data/weather/front_progression.asm").read_text()
+TRANSITIONS = (ROOT / "engine/overworld/weather_transition.asm").read_text()
+LOADER = (ROOT / "color/loadpalettes.asm").read_text()
 RENDER = (ROOT / "engine/overworld/weather_render.asm").read_text()
 VBLANK = (ROOT / "color/vblank.asm").read_text()
 
@@ -39,7 +42,13 @@ def advance(state, elapsed, pool):
     if remaining > elapsed:
         return weather, remaining - elapsed, seed
     seed = next_random(seed)
-    weather = pool[seed & 15]
+    candidate = pool[seed & 15]
+    front_types = ['WEATHER_CLEAR', 'WEATHER_OVERCAST', 'WEATHER_LIGHT_RAIN',
+                   'WEATHER_HEAVY_RAIN', 'WEATHER_THUNDERSTORM', 'WEATHER_FOG']
+    if weather in front_types:
+        matrix = tables(FRONTS, 'db')['WeatherFrontProgression']
+        candidate = matrix[front_types.index(weather)*6 + front_types.index(candidate)]
+    weather = candidate
     seed = next_random(seed)
     return weather, 2 + (seed & 7), seed
 
@@ -80,7 +89,7 @@ class WeatherTests(unittest.TestCase):
         n, r = ("", 0, 17), ("", 0, 89)
         observed_n, observed_r = set(), set()
         independent = False
-        for elapsed in [0] + [1] * 400 + [50]:
+        for elapsed in [0] + [1] * 2000 + [50]:
             n0, r0 = n, r
             n = advance(n, elapsed, pools["WeatherNihonDay"])
             r = advance(r, elapsed, pools["WeatherRyukaDay"])
@@ -94,6 +103,99 @@ class WeatherTests(unittest.TestCase):
         self.assertTrue(independent)
         self.assertGreaterEqual(len(observed_n), 4)
         self.assertGreaterEqual(len(observed_r), 4)
+
+    def test_natural_weather_progression(self):
+        base = ["WEATHER_CLEAR", "WEATHER_OVERCAST", "WEATHER_LIGHT_RAIN",
+                "WEATHER_HEAVY_RAIN", "WEATHER_THUNDERSTORM", "WEATHER_FOG"]
+        matrix = tables(FRONTS, "db")["WeatherFrontProgression"]
+        self.assertEqual(len(matrix), 36)
+        self.assertTrue(set(matrix) <= set(base))
+        for previous in range(5):
+            for candidate in range(6):
+                actual = base.index(matrix[previous*6 + candidate])
+                if actual < 5:
+                    self.assertLessEqual(abs(previous-actual), 1)
+        # A full storm front can develop, then clear one stage at a time.
+        current = 0
+        for expected in (1, 2, 3, 4):
+            current = base.index(matrix[current*6+4])
+            self.assertEqual(current, expected)
+        for expected in (3, 2, 1, 0):
+            current = base.index(matrix[current*6])
+            self.assertEqual(current, expected)
+        self.assertIn("WeatherFrontProgression", SOURCE)
+        self.assertIn("cp WEATHER_FRONT_TYPES", SOURCE)
+
+    def test_weather_rgb555_transition(self):
+        def channel(current, target):
+            if current == target:
+                return current
+            sign = 1 if target > current else -1
+            current += sign
+            if current != target:
+                current += sign
+            return current
+
+        # Exhaustively check all individual RGB555 channel start/end pairs.
+        for original in range(32):
+            for target in range(32):
+                current = original
+                for _ in range(16):
+                    updated = channel(current, target)
+                    self.assertLessEqual(abs(updated-current), 2)
+                    self.assertLessEqual(abs(target-updated), abs(target-current))
+                    current = updated
+                self.assertEqual(current, target)
+
+        # RGB packing and unpacking mirror WeatherStepRGB555, without
+        # carrying between adjacent red/green/blue channels.
+        for rgb in range(0x8000):
+            low, high = rgb & 255, rgb >> 8
+            red = low & 31
+            green = ((low >> 5) & 7) | ((high & 3) << 3)
+            blue = (high >> 2) & 31
+            self.assertEqual(red | (green << 5) | (blue << 10), rgb)
+        self.assertIn("ld c, WEATHER_TRANSITION_PALETTE_BYTES", TRANSITIONS)
+        self.assertIn("ld [W2_ForceBGPUpdate], a", TRANSITIONS)
+        self.assertIn("cp WEATHER_TRANSITION_INTERVAL", TRANSITIONS)
+        self.assertIn("farcall WeatherTickVisualTransition", LOADER)
+
+    def test_particle_crossfade_and_density_budget(self):
+        counts = (0, 0, 8, 16, 16, 8, 8, 16, 12)
+        families = (0, 0, 1, 1, 1, 2, 3, 3, 4)
+        for old in range(9):
+            for target in range(9):
+                kind, density = old, counts[old]
+                for _ in range(16):
+                    previous_kind, previous_density = kind, density
+                    if kind == target or density == 0 or (
+                            families[kind] == families[target] and families[kind] in (1, 3)):
+                        kind = target
+                        density += max(-2, min(2, counts[target]-density))
+                    else:
+                        density = max(0, density-2)
+                        if density == 0:
+                            kind = target
+                    self.assertLessEqual(abs(previous_density-density), 2)
+                    if previous_kind != kind and families[previous_kind] != families[kind]:
+                        self.assertTrue(previous_density == 0 or density == 0)
+                    self.assertLessEqual(density, 16)
+                    for free in range(37):
+                        self.assertLessEqual(min(density, free), free)
+                self.assertEqual((kind, density), (target, counts[target]))
+        self.assertIn("wWeatherVisualDensity", RENDER)
+        self.assertIn("jp WeatherPrepareEffectGraphics", TRANSITIONS)
+
+    def test_visual_reload_guard(self):
+        # Map/group change snaps. Reloading a target in the same map preserves
+        # the in-flight visual buffer, rather than reading a menu palette.
+        for guard in ("wWeatherVisualValid", "wWeatherVisualGroup", "wWeatherVisualMap",
+                      "wWeatherVisualTargetType", "wWeatherTransitionSteps"):
+            self.assertIn(guard, TRANSITIONS)
+        self.assertIn("W2_DebugPaletteActive", TRANSITIONS)
+        self.assertIn("ld hl, wWeatherVisualPalette", TRANSITIONS)
+        self.assertIn("ld de, W2_BgPaletteData", TRANSITIONS)
+        self.assertNotIn("wWeatherVisualPalette", VBLANK)
 
     def test_local_climate_fronts(self):
         data = tables(ZONES, "db")
@@ -292,6 +394,13 @@ class WeatherTests(unittest.TestCase):
         for block in re.findall(r"begin_extended_wram 2(.*?)end_extended_wram",
                                 RENDER, re.S):
             self.assertNotRegex(block, r"(?m)^\s*(?:push|pop|call|farcall|ret|ei)\b")
+
+    def test_transition_bank_windows(self):
+        for source in (TRANSITIONS, SOURCE, RENDER):
+            for block in re.findall(r'begin_extended_wram [23](.*?)end_extended_wram', source, re.S):
+                self.assertNotRegex(block, r'(?m)^\s*(?:push|pop|call|farcall|ret|ei)\b')
+                # The actual WRAM macros reserve B for the saved rIE mask.
+                self.assertNotRegex(block, r'(?mi)^\s*(?:ld\s+b(?:c)?\s*,|(?:inc|dec|pop)\s+b(?:c)?\b)')
 
     def test_bank_windows_do_not_touch_stack(self):
         # The one conditional window in WeatherAdvanceRegion has two exits.

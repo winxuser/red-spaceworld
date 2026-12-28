@@ -24,7 +24,7 @@ WeatherPrepareEffectGraphics:
 	cp WEATHER_FOG
 	jr z, .fog
 	cp WEATHER_LIGHT_RAIN
-	ret c
+	jr c, .disable
 	cp WEATHER_THUNDERSTORM + 1
 	ret nc
 	ld hl, vChars0 tile WEATHER_RAIN_TILE
@@ -69,6 +69,10 @@ WeatherPrepareEffectGraphics:
 	ldh [rIE], a
 	pop af
 	ld d, a
+	jr .setType
+.disable
+	ld d, WEATHER_CLEAR
+.setType
 	begin_extended_wram 2
 	ld a, d
 	ld [wWeatherRenderType], a
@@ -194,31 +198,23 @@ WeatherAppendParticles:
 	srl a
 	srl a
 	ld d, a ; usable unused OAM entries
+	; Density is advanced by the main-thread visual transition engine.
+	begin_extended_wram 2
+	ld a, [wWeatherVisualDensity]
+	ld c, a
+	end_extended_wram
+	ld a, c
+	and a
+	ret z
+	cp d
+	jr nc, .densityReady
+	ld d, a
+.densityReady
 	ld a, e
 	cp WEATHER_FOG
 	jp z, WeatherAppendFog
 	cp WEATHER_SANDSTORM
 	jp z, WeatherAppendDust
-	cp WEATHER_SNOW
-	jr z, .lightSnow
-	cp WEATHER_HEAVY_SNOW
-	jr z, .heavySnow
-	cp WEATHER_LIGHT_RAIN
-	ld a, WEATHER_RAIN_LIGHT_COUNT
-	jr z, .limitCount
-	ld a, WEATHER_RAIN_HEAVY_COUNT
-	jr .limitCount
-.lightSnow
-	ld a, WEATHER_SNOW_LIGHT_COUNT
-	jr .limitCount
-.heavySnow
-	ld a, WEATHER_SNOW_HEAVY_COUNT
-.limitCount
-	cp d
-	jr c, .countReady
-	ld a, d
-.countReady
-	ld d, a
 	ld a, e
 	cp WEATHER_SNOW
 	ld c, 1

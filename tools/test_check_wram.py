@@ -23,7 +23,7 @@ class TestWRAMAudit(unittest.TestCase):
             '  SECTION: $df01-$dfff ($00ff bytes) ["Stack"]',
         ]
         self.symbols = {"wStack": (1, 0xdfff)}
-        for bank, used_end in [(2, 0xdd1b), (3, 0xd408), (4, 0xd374),
+        for bank, used_end in [(2, 0xdd93), (3, 0xd408), (4, 0xd374),
                                (5, 0xd000), (6, 0xd000), (7, 0xd000)]:
             self.map_lines.extend([
                 f'WRAMX bank #{bank}:',
@@ -49,6 +49,12 @@ class TestWRAMAudit(unittest.TestCase):
             "wWeatherLightningTimer": (2, 0xdd18),
             "wWeatherLightningFlash": (2, 0xdd1a),
             "wWeatherRenderEnd": (2, 0xdd1b),
+            "wWeatherTransitionStart": (2, 0xdd1b),
+            "wWeatherVisualPalette": (2, 0xdd23),
+            "wWeatherVisualPaletteEnd": (2, 0xdd5b),
+            "wWeatherTargetPalette": (2, 0xdd5b),
+            "wWeatherTargetPaletteEnd": (2, 0xdd93),
+            "wWeatherTransitionEnd": (2, 0xdd93),
             "wPackDataStart": (3, 0xd000),
             "wPackDataEnd": (3, 0xd100),
             "wPackRAMEnd": (3, 0xd400),
@@ -86,7 +92,7 @@ class TestWRAMAudit(unittest.TestCase):
     def test_valid(self):
         output = self.run_report()
         self.assertIn("WRAM1: $DEF0-$DF00; largest block 17 B", output)
-        self.assertIn("WRAM2: $DD1B-$DEFF; largest block 485 B", output)
+        self.assertIn("WRAM2: $DD93-$DEFF; largest block 365 B", output)
         self.assertIn("Upper expansion banks 5-7: 11520 B available", output)
         self.assertIn("PASS", output)
 
@@ -123,6 +129,11 @@ class TestWRAMAudit(unittest.TestCase):
     def test_bad_weather_renderer_boundary(self):
         self.symbols['wWeatherRenderEnd'] = (2, 0xdd1c)
         with self.assertRaisesRegex(ValueError, 'weather renderer allocation'):
+            self.run_report()
+
+    def test_bad_weather_transition_boundary(self):
+        self.symbols['wWeatherTargetPalette'] = (2, 0xdd5a)
+        with self.assertRaisesRegex(ValueError, 'weather transition allocation'):
             self.run_report()
 
     def test_bad_water_boundary(self):

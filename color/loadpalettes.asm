@@ -525,7 +525,7 @@ CheckOverworldTimeOfDay::
 	jr nz, .refresh
 	ld a, d
 	cp e
-	jr z, .done
+	jr z, .tickWeather
 .refresh
 	; Indoors and the permanently dark forest do not change lighting.
 	ld a, [wCurMapTileset]
@@ -542,6 +542,15 @@ CheckOverworldTimeOfDay::
 	xor a
 	ld [wTimeOfDayPalettesNeedUpdate], a
 
+.tickWeather
+	; Once per normal overworld loop, not from VBlank or a menu.
+	ld a, [wCurMapTileset]
+	call IsTimedOutdoorTileset
+	jr nz, .done
+	ld a, [wDefaultPaletteCommand]
+	cp SET_PAL_OVERWORLD
+	jr nz, .done
+	farcall WeatherTickVisualTransition
 .done
 	pop af
 	ldh [rWBK], a

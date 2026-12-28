@@ -473,3 +473,4 @@ INCLUDE "engine/overworld/weather.asm"
 SECTION "Weather Rendering Engine", ROMX
 
 INCLUDE "engine/overworld/weather_render.asm"
+INCLUDE "engine/overworld/weather_transition.asm"

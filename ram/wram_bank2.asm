@@ -28,6 +28,24 @@ wWeatherLightningFlash:: db
 wWeatherRenderEnd::
 ASSERT wWeatherRenderEnd - wWeatherRenderStart == 8
 
+; Visual transitions are independent of the regional timers. Keep snapshots
+; outside the menu palette buffers, and never blend colours between maps.
+wWeatherTransitionStart::
+wWeatherVisualValid:: db
+wWeatherVisualGroup:: db
+wWeatherVisualMap:: db
+wWeatherVisualType:: db
+wWeatherVisualTargetType:: db
+wWeatherVisualDensity:: db
+wWeatherTransitionSteps:: db
+wWeatherTransitionDelay:: db
+wWeatherVisualPalette:: ds WEATHER_TRANSITION_PALETTE_BYTES
+wWeatherVisualPaletteEnd::
+wWeatherTargetPalette:: ds WEATHER_TRANSITION_PALETTE_BYTES
+wWeatherTargetPaletteEnd::
+wWeatherTransitionEnd::
+ASSERT wWeatherTransitionEnd - wWeatherTransitionStart == 8 + 2 * WEATHER_TRANSITION_PALETTE_BYTES
+
 ; Allocate additional colour-engine state here, after existing W2_* data.
 wWRAMBank2UsedEnd::
 

@@ -195,10 +195,15 @@ WeatherAdvanceRegion:
 .roll
 	inc hl
 	ld c, [hl]
+	dec hl
+	dec hl
+	ld h, [hl] ; previous front; original pointer is already on the stack
 	end_extended_wram
+	ld b, h ; B is reserved by the WRAM window for the interrupt mask
 	ld a, c
 	and a
 	jr nz, .seeded
+	ld b, $ff ; first event uses the unfiltered regional weights
 	ldh a, [hRandomAdd]
 	xor e ; separate the two regional sequences using distinct table addresses
 	jr nz, .seeded
@@ -211,6 +216,22 @@ WeatherAdvanceRegion:
 	ld h, 0
 	add hl, de
 	ld d, [hl]
+	; Resolve a weighted candidate through the previous front. Debug/initial
+	; conditions outside the natural front enum bypass this filter once.
+	ld a, b
+	cp WEATHER_FRONT_TYPES
+	jr nc, .frontReady
+	add a
+	ld l, a
+	add a
+	add l ; previous front * 6
+	add d
+	ld l, a
+	ld h, 0
+	ld de, WeatherFrontProgression
+	add hl, de
+	ld d, [hl]
+.frontReady
 	ld a, c
 	call WeatherNextRandom
 	ld e, a
@@ -244,11 +265,11 @@ ApplyRegionalWeatherPalette::
 	ld [wWeatherApplied], a
 	end_extended_wram
 	ld a, d
-	and a
-	ret z
 	cp NUM_WEATHER_TYPES
 	ret nc
-	push af ; retain current weather for the renderer after tinting
+	push af ; retain target weather for the visual transition after tinting
+	and a
+	jp z, .effectGraphics
 IF DEF(_DEBUG)
 	; The palette picker should display the exact selected preset.
 	begin_extended_wram 2
@@ -257,7 +278,7 @@ IF DEF(_DEBUG)
 	end_extended_wram
 	ld a, c
 	and a
-	jr nz, .effectGraphics
+	jp nz, .effectGraphics
 	ld a, d
 ENDC
 	dec a
@@ -300,7 +321,7 @@ ENDC
 .effectGraphics
 	pop af
 	ld d, a
-	farjp WeatherPrepareEffectGraphics
+	farjp WeatherFinalizeVisuals
 
 ; HL = 3 x 32 packed RGB555 contributions, DE = original color.
 ; Returns DE = tinted color. Tables scale each channel separately.
@@ -371,6 +392,7 @@ WeatherTintColor:
 	ret
 
 INCLUDE "data/weather/regional_climates.asm"
+INCLUDE "data/weather/front_progression.asm"
 INCLUDE "data/weather/climate_zones.asm"
 INCLUDE "data/weather/palette_tints.asm"
 

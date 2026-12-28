@@ -185,6 +185,15 @@ def report(rom, require_empty_upper):
             and symbols.get("wWeatherLightningTimer") == (2, rain[0] + 5)
             and symbols.get("wWeatherLightningFlash") == (2, rain[0] + 7)):
         raise ValueError("WRAM2: invalid weather renderer allocation")
+    transition = span(symbols, 2, "wWeatherTransitionStart", "wWeatherTransitionEnd")
+    if not (rain[1] == transition[0]
+            and transition[1] <= symbols["wWRAMBank2UsedEnd"][1]
+            and transition[1] - transition[0] == 120
+            and symbols.get("wWeatherVisualPalette") == (2, transition[0] + 8)
+            and symbols.get("wWeatherVisualPaletteEnd") == (2, transition[0] + 64)
+            and symbols.get("wWeatherTargetPalette") == (2, transition[0] + 64)
+            and symbols.get("wWeatherTargetPaletteEnd") == (2, transition[1])):
+        raise ValueError("WRAM2: invalid weather transition allocation")
     attr = span(symbols, 4, "wAttributeRAMStart", "wAttributeRAMUsedEnd")
     if attr != (BANK_START, symbols["wWRAMBank4UsedEnd"][1]):
         raise ValueError("WRAM4: invalid attribute allocation bounds")
@@ -211,7 +220,8 @@ def report(rom, require_empty_upper):
     print(f"  PACK persistent data: {pack_data_end[1] - pack_start[1]} B; "
           f"PACK scratch: {pack_end[1] - pack_data_end[1]} B")
     print(f"  Regional weather state: {weather[1] - weather[0]} B; "
-          f"weather renderer: {rain[1] - rain[0]} B")
+          f"weather renderer: {rain[1] - rain[0]} B; "
+          f"weather transitions: {transition[1] - transition[0]} B")
     print(f"  Colour snapshot: {color[1] - color[0]} B; water animation: 66 B; "
           f"attribute buffers and pointer: {cursor + 4 - attr[0]} B")
     print(f"  Lower expansion banks 2-4: {lower_free} B available")
