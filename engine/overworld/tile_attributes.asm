@@ -507,7 +507,7 @@ LoadTilesetBank1Graphics::
     farcall PrepareWaterAnimation
     ld a, [wCurMapTileset]
     cp NUM_TILESETS
-    ret nc
+    jp nc, InvalidateStreetlightCache
 
     ; Four bytes per entry: bank word, address word.
     ld l, a
@@ -520,7 +520,7 @@ LoadTilesetBank1Graphics::
     ; Bank zero means no graphics. Test both bytes so $100 is valid.
     ld a, [hli]
     or [hl]
-    ret z
+    jp z, InvalidateStreetlightCache
     dec hl ; HL points to the full far pointer
 
     ; Preserve and mask interrupts.
@@ -538,6 +538,9 @@ LoadTilesetBank1Graphics::
     ld bc, MAP_TILESET_BANK1_SIZE tiles
     call FarCopyData9
 
+    ; Preserve both authored lamp frames before overwriting the visible pair.
+    call CacheStreetlightFrames
+
     ; Restore VRAM bank 0.
     xor a
     ldh [rVBK], a
@@ -545,7 +548,9 @@ LoadTilesetBank1Graphics::
     ; Restore interrupts.
     pop af
     ldh [rIE], a
-    ret
+    jp RefreshStreetlightGraphics
+
+INCLUDE "engine/overworld/streetlights.asm"
 
 ; Optional VRAM bank 1 graphics for each tileset.
 ; Each entry contains a bank word and a 16-bit pointer.

@@ -331,6 +331,8 @@ ENDC
 	ld a, [wCurMapTileset]
 	call IsTimedOutdoorTileset
 	jr nz, .weatherDone
+	; Reload the lamp frame on clock changes and when restoring menus.
+	farcall RefreshStreetlightGraphics
 	farcall ApplyRegionalWeatherPalette
 .weatherDone
 	pop hl

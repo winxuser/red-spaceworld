@@ -23,7 +23,7 @@ class TestWRAMAudit(unittest.TestCase):
             '  SECTION: $df01-$dfff ($00ff bytes) ["Stack"]',
         ]
         self.symbols = {"wStack": (1, 0xdfff)}
-        for bank, used_end in [(2, 0xdd94), (3, 0xd408), (4, 0xd374),
+        for bank, used_end in [(2, 0xddd5), (3, 0xd408), (4, 0xd374),
                                (5, 0xd000), (6, 0xd000), (7, 0xd000)]:
             self.map_lines.extend([
                 f'WRAMX bank #{bank}:',
@@ -56,6 +56,10 @@ class TestWRAMAudit(unittest.TestCase):
             "wWeatherTargetPaletteEnd": (2, 0xdd93),
             "wWeatherTransitionEnd": (2, 0xdd93),
             "wBattleWeather": (2, 0xdd93),
+            "wStreetlightCacheKey": (2, 0xdd94),
+            "wStreetlightDayFrame": (2, 0xdd95),
+            "wStreetlightNightFrame": (2, 0xddb5),
+            "wStreetlightFramesEnd": (2, 0xddd5),
             "wPackDataStart": (3, 0xd000),
             "wPackDataEnd": (3, 0xd100),
             "wPackRAMEnd": (3, 0xd400),
@@ -93,7 +97,7 @@ class TestWRAMAudit(unittest.TestCase):
     def test_valid(self):
         output = self.run_report()
         self.assertIn("WRAM1: $DEF0-$DF00; largest block 17 B", output)
-        self.assertIn("WRAM2: $DD94-$DEFF; largest block 364 B", output)
+        self.assertIn("WRAM2: $DDD5-$DEFF; largest block 299 B", output)
         self.assertIn("Upper expansion banks 5-7: 11520 B available", output)
         self.assertIn("PASS", output)
 
@@ -135,6 +139,11 @@ class TestWRAMAudit(unittest.TestCase):
     def test_bad_weather_transition_boundary(self):
         self.symbols['wWeatherTargetPalette'] = (2, 0xdd5a)
         with self.assertRaisesRegex(ValueError, 'weather transition allocation'):
+            self.run_report()
+
+    def test_bad_streetlight_boundary(self):
+        self.symbols["wStreetlightNightFrame"] = (2, 0xddb4)
+        with self.assertRaisesRegex(ValueError, "streetlight frame cache"):
             self.run_report()
 
     def test_bad_water_boundary(self):

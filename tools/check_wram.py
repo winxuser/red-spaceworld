@@ -196,6 +196,13 @@ def report(rom, require_empty_upper):
             and symbols.get("wBattleWeather") == (2, transition[1])
             and transition[1] + 1 <= symbols["wWRAMBank2UsedEnd"][1]):
         raise ValueError("WRAM2: invalid weather transition allocation")
+    streetlights = span(symbols, 2, "wStreetlightCacheKey", "wStreetlightFramesEnd")
+    if not (streetlights[0] == transition[1] + 1
+            and streetlights[1] - streetlights[0] == 65
+            and streetlights[1] <= symbols["wWRAMBank2UsedEnd"][1]
+            and symbols.get("wStreetlightDayFrame") == (2, streetlights[0] + 1)
+            and symbols.get("wStreetlightNightFrame") == (2, streetlights[0] + 33)):
+        raise ValueError("WRAM2: invalid streetlight frame cache")
     attr = span(symbols, 4, "wAttributeRAMStart", "wAttributeRAMUsedEnd")
     if attr != (BANK_START, symbols["wWRAMBank4UsedEnd"][1]):
         raise ValueError("WRAM4: invalid attribute allocation bounds")
@@ -225,6 +232,7 @@ def report(rom, require_empty_upper):
           f"weather renderer: {rain[1] - rain[0]} B; "
           f"weather transitions: {transition[1] - transition[0]} B")
     print(f"  Colour snapshot: {color[1] - color[0]} B; water animation: 66 B; "
+          f"streetlight cache: {streetlights[1] - streetlights[0]} B; "
           f"attribute buffers and pointer: {cursor + 4 - attr[0]} B")
     print(f"  Lower expansion banks 2-4: {lower_free} B available")
     print(f"  Upper expansion banks 5-7: {upper_free} B available")

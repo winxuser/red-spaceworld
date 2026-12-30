@@ -49,6 +49,15 @@ ASSERT wWeatherTransitionEnd - wWeatherTransitionStart == 8 + 2 * WEATHER_TRANSI
 ; Snapshot for ordinary local battles; never part of link battle state.
 wBattleWeather:: db
 
+; Two authored frames cached on each outdoor tileset load.
+; The cache key is tileset ID + 1; zero denotes an invalid cache.
+wStreetlightCacheKey:: db
+wStreetlightDayFrame:: ds STREETLIGHT_FRAME_BYTES
+wStreetlightNightFrame:: ds STREETLIGHT_FRAME_BYTES
+wStreetlightFramesEnd::
+ASSERT wStreetlightNightFrame - wStreetlightDayFrame == STREETLIGHT_FRAME_BYTES
+ASSERT wStreetlightFramesEnd - wStreetlightNightFrame == STREETLIGHT_FRAME_BYTES
+
 ; Allocate additional colour-engine state here, after existing W2_* data.
 wWRAMBank2UsedEnd::
 
