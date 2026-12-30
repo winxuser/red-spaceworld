@@ -223,10 +223,10 @@ OldCityPokecenter2F_Blocks: INCBIN "maps/OldCityPokecenter2F.blk"
 
 SECTION "Maps 2", ROMX
 
-INCLUDE "data/maps/headers/Route4Gate.asm"
+INCLUDE "data/maps/headers/WestGate.asm"
 INCLUDE "scripts/WestGate.asm"
-INCLUDE "data/maps/objects/Route4Gate.asm"
-WestGate_Blocks: INCBIN "maps/Route4Gate.blk"
+INCLUDE "data/maps/objects/WestGate.asm"
+WestGate_Blocks: INCBIN "maps/WestGate.blk"
 
 INCLUDE "data/maps/headers/Route9Gate.asm"
 INCLUDE "scripts/Route9Gate.asm"
