@@ -4,19 +4,19 @@
 DebugStartMenuClockInput::
 	farcall DrawMenuAccount
 
-	hlcoord 1, 3
+	farcall IsStartMenuSafariMap
+	hlcoord 1, 6
+	ld a, d
+	and a
+	jr z, .drawHints
+	hlcoord 1, 8 ; below the Safari counters
+.drawHints
 	ld de, .hint
-	call PlaceString
-
-	hlcoord 1, 5
+	call .drawHint
 	ld de, .palHint
-	call PlaceString
-
-	hlcoord 1, 7
+	call .drawHint
 	ld de, .weatherHint
-	call PlaceString
-
-	hlcoord 1, 9
+	call .drawHint
 	ld de, .seasonHint
 	call PlaceString
 
@@ -99,6 +99,14 @@ DebugStartMenuClockInput::
 	ld a, c
 	ldh [rIE], a
 	ld d, PAD_B
+	ret
+
+.drawHint
+	push hl
+	call PlaceString
+	pop hl
+	ld de, SCREEN_WIDTH
+	add hl, de
 	ret
 
 .hint:

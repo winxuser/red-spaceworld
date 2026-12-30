@@ -17,16 +17,24 @@ DrawStartMenu::
 .drawTextBoxBorder
 	call TextBoxBorder
 
-	; Draw clock box in top-left
-	hlcoord 0, 0
+	; Clock, season and local weather share the left panel.
+	call IsStartMenuSafariMap
 IF DEF(_DEBUG)
-	; Room for the debug clock shortcut; right-hand menu still begins at X=10.
-	ld b, 8
-	ld c, 8
+	ld b, 9
+	ld a, d
+	and a
+	jr z, .drawClockBox
+	ld b, 11 ; Safari counters followed by the debug shortcuts
 ELSE
-	ld b, 2
-	ld c, 5
+	ld b, 4
+	ld a, d
+	and a
+	jr z, .drawClockBox
+	ld b, 7 ; Safari counters beneath the weather
 ENDC
+.drawClockBox
+	hlcoord 0, 0
+	ld c, 8
 	call TextBoxBorder
 	call PrintStartMenuClock
 
@@ -110,7 +118,79 @@ PrintStartMenuClock::
 
 	ld de, wRTCMinutes
 	lb bc, LEADING_ZEROES | 1, 2
-	jp PrintNumber ; Tail-call optimization (jp instead of call + ret)
+	call PrintNumber
+
+	; The saved day counter has four 16-day seasons, in weather-pool order.
+	ld a, [wRTCDays]
+	and WEATHER_SEASON_MASK
+	swap a
+	add a
+	add a
+	add a ; eight characters per season
+	ld l, a
+	ld h, 0
+	ld de, StartMenuSeasonNames
+	add hl, de
+	decoord 1, 2
+	ld bc, 8
+	rst _CopyData
+
+	; Query the same local climate resolver used by the overworld and battles.
+	; Unlike the outdoor-only query, this still reports regional weather indoors.
+	farcall UpdateRegionalWeather
+	ld a, d
+	cp NUM_WEATHER_TYPES
+	jr c, .validWeather
+	xor a
+.validWeather
+	swap a ; sixteen characters per weather, two rows of eight
+	ld l, a
+	ld h, 0
+	ld de, StartMenuWeatherNames
+	add hl, de
+	decoord 1, 3
+	ld bc, 8
+	rst _CopyData
+	decoord 1, 4
+	ld bc, 8
+	jp CopyData
+
+; Space padding clears the entire row when a shorter name replaces a longer one.
+StartMenuSeasonNames:
+	db "SPRING  "
+	db "SUMMER  "
+	db "AUTUMN  "
+	db "WINTER  "
+ASSERT @ - StartMenuSeasonNames == WEATHER_SEASON_COUNT * 8
+
+StartMenuWeatherNames:
+	db "CLEAR   ", "        "
+	db "OVERCAST", "        "
+	db "LIGHT   ", "RAIN    "
+	db "HEAVY   ", "RAIN    "
+	db "THUNDER ", "STORM   "
+	db "FOG     ", "        "
+	db "SNOW    ", "        "
+	db "HEAVY   ", "SNOW    "
+	db "SAND    ", "STORM   "
+	db "HEATWAVE", "        "
+	db "WIND    ", "        "
+ASSERT @ - StartMenuWeatherNames == NUM_WEATHER_TYPES * 16
+
+; D = 1 in the Nihon Safari Zone, otherwise zero. Shared with the debug
+; shortcuts and Safari counter renderer so their rows never overlap.
+IsStartMenuSafariMap::
+	ld d, 0
+	ld a, [wCurMapGroup]
+	cp MAPGROUP_NIHON
+	ret nz
+	ld a, [wCurMap]
+	cp SAFARI_ZONE_EAST
+	ret c
+	cp CERULEAN_CAVE_2F
+	ret nc
+	inc d
+	ret
 
 PrintStartMenuItem:
 	push hl

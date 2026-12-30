@@ -107,6 +107,43 @@ class WeatherTests(unittest.TestCase):
         self.assertIn("inc [hl] ; wRTCDays", RTC)
         self.assertIn("and WEATHER_SEASON_MASK", SOURCE)
 
+    def test_start_menu_climate_names(self):
+        menu = (ROOT / "engine/menus/draw_start_menu.asm").read_text()
+        constants = (ROOT / "constants/weather_constants.asm").read_text()
+        season_table = menu.split("StartMenuSeasonNames:", 1)[1].split("ASSERT", 1)[0]
+        weather_table = menu.split("StartMenuWeatherNames:", 1)[1].split("ASSERT", 1)[0]
+        seasons = re.findall(r'"([^"]*)"', season_table)
+        rows = re.findall(r'"([^"]*)"', weather_table)
+        self.assertEqual([name.strip() for name in seasons],
+                         ["SPRING", "SUMMER", "AUTUMN", "WINTER"])
+        self.assertTrue(all(len(row) == 8 for row in seasons + rows))
+        weather_ids = re.findall(r"^\s*const WEATHER_(\w+)", constants.split("DEF NUM_WEATHER_TYPES")[0], re.M)
+        display_names = [" ".join((rows[i] + " " + rows[i + 1]).split())
+                         for i in range(0, len(rows), 2)]
+        self.assertEqual([name.replace("_", "") for name in weather_ids],
+                         [name.replace(" ", "") for name in display_names])
+        self.assertIn("farcall UpdateRegionalWeather\n\tld a, d", menu)
+        self.assertIn("and WEATHER_SEASON_MASK", menu)
+        self.assertIn("decoord 1, 2", menu)
+        self.assertIn("decoord 1, 3", menu)
+        self.assertIn("decoord 1, 4", menu)
+
+    def test_start_menu_climate_keeps_safari_and_debug_rows(self):
+        menu = (ROOT / "engine/menus/draw_start_menu.asm").read_text()
+        safari = (ROOT / "engine/overworld/player_state.asm").read_text()
+        debug = (ROOT / "engine/debug/overworld_clock.asm").read_text()
+        panel = menu.split("call IsStartMenuSafariMap", 1)[1].split("call TextBoxBorder", 1)[0]
+        for height in (4, 7, 9, 11):
+            self.assertIn(f"ld b, {height}", panel)
+        counters = safari.split("PrintSafariZoneSteps::", 1)[1].split("SafariSteps:", 1)[0]
+        self.assertIn("farcall IsStartMenuSafariMap", counters)
+        self.assertNotIn("TextBoxBorder", counters)
+        self.assertEqual(set(re.findall(r"hlcoord \d+, (\d+)", counters)), {"6", "7"})
+        self.assertIn("farcall IsStartMenuSafariMap", debug)
+        self.assertIn("hlcoord 1, 6", debug)
+        self.assertIn("hlcoord 1, 8", debug)
+        self.assertEqual(debug.count("call .drawHint"), 3)
+
     def test_independent_lfsr(self):
         seed = 1
         seen = set()
