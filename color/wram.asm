@@ -8,7 +8,7 @@ DEF W2_LastOBP1 EQU $d082
 ; W2_TileBasedPalettes modes:
 ; 0 = screen-based palette grid (20x18, takes $168 bytes)
 ; 1 = tile-based with optional overworld snapshot
-; 2 = tile-based without an overworld snapshot (Town Map)
+; 2 = tile-based without an overworld snapshot (Town Map, PACK)
 ; Tile-based palette maps take $180 bytes.
 DEF W2_TilesetPaletteMap           EQU $d200
 

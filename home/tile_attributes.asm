@@ -89,6 +89,8 @@ GenerateMapAttributesHome::
 LoadTilesetGraphicsHome::
     ; HL is the four-byte far pointer; DE and BC are destination and size.
     ; Load the original VRAM bank 0 graphics.
+    xor a
+    ldh [rVBK], a
     call FarCopyData9
 
     ; Load optional VRAM bank 1 graphics.

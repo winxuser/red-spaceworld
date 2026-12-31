@@ -352,7 +352,8 @@ StartMenu_Item::
     call DelayFrame
     ; Clear the overworld before replacing VRAM graphics.
     call ClearScreen
-    ; Load the original PACK icon graphics.
+    ; Use PACK attributes before overwriting tiles shared with the map.
+    callfar PreparePackWindow
     callfar LoadPackGraphics
 	call DisplayListMenuID
 
@@ -720,7 +721,8 @@ RestoreStartMenuOverworld:
 	ldh [hWY], a
 	call ReloadMapData
 	call LoadFontTilePatterns
-	call RunDefaultPaletteCommand
+	ld b, SET_PAL_OVERWORLD
+	call RunPaletteCommand
 
 	; Restore the window destination and take a fresh tile/attribute snapshot
 	; before drawing any menu text over the current map.

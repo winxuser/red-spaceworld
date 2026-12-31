@@ -59,13 +59,15 @@ DisplayListMenuID::
 DisplayListMenuIDLoop::
 	xor a
 	ldh [hAutoBGTransferEnabled], a
-	call PrintListMenuEntries
-	; Draw the title and selected item description.
+	; PACK redraws the entire list itself.
 	ld a, [wPackMenuActive]
 	and a
-	jr z, .skipPackDescription
+	jr z, .normalList
 	callfar DrawPackDescription
-.skipPackDescription
+	jr .listDrawn
+.normalList
+	call PrintListMenuEntries
+.listDrawn
 	ld a, 1
 	ldh [hAutoBGTransferEnabled], a ; enable transfer
 	call Delay3

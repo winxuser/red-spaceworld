@@ -125,7 +125,33 @@ UpdateItemDescription::
     call PrintItemDescription
     ret
 
+; The full-screen overworld PACK uses its own window attributes. Its
+; icon tile IDs overlap the map tileset, so never inherit map attributes.
+PreparePackWindow::
+    begin_extended_wram 2
+    ld a, 2
+    ld [W2_TileBasedPalettes], a
+    ld hl, W2_TilesetPaletteMap + $40
+    ld c, $53 - $40
+    ld a, PAL_BG_TEXT
+.iconAttributes
+    ld [hli], a
+    dec c
+    jr nz, .iconAttributes
+    xor a
+    ld [W2_UpdatedWindowPortion], a
+    ldh [hAutoBGTransferPortion], a
+    end_extended_wram
+    ret
+
 DrawPackDescription::
+    ; Start each overworld PACK redraw with a fresh tile/attribute pair.
+    ; The caller has already disabled automatic window transfers.
+    ld a, [wPackMenuActive]
+    cp 2
+    jr nz, .clear
+    call PreparePackWindow
+.clear
     ; Clear the entire screen tilemap.
     hlcoord 0, 0
     ld b, SCREEN_HEIGHT
@@ -518,6 +544,9 @@ PackPocketTitles:
 INCLUDE "data/items/descriptions.asm"
 
 LoadPackGraphics::
+	; PACK icons are always loaded into VRAM bank 0.
+	xor a
+	ldh [rVBK], a
 	; Load the original PACK item icons.
 	ld de, PackIconGFX
 	ld hl, vChars2 tile $40

@@ -3,6 +3,9 @@ ReloadMapData::
 	mbc5_push_bank
 	; All three loaders select their own data bank.
 	call DisableLCD
+	; Menu graphics may have selected the attribute/pattern bank.
+	xor a
+	ldh [rVBK], a
 	call LoadTextBoxTilePatterns
 	call LoadCurrentMapView
 	call LoadTilesetTilePatternData
