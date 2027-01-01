@@ -92,6 +92,18 @@ RefreshWindow::
 	and a
 	ret z
 
+	; The interrupt may arrive late if the main engine or the LCD
+	; handler was busy. A full tile/attribute third needs most of
+	; VBlank; never start it in visible scanlines or late in VBlank.
+	ldh a, [rLY]
+	cp LY_VBLANK
+	ret c
+	cp LY_VBLANK + 2
+	ret nc
+
+	; Window tile IDs always belong to VRAM bank 0.
+	xor a
+	ldh [rVBK], a
 	ld a, 2
 	ldh [rWBK], a
 
@@ -99,8 +111,7 @@ RefreshWindow::
 	ld hl, W2_UpdatedWindowPortion
 	ld a, [hl]
 	and a
-	jp z, .palettesDone
-	ld [hl], 0
+	jp z, .deferTransfer
 
 	ld hl, sp + 0
 	ld a, h
@@ -121,7 +132,6 @@ RefreshWindow::
 	ld l, a
 	ld de, 12 * TILEMAP_WIDTH
 	add hl, de
-	xor a ; TRANSFERTOP
 	jr .doTransfer
 .transferTopThird
 	hlcoord 0, 0
@@ -130,7 +140,6 @@ RefreshWindow::
 	ld h, a
 	ldh a, [hAutoBGTransferDest]
 	ld l, a
-	ld a, TRANSFERMIDDLE
 	jr .doTransfer
 .transferMiddleThird
 	hlcoord 0, SCREEN_HEIGHT / 3
@@ -141,11 +150,9 @@ RefreshWindow::
 	ld l, a
 	ld de, 6 * TILEMAP_WIDTH
 	add hl, de
-	ld a, TRANSFERBOTTOM
 
 ; sp now points to map data in wram, hl points to vram destination.
 .doTransfer
-	ldh [hAutoBGTransferPortion], a ; store next portion
 	ld b, SCREEN_HEIGHT / 3
 
 .drawRow:
@@ -203,11 +210,17 @@ ENDR
 	; If using static palettes, we can check whether that's been updated
 	ld a, [W2_StaticPaletteMapChanged_vbl]
 	and a
-	jr z, .palettesDone
-	xor a
-	ld [W2_StaticPaletteMapChanged_vbl], a
+	jr z, .completeTransfer
 
 .continue
+	; GDMA during mode 3 can corrupt unrelated tiles in *both* VRAM
+	; banks. A 192-byte transfer takes less than two scanlines.
+	; Keep the pending portion and palette buffer intact if too late.
+	ldh a, [rLY]
+	cp LY_VBLANK
+	jr c, .deferTransfer
+	cp LY_VBLANK + 7
+	jr nc, .deferTransfer
 
 	; DMA from W2_ScreenPalettesBuffer to hl (window attribute map)
 	ld c, $51
@@ -226,8 +239,21 @@ ENDR
 
 	ld a, 6 * 32 / $10 - 1
 	ld [$ff00+c], a ; Start DMA transfer
+	xor a
+	ld [W2_StaticPaletteMapChanged_vbl], a
 
-.palettesDone
+.completeTransfer
+	; Advance only after both planes have been transferred.
+	xor a
+	ld [W2_UpdatedWindowPortion], a
+	ldh a, [hAutoBGTransferPortion]
+	inc a
+	cp 3
+	jr c, .storePortion
+	xor a
+.storePortion
+	ldh [hAutoBGTransferPortion], a
+.deferTransfer
 	xor a
 	ldh [rVBK], a
 	ldh [rWBK], a

@@ -60,6 +60,7 @@ RGBGFXFLAGS  ?= -Weverything
 	wram-check \
 	weather-check \
 	streetlight-check \
+	window-transfer-check \
 	rom-layout-check \
 	red_vc \
 	blue_vc \
@@ -91,6 +92,9 @@ weather-check:
 
 streetlight-check:
 	python3 tools/test_streetlights.py
+
+window-transfer-check:
+	python3 tools/test_window_transfer.py
 
 rom-layout-check: $(roms)
 	python3 tools/check_rom_layout.py $(roms:.gbc=.map)
