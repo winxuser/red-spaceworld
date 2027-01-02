@@ -242,26 +242,19 @@ MapHeaderBanks::
 	dw BANK(SilphCo11F_h)
 	dw BANK(SilphCoElevator_h)
 	ASSERT @ - MapHeaderBanks == UNUSED_MAP_EE * 2
-IF DEF(_MBC5_TEST)
-	dw $1ff ; diagnostic only: no game map is moved
-ELSE
-	dw $11 ; UNUSED_MAP_EE
-ENDC
+	dw BANK(Route16Gate_h) ; UNUSED_MAP_EE
 	dw BANK(TradeCenter_h)
 	dw BANK(Colosseum_h)
 	ASSERT @ - MapHeaderBanks == UNUSED_MAP_F1 * 2
-IF DEF(_MBC5_TEST)
-	dw $100 ; diagnostic only: no game map is moved
-ELSE
-	dw $11 ; UNUSED_MAP_F1
-ENDC
-	dw $11 ; UNUSED_MAP_F2
-	dw $11 ; UNUSED_MAP_F3
-	dw $11 ; UNUSED_MAP_F4
+	dw BANK(Route16Gate_h) ; UNUSED_MAP_F1
+	dw BANK(Route16Gate_h) ; UNUSED_MAP_F2
+	dw BANK(Route16Gate_h) ; UNUSED_MAP_F3
+	dw BANK(Route16Gate_h) ; UNUSED_MAP_F4
 	dw BANK(LoreleisRoom_h)
 	dw BANK(BrunosRoom_h)
 	dw BANK(AgathasRoom_h)
 	assert_table_length NUM_MAPS
+MapHeaderBanksEnd::
 
 
 ; Region 2 map header banks (same two-byte format).
@@ -269,6 +262,7 @@ Region2MapHeaderBanks::
 ;    dw BANK(PalletTown_h)
 ;    dw BANK(Route1Kanto_h)
 ;    dw BANK(PalletHouse_h)
+Region2MapHeaderBanksEnd::
     ASSERT @ - Region2MapHeaderBanks == NUM_REGION2_MAPS * 2
 
 ; Return the ROM bank containing the requested map header.

@@ -93,8 +93,3 @@ Pink flowers are still not active. The original flower and red Center
 roof attribute assignments share hardware slot 1. Splitting those requires
 a per-area slot allocation or a compatible consolidation of another slot;
 an unused stored palette ID by itself does not solve that constraint.
-
-Run the static palette verification with:
-```sh
-python3 tools/check_time_palettes.py
-```

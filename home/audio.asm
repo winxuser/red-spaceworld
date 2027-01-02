@@ -153,6 +153,7 @@ _LoadMusicByte::
 
 	ld a, [de]
 	ld [wCurMusicByte], a
+	ASSERT BANK(LoadMusicByte) < $100, "Byte-sized bank argument out of range"
 	ld a, BANK(LoadMusicByte)
 
 	ldh [hLoadedROMBank], a

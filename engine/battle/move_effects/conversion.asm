@@ -31,5 +31,6 @@ ConvertedTypeText:
 PrintButItFailedText:
 	ld hl, PrintButItFailedText_
 CallBankF:
+	ASSERT BANK(PrintButItFailedText_) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(PrintButItFailedText_)
 	jp Bankswitch

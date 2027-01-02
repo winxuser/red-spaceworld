@@ -714,6 +714,7 @@ TextSpeedOptionData:
 CheckForPlayerNameInSRAM:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK(sPlayerName) < $4, "Byte-sized bank argument out of range"
 	ld a, BANK(sPlayerName)
 	ld [rRAMB], a
 	ld b, NAME_LENGTH

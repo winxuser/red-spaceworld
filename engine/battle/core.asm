@@ -2657,6 +2657,7 @@ PartyMenuOrRockOrRun:
 	call LoadMonFrontSprite
 	jr .enemyMonPicReloaded
 .doEnemyMonAnimation
+	ASSERT BANK(AnimationSubstitute) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(AnimationSubstitute) ; BANK(AnimationMinimizeMon)
 	rst _Bankswitch
 .enemyMonPicReloaded ; enemy mon pic has been reloaded, so return to the party menu
@@ -3459,6 +3460,7 @@ PlayerCanExecuteMove:
 	call DisplayUsedMoveText
 	ld hl, DecrementPP
 	ld de, wPlayerSelectedMove ; pointer to the move just used
+	ASSERT BANK(DecrementPP) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(DecrementPP)
 	rst _Bankswitch
 	ld a, [wPlayerMoveEffect] ; effect of the move just used
@@ -3508,6 +3510,7 @@ PlayPlayerMoveAnimation:
 	ld a, [wPlayerBattleStatus2]
 	bit HAS_SUBSTITUTE_UP, a
 	ld hl, HideSubstituteShowMonAnim
+	ASSERT BANK(HideSubstituteShowMonAnim) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(HideSubstituteShowMonAnim)
 	call nz, Bankswitch
 	pop af
@@ -3519,6 +3522,7 @@ PlayPlayerMoveAnimation:
 	ld a, [wPlayerBattleStatus2]
 	bit HAS_SUBSTITUTE_UP, a
 	ld hl, ReshowSubstituteAnim
+	ASSERT BANK(ReshowSubstituteAnim) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(ReshowSubstituteAnim)
 	call nz, Bankswitch
 	jr MirrorMoveCheck
@@ -5924,6 +5928,7 @@ PlayEnemyMoveAnimation:
 	ld a, [wEnemyBattleStatus2]
 	bit HAS_SUBSTITUTE_UP, a ; does mon have a substitute?
 	ld hl, HideSubstituteShowMonAnim
+	ASSERT BANK(HideSubstituteShowMonAnim) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(HideSubstituteShowMonAnim)
 	call nz, Bankswitch
 	pop af
@@ -5935,6 +5940,7 @@ PlayEnemyMoveAnimation:
 	ld a, [wEnemyBattleStatus2]
 	bit HAS_SUBSTITUTE_UP, a ; does mon have a substitute?
 	ld hl, ReshowSubstituteAnim
+	ASSERT BANK(ReshowSubstituteAnim) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(ReshowSubstituteAnim)
 	call nz, Bankswitch ; slide the substitute's sprite out
 	jr EnemyCheckIfMirrorMoveEffect

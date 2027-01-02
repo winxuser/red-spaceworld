@@ -28,17 +28,20 @@ DecodeArrowMovementRLE::
 
 TextScript_ItemStoragePC::
 	call SaveScreenTilesToBuffer2
+	ASSERT BANK(PlayerPC) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(PlayerPC)
 	ld hl, PlayerPC
 	jr BankswitchAndContinue
 
 TextScript_BillsPC::
 	call SaveScreenTilesToBuffer2
+	ASSERT BANK(BillsPC_) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(BillsPC_)
 	ld hl, BillsPC_
 	jr BankswitchAndContinue
 
 TextScript_GameCornerPrizeMenu::
+	ASSERT BANK(CeladonPrizeMenu) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(CeladonPrizeMenu)
 	ld hl, CeladonPrizeMenu
 BankswitchAndContinue::
@@ -46,6 +49,7 @@ BankswitchAndContinue::
 	jp HoldTextDisplayOpen        ; continue to main text-engine function
 
 TextScript_PokemonCenterPC::
+	ASSERT BANK(ActivatePC) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(ActivatePC)
 	ld hl, ActivatePC
 	jr BankswitchAndContinue

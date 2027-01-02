@@ -146,8 +146,6 @@ SilentHillOakNotSafeComeWithMeScript:
 
 	ld a, 1
 	ld [wNPCMovementScriptPointerTableNum], a
-	ldh a, [hLoadedROMBank]
-	ld [wNPCMovementScriptBank], a
 
 	; trigger the next script
 	ld a, SCRIPT_SILENTHILL_PLAYER_FOLLOWS_OAK

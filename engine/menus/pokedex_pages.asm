@@ -41,8 +41,8 @@ DrawPokedexDetailFrame::
 	ldh [rVBK], a
 	ld de, PokedexDetailFrameGfx
 	ld hl, vChars2 tile DEX_FRAME_TOP_LEFT
-	lb bc, BANK(PokedexDetailFrameGfx), (PokedexDetailFrameGfxEnd - PokedexDetailFrameGfx) / TILE_SIZE
-	call CopyVideoData
+	load_vram_bank9 PokedexDetailFrameGfx, (PokedexDetailFrameGfxEnd - PokedexDetailFrameGfx) / TILE_SIZE
+	call CopyVideoData9
 
 PlacePokedexDetailFrame:
 	hlcoord 0, 0

@@ -9,6 +9,7 @@ MACRO add_predef
 		db LOW(BANK(\1))
 		dw \1 | (HIGH(BANK(\1)) << 15)
 	ELSE
+		ASSERT BANK(\1) == 0, "Explicit predef bank is only valid for ROM0 targets"
 		ASSERT \2 >= 0 && \2 < $200, "Explicit predef bank exceeds MBC5 bank range"
 		db LOW(\2)
 		dw \1 | (HIGH(\2) << 15)
@@ -24,7 +25,7 @@ PredefPointers::
 	add_predef ScaleSpriteByTwo
 	add_predef LoadMonBackPic
 	add_predef CopyDownscaledMonTiles
-	add_predef JumpMoveEffect, $03 ; wrong bank
+	add_predef JumpMoveEffect
 	add_predef HealParty
 	add_predef MoveAnimation
 	add_predef DivideBCDPredef
@@ -104,8 +105,8 @@ PredefPointers::
 	add_predef DoInGameTradeDialogue
 	add_predef HallOfFamePC
 	add_predef DisplayDexRating
-	add_predef _LeaveMapAnim, $1E ; wrong bank
-	add_predef EnterMapAnim, $1E ; wrong bank
+	add_predef _LeaveMapAnim
+	add_predef EnterMapAnim
 	add_predef GetTileTwoStepsInFrontOfPlayer
 	add_predef CheckForCollisionWhenPushingBoulder
 	add_predef PrintStrengthText

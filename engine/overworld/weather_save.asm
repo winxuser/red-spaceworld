@@ -129,6 +129,7 @@ WeatherCloseSave:
 WeatherOpenSave:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK("Save Data") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Save Data")
 	ld [rRAMB], a
 	ret

@@ -47,9 +47,11 @@ SubstituteEffect_:
 	ld a, [wOptions]
 	bit BIT_BATTLE_ANIMATION, a
 	ld hl, PlayCurrentMoveAnimation
+	ASSERT BANK(PlayCurrentMoveAnimation) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(PlayCurrentMoveAnimation)
 	jr z, .animationEnabled
 	ld hl, AnimationSubstitute
+	ASSERT BANK(AnimationSubstitute) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(AnimationSubstitute)
 .animationEnabled
 	rst _Bankswitch ; jump to routine depending on animation setting

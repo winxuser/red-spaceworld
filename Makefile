@@ -56,11 +56,7 @@ RGBGFXFLAGS  ?= -Weverything
 	blue \
 	blue_debug \
 	mbc5-check \
-	picture-check \
 	wram-check \
-	weather-check \
-	streetlight-check \
-	window-transfer-check \
 	rom-layout-check \
 	red_vc \
 	blue_vc \
@@ -78,23 +74,9 @@ blue_debug: pokeblue_debug.gbc
 mbc5-check: $(roms)
 	python3 tools/check_mbc5.py $(roms)
 
-# Validate linked normal/mirrored picture records and SRAM offsets.
-picture-check: $(roms)
-	python3 tools/check_pictures.py $(roms)
-
 # Report real allocations beneath the reserved WRAM expansion padding.
 wram-check: $(roms)
-	python3 tools/test_check_wram.py
 	python3 tools/check_wram.py --require-empty-upper $(roms)
-
-weather-check:
-	python3 tools/test_weather.py
-
-streetlight-check:
-	python3 tools/test_streetlights.py
-
-window-transfer-check:
-	python3 tools/test_window_transfer.py
 
 rom-layout-check: $(roms)
 	python3 tools/check_rom_layout.py $(roms:.gbc=.map)

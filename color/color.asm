@@ -510,10 +510,9 @@ SetPal_Slots:
 	farcall LoadSGBPalette
 
 	ld hl, SlotPaletteMap
-	ld a, BANK(SlotPaletteMap)
 	ld de, W2_TilesetPaletteMap
 	ld bc, 20 * 18
-	call FarCopyData
+	farcopy_data9 SlotPaletteMap
 
 	ld a, 3
 	ld [W2_StaticPaletteMapChanged], a
@@ -529,10 +528,9 @@ SetPal_Slots:
 	ld [W2_UseOBP1], a
 
 	ld hl, SlotSpritePaletteMap
-	ld a, BANK(SlotSpritePaletteMap)
 	ld de, W2_SpritePaletteMap
 	ld bc, $18
-	call FarCopyData
+	farcopy_data9 SlotSpritePaletteMap
 
 	xor a
 	ldh [rWBK], a
@@ -1201,10 +1199,9 @@ SetPal_GameFreakIntro:
 
 	; Load "INTRO_GRAY" palette from map_palettes.asm
 	ld hl, MapPalettes + INTRO_GRAY * 4
-	ld a, BANK(MapPalettes)
 	ld de, W2_BgPaletteData
 	ld bc, $08
-	call FarCopyData
+	farcopy_data9 MapPalettes
 
 	; Palette 0 used by logo; palettes 4-7 used by sparkles
 	ld d, PAL_GAMEFREAK
@@ -1280,10 +1277,9 @@ ENDC
 
 	; Load palette map
 	ld hl, BadgePalettes
-	ld a, BANK(BadgePalettes)
 	ld de, W2_TilesetPaletteMap
 	ld bc, $60
-	call FarCopyData
+	farcopy_data9 BadgePalettes
 	; Set everything else to be red or blue (depending on game)
 	push de
 	pop hl

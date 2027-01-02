@@ -226,8 +226,6 @@ PewterCitySuperNerd1Text:
 	ld [wNPCMovementScriptFunctionNum], a
 	ld a, $2
 	ld [wNPCMovementScriptPointerTableNum], a
-	ldh a, [hLoadedROMBank]
-	ld [wNPCMovementScriptBank], a
 	ld a, PEWTERCITY_SUPER_NERD1
 	ld [wSpriteIndex], a
 	call GetSpritePosition2
@@ -290,8 +288,6 @@ PewterCityYoungsterText:
 	ld [wNPCMovementScriptFunctionNum], a
 	ld a, $3
 	ld [wNPCMovementScriptPointerTableNum], a
-	ldh a, [hLoadedROMBank]
-	ld [wNPCMovementScriptBank], a
 	ld a, PEWTERCITY_YOUNGSTER
 	ld [wSpriteIndex], a
 	call GetSpritePosition2

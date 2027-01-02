@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sys
 
+ROOT = Path(__file__).resolve().parent.parent
 BANK_SIZE = 0x4000
 ROM_SIZE = BANK_SIZE * 0x200
 # Keep this manifest in sync with intentional layout changes.
@@ -52,6 +53,11 @@ def check_layout(path):
     )]
     if banks != list(range(1, 0x200)):
         return ["layout must explicitly list each ROMX bank $001-$1ff in order"]
+    ram_banks = [int(value, 16) for value in re.findall(
+        r"^SRAM\s+\$([0-9a-fA-F]+)\s*$", path.read_text(), re.MULTILINE
+    )]
+    if ram_banks != list(range(4)):
+        return ["layout must explicitly list SRAM banks $0-$3"]
     return []
 
 def read_symbols(path):
@@ -118,6 +124,140 @@ def check_tables(data, symbols):
                 errors.append(f"{name}: missing linked target {target}")
     return errors
 
+# Decode individual linked records and compare them to the source labels.
+# This catches legal-looking pointers with the wrong bank (including loss of
+# bit 8), not merely pointers outside the cartridge's address range.
+def check_linked_entries(data, symbols):
+    errors = []
+
+    def rows(path, pattern):
+        return re.findall(pattern, (ROOT / path).read_text(), re.MULTILINE)
+
+    def read(table, index, stride):
+        bank, address = symbols[table]
+        address += index * stride
+        limit = 0x8000 if bank else 0x4000
+        if not (0 <= bank < 0x200 and (0x4000 if bank else 0) <= address
+                and address + stride <= limit):
+            raise ValueError(f"{table}[{index}]: table crosses ROM bank")
+        offset = rom_offset(bank, address)
+        return data[offset:offset + stride]
+
+    def word(record, offset):
+        return int.from_bytes(record[offset:offset + 2], "little")
+
+    def compare(table, index, target, actual, override=None):
+        expected = symbols[target]
+        if override is not None:
+            if expected[0] != 0:
+                errors.append(f"{table}[{index}]: override for non-ROM0 target {target}")
+            expected = (override, expected[1])
+        if actual != expected:
+            errors.append(f"{table}[{index}] {target}: got {actual}, expected {expected}")
+
+    def packed(low, address):
+        return low | ((address >> 15) << 8), address & 0x7fff
+
+    for prefix in ("", "Region2"):
+        table = prefix + "MapHeaderPointers"
+        bank_table = prefix + "MapHeaderBanks"
+        source = (ROOT / "data/maps/map_header_pointers.asm").read_text()
+        block = source.split(table + "::", 1)[1].split(table + "End::", 1)[0]
+        targets = re.findall(r"^\s*dw\s+(\w+_h)\b", block, re.MULTILINE)
+        for name in (table, bank_table):
+            bank, start = symbols[name]
+            end_bank, end = symbols[name + "End"]
+            if bank != end_bank or end - start != len(targets) * 2:
+                errors.append(f"{name}: linked length disagrees with source")
+        for index, target in enumerate(targets):
+            compare(table, index, target,
+                    (word(read(bank_table, index, 2), 0),
+                     word(read(table, index, 2), 0)))
+
+    for index, (target, override) in enumerate(rows(
+            "data/predef_pointers.asm", r"^\s*add_predef\s+(\w+)(?:,\s*\$([0-9a-fA-F]+))?")):
+        rec = read("PredefPointers", index, 3)
+        compare("PredefPointers", index, target, packed(rec[0], word(rec, 1)),
+                int(override, 16) if override else None)
+
+    formats = (
+        ("TrainerDataPointers", "data/trainers/parties.asm",
+         r"^\s*trainer_party_ptr\s+(\w+)", 3, lambda r: packed(r[0], word(r, 1))),
+        ("TrainerPicAndMoneyPointers", "data/trainers/pic_pointers_money.asm",
+         r"^\s*pic_money\s+(\w+)", 7, lambda r: (word(r, 5), word(r, 0))),
+        ("SpriteSheetPointerTable", "data/sprites/sprites.asm",
+         r"^\s*overworld_sprite\s+(\w+)", 4,
+         lambda r: (r[3] | ((r[2] & 1) << 8), word(r, 0))),
+        ("MoveAnimationTilesPointers", "engine/battle/animations.asm",
+         r"^\s*anim_tileset\s+\d+,\s*(\w+)", 4,
+         lambda r: packed(r[3], word(r, 1))),
+        ("TilesetAttributePointers", "gfx/tile_attributes.asm",
+         r"^\s*attribute_pointer\s+(\w+)", 4, lambda r: (word(r, 0), word(r, 2))),
+    )
+    for table, path, pattern, stride, decode in formats:
+        for index, target in enumerate(rows(path, pattern)):
+            compare(table, index, target, decode(read(table, index, stride)))
+
+    for index, name in enumerate(rows("data/tilesets/tileset_headers.asm",
+                                      r"^\s*tileset\s+(\w+),")):
+        rec = read("Tilesets", index, 13)
+        bank = rec[0] | (rec[12] << 8)
+        for suffix, offset in (("_Block", 1), ("_GFX", 3), ("_Coll", 5)):
+            compare("Tilesets", index, name + suffix,
+                    (0 if offset == 5 else bank, word(rec, offset)))
+
+    # Base-stat records store front/back bank lows plus two packed high bits.
+    files = rows("data/pokemon/base_stats.asm", r'^INCLUDE "([^"]+)"')
+    for table, paths in (("BaseStats", files),):
+        bank, start = symbols[table]
+        end_bank, end = symbols[table + "End"]
+        if bank != end_bank or not paths or (end - start) % len(paths):
+            errors.append(f"{table}: invalid base-stat table length")
+            continue
+        stride = (end - start) // len(paths)
+        for index, path in enumerate(paths):
+            front, back = rows(path, r"^\s*mon_pic_banks\s+(\w+),\s*(\w+)")[0]
+            rec = read(table, index, stride)
+            compare(table, index, front, (rec[-3] | ((rec[-1] & 1) << 8), word(rec, 11)))
+            compare(table, index, back, (rec[-2] | ((rec[-1] & 2) << 7), word(rec, 13)))
+
+    for index, target in enumerate(("MoveNames", "UnusedBadgeNames", "ItemNames",
+                                    "wPartyMonOT", "wEnemyMonOT", "TrainerNames")):
+        rec = read("NamePointers", index, 4)
+        if index in (3, 4):
+            if (word(rec, 0), word(rec, 2)) != (0, symbols[target][1]):
+                errors.append(f"NamePointers[{index}]: incorrect RAM address")
+        else:
+            compare("NamePointers", index, target, (word(rec, 0), word(rec, 2)))
+
+    # Check full-word tables in order, including explicitly empty slots.
+    source_paths = {
+        "MoveEffectPointerTable": "data/moves/effects_pointers.asm",
+        "ItemUsePtrTable": "engine/items/item_effects.asm",
+        "TrainerAIPointers": "data/trainers/ai_pointers.asm",
+        "AIMoveChoiceModificationFunctionPointers": "engine/battle/trainer_ai.asm",
+        "TilesetBank1GraphicsPointers": "data/tilesets/bank1_graphics.asm",
+        "CustomPartyIconPointers": "data/pokemon/custom_icon_pointers.asm",
+    }
+    for table, stride, bank_off, _, _ in TABLES:
+        source = (ROOT / source_paths[table]).read_text()
+        block = source.split(table + ":", 1)[1].split(table + "End:", 1)[0]
+        targets = re.findall(r"^\s*(?:mbc5_farptr\s+(\w+)|dw\s+0,\s*0\b)",
+                             block, re.MULTILINE)
+        bank, start = symbols[table]
+        end_bank, end = symbols[table + "End"]
+        if bank != end_bank or end - start != len(targets) * stride + (table == "CustomPartyIconPointers"):
+            errors.append(f"{table}: linked length disagrees with source")
+        for index, target in enumerate(targets):
+            rec = read(table, index, stride)
+            actual = word(rec, bank_off), word(rec, bank_off + 2)
+            if target:
+                compare(table, index, target, actual)
+            elif actual != (0, 0):
+                errors.append(f"{table}[{index}]: expected empty pointer")
+
+    return errors
+
 def check_rom(path):
     data = path.read_bytes()
     errors = []
@@ -156,7 +296,19 @@ def check_rom(path):
         if expected and rom_offset(bank, address) >= len(data):
             errors.append(f"{name}: outside ROM file")
 
+    for label, expected in (
+        ("sPictureScratchStart", (0, 0xA000)),
+        ("sPictureScratchEnd", (0, 0xA498)),
+        ("sHallOfFame", (0, 0xA598)),
+    ):
+        if symbols.get(label) != expected:
+            errors.append(f"{label}: saved SRAM layout changed")
+
     errors.extend(check_tables(data, symbols))
+    try:
+        errors.extend(check_linked_entries(data, symbols))
+    except (KeyError, ValueError, IndexError) as exc:
+        errors.append(f"linked table validation failed: {exc}")
     return errors
 
 def main():

@@ -1,5 +1,6 @@
 PromptUserToPlaySlots:
 	call SaveScreenTilesToBuffer2
+	ASSERT BANK(DisplayTextIDInit) < $100, "Byte-sized bank argument out of range"
 	ld a, BANK(DisplayTextIDInit)
 	ASSERT BANK(DisplayTextIDInit) == 1 << BIT_NO_AUTO_TEXT_BOX
 	ld [wAutoTextBoxDrawingControl], a ; 1 << BIT_NO_AUTO_TEXT_BOX

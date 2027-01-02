@@ -253,6 +253,7 @@ MapHeaderPointers::
 	dw BrunosRoom_h
 	dw AgathasRoom_h
 	assert_table_length NUM_MAPS
+MapHeaderPointersEnd::
 
 
 
@@ -262,6 +263,7 @@ Region2MapHeaderPointers::
 ;    dw PalletTown_h
 ;    dw Route1Kanto_h
 ;    dw PalletHouse_h
+Region2MapHeaderPointersEnd::
 
 
 ; Return the current map's header pointer.

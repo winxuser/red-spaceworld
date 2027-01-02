@@ -41,5 +41,6 @@ ReflectGainedArmorText:
 	text_end
 
 EffectCallBattleCore:
+	ASSERT BANK(BattleCore) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(BattleCore)
 	jp Bankswitch

@@ -32,18 +32,22 @@ TransformEffect_:
 	bit HAS_SUBSTITUTE_UP, [hl]
 	push af
 	ld hl, HideSubstituteShowMonAnim
+	ASSERT BANK(HideSubstituteShowMonAnim) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(HideSubstituteShowMonAnim)
 	call nz, Bankswitch
 	ld a, [wOptions]
 	add a
 	ld hl, PlayCurrentMoveAnimation
+	ASSERT BANK(PlayCurrentMoveAnimation) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(PlayCurrentMoveAnimation)
 	jr nc, .gotAnimToPlay
 	ld hl, AnimationTransformMon
+	ASSERT BANK(AnimationTransformMon) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(AnimationTransformMon)
 .gotAnimToPlay
 	rst _Bankswitch
 	ld hl, ReshowSubstituteAnim
+	ASSERT BANK(ReshowSubstituteAnim) < $100, "Byte-sized bank argument out of range"
 	ld b, BANK(ReshowSubstituteAnim)
 	pop af
 	call nz, Bankswitch

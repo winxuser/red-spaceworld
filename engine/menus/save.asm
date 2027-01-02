@@ -32,6 +32,7 @@ FileDataDestroyedText:
 LoadMainData:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK("Save Data") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Save Data")
 	ld [rRAMB], a
 ; This vc_hook does not have to be in any particular location.
@@ -88,6 +89,7 @@ LoadMainData:
 LoadCurrentBoxData:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK("Save Data") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Save Data")
 	ld [rRAMB], a
 	ld hl, sGameData
@@ -107,6 +109,7 @@ LoadCurrentBoxData:
 LoadPartyAndDexData:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK("Save Data") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Save Data")
 	ld [rRAMB], a
 	ld hl, sGameData
@@ -204,6 +207,7 @@ OlderFileWillBeErasedText:
 SaveMainData:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK("Save Data") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Save Data")
 	ld [rRAMB], a
 
@@ -243,6 +247,7 @@ SaveMainData:
 SaveCurrentBoxData:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK("Save Data") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Save Data")
 	ld [rRAMB], a
 	ld hl, wBoxDataStart
@@ -260,6 +265,7 @@ SaveCurrentBoxData:
 SavePartyAndDexData:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK("Save Data") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Save Data")
 	ld [rRAMB], a
 	ld hl, wPartyDataStart
@@ -519,9 +525,11 @@ EmptyAllSRAMBoxes:
 ; player changes the box)
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK("Saved Boxes 1") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Saved Boxes 1")
 	ld [rRAMB], a
 	call EmptySRAMBoxesInBank
+	ASSERT BANK("Saved Boxes 2") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Saved Boxes 2")
 	ld [rRAMB], a
 	call EmptySRAMBoxesInBank
@@ -562,9 +570,11 @@ GetMonCountsForAllBoxes:
 	push hl
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK("Saved Boxes 1") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Saved Boxes 1")
 	ld [rRAMB], a
 	call GetMonCountsForBoxesInBank
+	ASSERT BANK("Saved Boxes 2") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Saved Boxes 2")
 	ld [rRAMB], a
 	call GetMonCountsForBoxesInBank
@@ -604,6 +614,7 @@ GetMonCountsForBoxesInBank:
 CheckPreviousSaveFile:
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
+	ASSERT BANK("Save Data") < $4, "Byte-sized bank argument out of range"
 	ld a, BANK("Save Data")
 	ld [rRAMB], a
 	ld a, [sPlayerName]

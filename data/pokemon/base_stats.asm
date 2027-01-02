@@ -261,3 +261,4 @@ INCLUDE "data/pokemon/base_stats/bulu.asm"
 INCLUDE "data/pokemon/base_stats/teiru.asm"
 INCLUDE "data/pokemon/base_stats/riifi.asm"
 	assert_table_length NUM_POKEMON
+BaseStatsEnd::

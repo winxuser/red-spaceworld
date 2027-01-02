@@ -172,7 +172,6 @@ MtFuji_Blocks: INCBIN "maps/MtFuji.blk"
 INCLUDE "data/maps/headers/OldCitySchool.asm"
 INCLUDE "scripts/OldCitySchool.asm"
 INCLUDE "data/maps/objects/OldCitySchool.asm"
-CeladonMansionRoofHouse_Blocks:
 OldCitySchool_Blocks: INCBIN "maps/OldCitySchool.blk"
 
 INCLUDE "data/maps/headers/OldCityMuseum.asm"
@@ -348,6 +347,8 @@ VermilionDock_Blocks: INCBIN "maps/VermilionDock.blk"
 INCLUDE "data/maps/headers/CeladonMansionRoofHouse.asm"
 INCLUDE "scripts/CeladonMansionRoofHouse.asm"
 INCLUDE "data/maps/objects/CeladonMansionRoofHouse.asm"
+; Shared block layout must be copied into the header bank for near reads.
+CeladonMansionRoofHouse_Blocks: INCBIN "maps/OldCitySchool.blk"
 
 INCLUDE "data/maps/headers/FuchsiaMart.asm"
 INCLUDE "scripts/FuchsiaMart.asm"

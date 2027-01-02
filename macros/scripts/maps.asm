@@ -176,6 +176,11 @@ MACRO map_header
 	DEF CURRENT_MAP_HEIGHT = \2_HEIGHT
 	DEF CURRENT_MAP_OBJECT EQUS "\1_Object"
 \1_h::
+	ASSERT BANK(\1_h) > 0 && BANK(\1_h) < $200, "Map header must be in MBC5 ROMX"
+	ASSERT BANK(\1_h) == BANK(\1_Blocks), "Map Blocks must share header bank"
+	ASSERT BANK(\1_h) == BANK(\1_TextPointers), "Map TextPointers must share header bank"
+	ASSERT BANK(\1_h) == BANK(\1_Script), "Map Script must share header bank"
+	ASSERT BANK(\1_h) == BANK(\1_Object), "Map Object must share header bank"
 	db \3
 	db CURRENT_MAP_HEIGHT, CURRENT_MAP_WIDTH
 	dw \1_Blocks

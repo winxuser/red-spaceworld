@@ -1,6 +1,8 @@
 MACRO tileset
 	; Graphics and blocks share one nine-bit ROM bank.
 	ASSERT BANK(\1_GFX) == BANK(\1_Block)
+	ASSERT BANK(\1_GFX) > 0 && BANK(\1_GFX) < $200
+	ASSERT BANK(\1_Coll) == 0, "Collision data must remain accessible in ROM0"
 	db LOW(BANK(\1_GFX))
 	dw \1_Block, \1_GFX, \1_Coll
 	db \2, \3, \4 ; counter tiles

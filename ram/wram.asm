@@ -380,7 +380,7 @@ wTrainerHeaderFlagBit:: db
 wNPCMovementScriptPointerTableNum:: db
 
 ; ROM bank of current NPC movement script
-wNPCMovementScriptBank:: db
+wNPCMovementScriptBank:: db ; reserved legacy byte (unused; preserve layout)
 
 ; Mutually exclusive detail-page scratch: evolution graph or move list.
 UNION

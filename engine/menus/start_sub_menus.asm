@@ -562,32 +562,30 @@ DrawTrainerInfo:
 	ld de, vChars2 tile $77
 	ld bc, 8 tiles
 	push bc
-	call TrainerInfo_FarCopyData
+	farcopy_data9 TrainerInfoTextBoxTileGraphics
 	ld hl, BlankLeaderNames
 	ld de, vChars2 tile $60
 	ld bc, $17 tiles
-	call TrainerInfo_FarCopyData
+	farcopy_data9 BlankLeaderNames
 	pop bc
 	ld hl, BadgeNumbersTileGraphics
 	ld de, vChars1 tile $58
-	call TrainerInfo_FarCopyData
+	farcopy_data9 BadgeNumbersTileGraphics
 	ld hl, GymLeaderFaceAndBadgeTileGraphics
 	ld de, vChars2 tile $20
 	ld bc, 8 * 8 tiles
-	ld a, BANK(GymLeaderFaceAndBadgeTileGraphics)
-	call FarCopyData2
+	farcopy_data9 GymLeaderFaceAndBadgeTileGraphics
 	ld hl, TextBoxGraphics
 	ld de, 13 tiles
 	add hl, de
 	ld de, vChars1 tile $56
 	ld bc, TILE_SIZE
-	ld a, BANK(TextBoxGraphics)
 	push bc
-	call FarCopyData2
+	farcopy_data9 TextBoxGraphics
 	pop bc
 	ld hl, TrainerInfoTextBoxTileGraphics tile 8
 	ld de, vChars1 tile $57
-	call TrainerInfo_FarCopyData
+	farcopy_data9 TrainerInfoTextBoxTileGraphics
 	call EnableLCD
 	ld hl, wTrainerInfoTextBoxWidthPlus1
 	ld a, 18 + 1
@@ -632,10 +630,6 @@ DrawTrainerInfo:
 	ld de, wPlayTimeMinutes
 	lb bc, LEADING_ZEROES | 1, 2
 	jp PrintNumber
-
-TrainerInfo_FarCopyData:
-	ld a, BANK(TrainerInfoTextBoxTileGraphics)
-	jp FarCopyData2
 
 TrainerInfo_NameMoneyTimeText:
 	db   "NAME/"
